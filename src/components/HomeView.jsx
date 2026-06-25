@@ -1,0 +1,638 @@
+import React, { useState, useEffect } from 'react';
+import { ChevronRight, ArrowDown, Plus, Heart, MessageCircle, Star, ChevronLeft, Droplets, Skull, RefreshCw, Shield } from 'lucide-react';
+import heroAthlete from '../assets/hero_athlete.png';
+import ridersClub from '../assets/riders_club.png';
+import liftersClub from '../assets/lifters_club.png';
+import rebelsClub from '../assets/rebels_club.png';
+import slythOriginal from '../assets/slyth_original.png';
+import userAvatar from '../assets/user_avatar.png';
+
+export default function HomeView({
+  onNavigate,
+  onOpenProduct,
+  products,
+  onAddToCart,
+  wishlistIds,
+  onToggleWishlist,
+  onOpenBundleBuilder,
+  currency,
+}) {
+  // Hero slide state
+  const [activeSlide, setActiveSlide] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setActiveSlide((prev) => (prev + 1) % 3);
+    }, 6000);
+    return () => clearInterval(timer);
+  }, []);
+
+  // Categories card definitions
+  const categoriesCards = [
+    {
+      id: 'rdc',
+      tag: 'RDC',
+      title: 'RIDERS CLUB',
+      subtitle: 'Engineered for high speed, wind, and open roads.',
+      image: ridersClub,
+    },
+    {
+      id: 'lft',
+      tag: 'LFT',
+      title: 'LIFTERS CLUB',
+      subtitle: 'Forged for heavy iron, chalk, and raw power.',
+      image: liftersClub,
+    },
+    {
+      id: 'rbl',
+      tag: 'RBL',
+      title: 'REBELS CLUB',
+      subtitle: 'Apparel for those who break rules and challenge limits.',
+      image: rebelsClub,
+    },
+    {
+      id: 'slyth',
+      tag: 'SLYTH',
+      title: 'SLYTH ORIGINAL',
+      subtitle: 'The signature lifestyle cuts for daily grind.',
+      image: slythOriginal,
+    },
+  ];
+
+  const handleCategoryClick = (id) => {
+    if (id === 'rdc') onNavigate('shop', { category: 'Tees' });
+    else if (id === 'lft') onNavigate('shop', { category: 'Hoodies' });
+    else if (id === 'rbl') onNavigate('shop', { category: 'Accessories' });
+    else onNavigate('shop', { collection: 'Drop 01' });
+  };
+
+  // Mindset definitions
+  const mindsets = [
+    {
+      id: 1,
+      title: 'GRIND',
+      description: 'The work done in the dark when no one is watching. The extra rep, the late hour, the sweat.',
+      image: liftersClub,
+      offset: false,
+    },
+    {
+      id: 2,
+      title: 'DISCIPLINE',
+      description: 'Choosing what you want most over what you want now. The iron will that never bends.',
+      image: slythOriginal,
+      offset: true,
+    },
+    {
+      id: 3,
+      title: 'FOCUS',
+      description: 'Block out the noise. Lock onto the objective. Hyper-concentration on execution.',
+      image: ridersClub,
+      offset: false,
+    },
+    {
+      id: 4,
+      title: 'RESPECT',
+      description: 'Earned, not given. Revering the process, the community, and the iron that shapes us.',
+      image: rebelsClub,
+      offset: true,
+    },
+  ];
+
+  // Community Instagram Posts
+  const posts = [
+    {
+      id: 1,
+      username: '@slyth.rider',
+      likes: '1,240',
+      comments: '42',
+      image: ridersClub,
+    },
+    {
+      id: 2,
+      username: '@iron_rebel',
+      likes: '2,510',
+      comments: '88',
+      image: liftersClub,
+    },
+    {
+      id: 3,
+      username: '@unusual_lift',
+      likes: '980',
+      comments: '24',
+      image: rebelsClub,
+    },
+    {
+      id: 4,
+      username: '@slyth_official',
+      likes: '4,820',
+      comments: '156',
+      image: slythOriginal,
+    },
+  ];
+
+  // Benefits definitions
+  const benefits = [
+    {
+      icon: <RefreshCw className="w-5 h-5 text-red-500" />,
+      title: 'The Snake',
+      description: 'Symbolizes shedding your old skin. Every workout is a rebirth; leave your past weakness on the floor.',
+    },
+    {
+      icon: <Skull className="w-5 h-5 text-red-500" />,
+      title: 'The Skull & Death',
+      description: 'The ultimate reminder that time is running out. Stop wasting sets. Kill your excuses before they kill your progress.',
+    },
+    {
+      icon: <Droplets className="w-5 h-5 text-red-500" />,
+      title: 'The Blood',
+      description: 'Dedicated to the literal sweat, tears, and sacrifice it takes to build a legendary physique. No fluid, no glory.',
+    },
+    {
+      icon: <Shield className="w-5 h-5 text-red-500" />,
+      title: 'Engineered for the Brutal',
+      description: "We don't compromise on quality. SLYTH combines premium, ultra-durable fabrics with high-definition, crack-resistant prints that look lethal rep after rep.",
+    },
+  ];
+
+  // Testimonials Review definitions
+  const testimonials = [
+    {
+      id: 1,
+      name: 'HIMANSHU',
+      rating: 5,
+      avatar: userAvatar,
+      text: "The quality of these t-shirts is insane. Built to last through the toughest workouts. The fit accentuates the shoulders and chest perfectly, and the gothic designs are unmatched.",
+    },
+    {
+      id: 2,
+      name: 'ARJUN K.',
+      rating: 5,
+      avatar: userAvatar,
+      text: "Excellent gear for riders. The fabric keeps the wind off, and the prints haven't faded or cracked even after dozens of washes. Slyth is my absolute go-to brand now.",
+    },
+    {
+      id: 3,
+      name: 'MARCUS R.',
+      rating: 5,
+      avatar: userAvatar,
+      text: "Uncompromising fit and premium thick-cotton texture. It feels heavy, sturdy, and raw. Truly designed for those who grind in silence. I highly recommend it.",
+    },
+  ];
+
+  const [curr, setCurr] = useState(0);
+
+  const prev = () => setCurr((current) => (current === 0 ? testimonials.length - 1 : current - 1));
+  const next = () => setCurr((current) => (current === testimonials.length - 1 ? 0 : current + 1));
+
+  return (
+    <div className="space-y-0">
+      {/* Hero Section */}
+      <section id="home" className="relative min-h-[90vh] flex items-center bg-black overflow-hidden pt-8">
+        {/* Background Image and Gradient Overlay */}
+        <div className="absolute inset-0 z-0 flex justify-end">
+          <div className="w-full lg:w-2/3 h-full relative">
+            <img
+              src={heroAthlete}
+              alt="Slyth Athlete"
+              className="w-full h-full object-cover opacity-60 lg:opacity-75 object-center transition-all duration-1000 scale-105"
+            />
+            {/* Gradients to fade the image into black background */}
+            <div className="absolute inset-0 bg-gradient-to-r from-black via-black/80 to-transparent"></div>
+            <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black"></div>
+          </div>
+        </div>
+
+        {/* Hero Content */}
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full py-16 lg:py-24">
+          <div className="max-w-2xl text-left">
+            {/* Brand Logo Detail */}
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-red-955 bg-red-950/20 mb-6 animate-pulse">
+              <span className="w-2 h-2 rounded-full bg-red-500"></span>
+              <span className="font-cinzel text-xs tracking-widest text-red-400">SLYTH ORIGINAL</span>
+            </div>
+
+            {/* Tagline */}
+            <h1 className="font-gothic text-5xl md:text-7xl lg:text-8xl tracking-tight text-white mb-6 uppercase leading-none text-shadow-gothic">
+              Built in Silence.<br />
+              <span className="text-red-500 filter drop-shadow-[0_0_15px_rgba(239,68,68,0.5)]">
+                Respected Forever.
+              </span>
+            </h1>
+
+            {/* Subtext */}
+            <p className="font-sans text-lg text-zinc-400 mb-8 max-w-lg leading-relaxed">
+              Slyth is forged for the unusuals. For the lifters, the riders, and the rebels who work in the shadows, let actions speak, and leave a legacy that stands eternal.
+            </p>
+
+            {/* Action Button */}
+            <div className="flex flex-wrap gap-4 items-center">
+              <a
+                href="#collections"
+                className="inline-flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white font-cinzel tracking-widest text-sm px-8 py-4 rounded-sm transition-all duration-300 transform hover:-translate-y-0.5 hover:shadow-[0_0_25px_rgba(239,68,68,0.5)] uppercase cursor-pointer"
+              >
+                Shop Collection
+                <ChevronRight className="w-4 h-4" />
+              </a>
+              <a
+                href="#about"
+                className="inline-flex items-center gap-2 border border-zinc-800 hover:border-zinc-500 hover:bg-zinc-955/50 text-zinc-300 font-cinzel tracking-widest text-sm px-8 py-4 rounded-sm transition-all duration-300 uppercase cursor-pointer"
+              >
+                Our Philosophy
+              </a>
+            </div>
+          </div>
+        </div>
+
+        {/* Slider Indicators / Progress Dots */}
+        <div className="absolute bottom-10 left-1/2 transform -translate-x-1/2 z-10 flex items-center gap-4">
+          {[0, 1, 2].map((idx) => (
+            <button
+              key={idx}
+              onClick={() => setActiveSlide(idx)}
+              className={`h-1.5 transition-all duration-500 rounded-full cursor-pointer ${
+                activeSlide === idx ? 'w-8 bg-red-500' : 'w-2 bg-zinc-800 hover:bg-zinc-600'
+              }`}
+            ></button>
+          ))}
+        </div>
+
+        {/* Scroll Down Indicator */}
+        <div className="absolute bottom-10 right-10 z-10 hidden lg:flex flex-col items-center gap-2 text-zinc-500 hover:text-white transition-colors duration-300">
+          <span className="font-cinzel text-xs tracking-widest vertical-text transform rotate-90 mb-4 select-none">
+            SCROLL DOWN
+          </span>
+          <ArrowDown className="w-4 h-4 animate-bounce" />
+        </div>
+      </section>
+
+      {/* Categories Grid (Riders | Lifters | Rebels) */}
+      <section id="collections" className="py-24 bg-black border-t border-zinc-950 relative overflow-hidden">
+        {/* Massive Typographic Background Accent */}
+        <div className="absolute top-10 left-0 w-full select-none pointer-events-none opacity-10 text-center overflow-hidden whitespace-nowrap">
+          <span className="font-gothic text-[8vw] tracking-[2rem] text-red-700 leading-none">
+            RIDERS LIFTERS REBELS
+          </span>
+        </div>
+
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          {/* Section Title */}
+          <div className="text-left mb-16 border-l-2 border-red-600 pl-4">
+            <span className="font-cinzel text-xs text-red-500 tracking-widest block uppercase mb-2">
+              BUILT FOR
+            </span>
+            <h2 className="font-gothic text-4xl md:text-5xl text-white tracking-wide uppercase">
+              THE UNUSUALS
+            </h2>
+            <p className="font-sans text-sm text-zinc-500 mt-2 max-w-md">
+              Uncompromising premium apparel designed for those who carve their own path.
+            </p>
+          </div>
+
+          {/* 2x2 Grid of Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            {categoriesCards.map((card) => (
+              <div
+                key={card.id}
+                onClick={() => handleCategoryClick(card.id)}
+                className="group relative h-[380px] lg:h-[420px] rounded-lg overflow-hidden border border-zinc-900 bg-zinc-950 cursor-pointer shadow-lg hover:border-red-950/50 transition-all duration-500"
+              >
+                {/* Card Image */}
+                <div className="absolute inset-0 z-0">
+                  <img
+                    src={card.image}
+                    alt={card.title}
+                    className="w-full h-full object-cover object-center transition-all duration-700 group-hover:scale-105 group-hover:rotate-1 filter grayscale contrast-125"
+                  />
+                  {/* Overlay Gradients */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent z-10"></div>
+                  <div className="absolute inset-0 bg-black/20 group-hover:bg-black/0 transition-colors duration-500 z-10"></div>
+                </div>
+
+                {/* Tag (RDC, LFT, etc.) */}
+                <div className="absolute top-6 left-6 z-20">
+                  <span className="font-gothic text-lg text-white border-b border-red-500 pb-1 tracking-widest">
+                    {card.tag}
+                  </span>
+                </div>
+
+                {/* Card Contents */}
+                <div className="absolute bottom-0 left-0 w-full p-8 z-20 flex justify-between items-end">
+                  <div className="max-w-[75%] text-left">
+                    <h3 className="font-cinzel text-xl text-white tracking-wider font-bold mb-2 group-hover:text-red-500 transition-colors duration-300">
+                      {card.title}
+                    </h3>
+                    <p className="font-sans text-xs text-zinc-400 leading-relaxed group-hover:text-zinc-300 transition-colors duration-300">
+                      {card.subtitle}
+                    </p>
+                  </div>
+
+                  {/* Circular Action Button */}
+                  <div className="w-12 h-12 rounded-full bg-zinc-900 group-hover:bg-red-600 border border-zinc-800 group-hover:border-red-500 flex items-center justify-center text-white transition-all duration-500 transform group-hover:rotate-90 shadow-[0_0_10px_rgba(0,0,0,0.5)]">
+                    <Plus className="w-5 h-5" />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* The Mindset Section */}
+      <section id="the-mindset" className="py-24 bg-zinc-950/80 border-t border-zinc-900 relative overflow-hidden">
+        {/* Background Glow */}
+        <div className="absolute top-1/2 left-1/4 -translate-y-1/2 w-[500px] h-[500px] bg-red-900/10 rounded-full blur-[120px] pointer-events-none"></div>
+
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          {/* Section Header */}
+          <div className="text-right mb-24 border-r-2 border-red-600 pr-4">
+            <span className="font-cinzel text-xs text-red-500 tracking-widest block uppercase mb-2">
+              THE
+            </span>
+            <h2 className="font-gothic text-4xl md:text-5xl text-white tracking-wide uppercase">
+              MINDSET
+            </h2>
+            <p className="font-sans text-sm text-zinc-500 mt-2 ml-auto max-w-md">
+              The values that drive us to push past limits and live as the unusuals.
+            </p>
+          </div>
+
+          {/* Asymmetric Flex/Grid Layout */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8 lg:pb-16">
+            {mindsets.map((item) => (
+              <div
+                key={item.id}
+                className={`group relative h-[450px] rounded-lg overflow-hidden border border-zinc-900 bg-black transition-all duration-700 transform cursor-pointer hover:border-red-950/80 hover:shadow-[0_15px_30px_rgba(239,68,68,0.15)] ${
+                  item.offset ? 'lg:translate-y-8' : ''
+                }`}
+              >
+                {/* Background Image */}
+                <div className="absolute inset-0 z-0">
+                  <img
+                    src={item.image}
+                    alt={item.title}
+                    className="w-full h-full object-cover object-center filter grayscale contrast-125 brightness-75 group-hover:scale-105 group-hover:filter-none transition-all duration-700"
+                  />
+                  {/* Gradient overlays */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent z-10"></div>
+                  {/* Red outline hover effect */}
+                  <div className="absolute inset-0 border border-transparent group-hover:border-red-500/30 rounded-lg transition-colors duration-500 z-20"></div>
+                </div>
+
+                {/* Title Overlay */}
+                <div className="absolute top-8 left-8 z-20">
+                  <span className="font-gothic text-3xl text-zinc-400 group-hover:text-white transition-colors duration-500 tracking-widest block">
+                    {item.title}
+                  </span>
+                  <span className="w-8 h-[2px] bg-red-600 block mt-2 group-hover:w-16 transition-all duration-500"></span>
+                </div>
+
+                {/* Content / Description overlay at bottom */}
+                <div className="absolute bottom-0 left-0 w-full p-8 z-20">
+                  <p className="font-sans text-sm text-zinc-400 leading-relaxed group-hover:text-zinc-200 transition-colors duration-500 text-left">
+                    {item.description}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Community Instagram Grid */}
+      <section id="community" className="py-24 bg-black border-t border-zinc-950">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          {/* Section Header */}
+          <div className="text-left mb-16 border-l-2 border-red-600 pl-4">
+            <span className="font-cinzel text-xs text-red-500 tracking-widest block uppercase mb-2">
+              THE
+            </span>
+            <h2 className="font-gothic text-4xl md:text-5xl text-white tracking-wide uppercase">
+              COMMUNITY
+            </h2>
+            <p className="font-sans text-sm text-zinc-500 mt-2 max-w-md">
+              Join the Slyth Army. Share your journey in silence, wear your respect forever.
+            </p>
+          </div>
+
+          {/* 4 Column Social Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+            {posts.map((post) => (
+              <div
+                key={post.id}
+                className="group relative h-[320px] rounded-lg overflow-hidden border border-zinc-900 bg-zinc-950 cursor-pointer"
+              >
+                {/* Post Image */}
+                <img
+                  src={post.image}
+                  alt={post.username}
+                  className="w-full h-full object-cover object-center filter grayscale group-hover:filter-none group-hover:scale-105 transition-all duration-500"
+                />
+
+                {/* Gradient overlay */}
+                <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent opacity-80 group-hover:opacity-90 transition-opacity duration-300 z-10"></div>
+
+                {/* Instagram Icon (Top Right) */}
+                <div className="absolute top-4 right-4 z-20 text-zinc-400 group-hover:text-red-500 transition-colors duration-300">
+                  <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                    <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                  </svg>
+                </div>
+
+                {/* Hover overlay stats */}
+                <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 flex items-center justify-center gap-6 z-20 transition-all duration-300">
+                  <div className="flex items-center gap-2 text-white">
+                    <Heart className="w-5 h-5 fill-red-500 text-red-500" />
+                    <span className="font-bold text-sm">{post.likes}</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-white">
+                    <MessageCircle className="w-5 h-5 fill-white text-white" />
+                    <span className="font-bold text-sm">{post.comments}</span>
+                  </div>
+                </div>
+
+                {/* Username at bottom */}
+                <div className="absolute bottom-4 left-4 z-20 text-left">
+                  <span className="font-cinzel text-xs text-white tracking-widest block font-semibold hover:text-red-500 transition-colors duration-300">
+                    {post.username}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Why Shop With Slyth */}
+      <section id="about" className="py-24 bg-zinc-950/40 border-t border-zinc-900">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+            
+            {/* Left Side: Images Collage */}
+            <div className="grid grid-cols-2 gap-4">
+              {/* Large Top Image */}
+              <div className="col-span-2 h-[320px] rounded-lg overflow-hidden border border-zinc-900 shadow-md">
+                <img
+                  src={liftersClub}
+                  alt="Gym session"
+                  className="w-full h-full object-cover object-center filter grayscale brightness-75 contrast-125 hover:scale-102 transition-transform duration-500"
+                />
+              </div>
+              {/* Small Bottom Left */}
+              <div className="h-[180px] rounded-lg overflow-hidden border border-zinc-900 shadow-md">
+                <img
+                  src={slythOriginal}
+                  alt="Product detail"
+                  className="w-full h-full object-cover object-center filter grayscale brightness-75 contrast-125 hover:scale-102 transition-transform duration-500"
+                />
+              </div>
+              {/* Small Bottom Right */}
+              <div className="h-[180px] rounded-lg overflow-hidden border border-zinc-900 shadow-md">
+                <img
+                  src={ridersClub}
+                  alt="Apparel on street"
+                  className="w-full h-full object-cover object-center filter grayscale brightness-75 contrast-125 hover:scale-102 transition-transform duration-500"
+                />
+              </div>
+            </div>
+
+            {/* Right Side: Benefits Details */}
+            <div className="text-left">
+              <span className="font-cinzel text-xs text-red-500 tracking-widest block uppercase mb-2">
+                WHY WEAR
+              </span>
+              <h2 className="font-gothic text-4xl md:text-5xl text-white tracking-wide uppercase mb-6">
+                SLYTH?
+              </h2>
+              <div className="space-y-4 font-sans text-sm text-zinc-400 mb-8 max-w-lg leading-relaxed">
+                <p>
+                  SLYTH isn’t just activewear. It’s a declaration of war on your limits. Built for those who find peace in the pain of the iron game, SLYTH blends high-performance fabrics with a dark, unapologetic aesthetic.
+                </p>
+                <p>
+                  Our gear is engineered to handle your heaviest sessions while delivering a dark, unapologetic aesthetic that commands respect the second you step onto the gym floor.
+                </p>
+              </div>
+
+              {/* Benefits List */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                {benefits.map((benefit, idx) => (
+                  <div key={idx} className="flex gap-4 items-start">
+                    <div className="mt-1 p-2 bg-red-950/20 border border-red-900/50 rounded-sm">
+                      {benefit.icon}
+                    </div>
+                    <div>
+                      <h3 className="font-cinzel text-sm text-white font-semibold tracking-wider mb-1">
+                        {benefit.title}
+                      </h3>
+                      <p className="font-sans text-xs text-zinc-500 leading-relaxed">
+                        {benefit.description}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Blockquote Quote tag */}
+              <div className="border-l-4 border-red-600 bg-red-950/10 p-4 mb-8 max-w-lg rounded-r-md">
+                <p className="font-cinzel text-sm md:text-base text-zinc-300 italic tracking-wide leading-relaxed">
+                  "You have to die to who you were to become who you want to be. Bleed for it."
+                </p>
+              </div>
+
+              {/* CTA Button */}
+              <button
+                onClick={() => onNavigate('shop')}
+                className="inline-flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white font-cinzel tracking-widest text-sm px-10 py-4 rounded-sm transition-all duration-300 transform hover:-translate-y-0.5 hover:shadow-[0_0_20px_rgba(239,68,68,0.4)] uppercase cursor-pointer"
+              >
+                Shop Slyth Apparel
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Testimonials Review Slider */}
+      <section className="py-24 bg-black border-t border-zinc-950 relative overflow-hidden">
+        {/* Background Decorative Accent */}
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 select-none pointer-events-none opacity-5 font-gothic text-[25vw] text-zinc-600 leading-none">
+          SLYTH
+        </div>
+
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 relative z-10">
+          {/* Section Header */}
+          <div className="text-center mb-16">
+            <span className="font-cinzel text-xs text-red-500 tracking-widest block uppercase mb-2">
+              WORN BY
+            </span>
+            <h2 className="font-gothic text-4xl md:text-5xl text-white tracking-wide uppercase">
+              THE UNUSUAL
+            </h2>
+            <div className="w-12 h-[2px] bg-red-600 mx-auto mt-4"></div>
+          </div>
+
+          {/* Carousel Container */}
+          <div className="relative border border-zinc-900 bg-zinc-950/40 rounded-xl p-8 md:p-12 backdrop-blur-sm max-w-3xl mx-auto shadow-xl">
+            {/* Main Review Slide */}
+            <div className="flex flex-col items-center text-center">
+              {/* User Avatar */}
+              <div className="w-20 h-20 rounded-full overflow-hidden border-2 border-red-600/40 mb-6 shadow-md">
+                <img
+                  src={testimonials[curr].avatar}
+                  alt={testimonials[curr].name}
+                  className="w-full h-full object-cover object-center filter grayscale brightness-95"
+                />
+              </div>
+
+              {/* User Name */}
+              <h3 className="font-cinzel text-lg text-white font-bold tracking-widest mb-2">
+                {testimonials[curr].name}
+              </h3>
+
+              {/* Stars */}
+              <div className="flex gap-1 text-red-500 mb-6">
+                {[...Array(testimonials[curr].rating)].map((_, i) => (
+                  <Star key={i} className="w-4 h-4 fill-current text-red-500 filter drop-shadow-[0_0_4px_rgba(239,68,68,0.4)]" />
+                ))}
+              </div>
+
+              {/* Review Text */}
+              <p className="font-sans text-base md:text-lg text-zinc-300 italic max-w-xl leading-relaxed mb-6">
+                "{testimonials[curr].text}"
+              </p>
+            </div>
+
+            {/* Left Arrow Button */}
+            <button
+              onClick={prev}
+              className="absolute top-1/2 -left-4 md:-left-6 -translate-y-1/2 w-10 h-10 md:w-12 md:h-12 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 flex items-center justify-center text-zinc-400 hover:text-white transition-all duration-300 cursor-pointer animate-none"
+            >
+              <ChevronLeft className="w-5 h-5" />
+            </button>
+
+            {/* Right Arrow Button */}
+            <button
+              onClick={next}
+              className="absolute top-1/2 -right-4 md:-right-6 -translate-y-1/2 w-10 h-10 md:w-12 md:h-12 rounded-full bg-red-600 hover:bg-red-700 border border-red-500 flex items-center justify-center text-white transition-all duration-300 shadow-[0_0_15px_rgba(239,68,68,0.4)] cursor-pointer"
+            >
+              <ChevronRight className="w-5 h-5" />
+            </button>
+          </div>
+
+          {/* Carousel Indicators / dashes */}
+          <div className="flex justify-center items-center gap-3 mt-8">
+            {testimonials.map((_, idx) => (
+              <button
+                key={idx}
+                onClick={() => setCurr(idx)}
+                className={`h-1 transition-all duration-500 rounded-full cursor-pointer ${
+                  curr === idx ? 'w-6 bg-red-500' : 'w-2 bg-zinc-800 hover:bg-zinc-600'
+                }`}
+              ></button>
+            ))}
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}

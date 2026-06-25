@@ -17,6 +17,37 @@ export default function HomeView({
   onOpenBundleBuilder,
   currency,
 }) {
+  // Slides data
+  const slides = [
+    {
+      id: 0,
+      badge: "SLYTH ORIGINAL",
+      titleLine1: "Built in Silence.",
+      titleLine2: "Respected Forever.",
+      description: "Slyth is forged for the unusuals. For the lifters, the riders, and the rebels who work in the shadows, let actions speak, and leave a legacy that stands eternal.",
+      image: heroAthlete,
+      align: "left"
+    },
+    {
+      id: 1,
+      badge: "RIDERS CLUB",
+      titleLine1: "Ride the Storm.",
+      titleLine2: "Conquer the Road.",
+      description: "Built for the asphalt warriors, the high-speed dreamers, and those who chase the sunset. Wind in your face, fire in your soul.",
+      image: ridersClub,
+      align: "right"
+    },
+    {
+      id: 2,
+      badge: "LIFTERS CLUB",
+      titleLine1: "Forged in Iron.",
+      titleLine2: "Built for Power.",
+      description: "Dedicated to the chalk dust, heavy loads, and early mornings. Every rep is a statement of strength, every drop of sweat is an investment.",
+      image: liftersClub,
+      align: "left"
+    }
+  ];
+
   // Hero slide state
   const [activeSlide, setActiveSlide] = useState(0);
 
@@ -189,57 +220,90 @@ export default function HomeView({
       {/* Hero Section */}
       <section id="home" className="relative min-h-[90vh] flex items-center bg-black overflow-hidden pt-8">
         {/* Background Image and Gradient Overlay */}
-        <div className="absolute inset-0 z-0 flex justify-end">
-          <div className="w-full lg:w-2/3 h-full relative">
-            <img
-              src={heroAthlete}
-              alt="Slyth Athlete"
-              className="w-full h-full object-cover opacity-60 lg:opacity-75 object-center transition-all duration-1000 scale-105"
-            />
-            {/* Gradients to fade the image into black background */}
-            <div className="absolute inset-0 bg-gradient-to-r from-black via-black/80 to-transparent"></div>
-            <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black"></div>
-          </div>
-        </div>
+        {slides.map((slide, idx) => {
+          const isActive = activeSlide === idx;
+          const isLeft = slide.align === 'left';
+          return (
+            <div
+              key={slide.id}
+              className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
+                isActive ? 'opacity-100 z-0' : 'opacity-0 z-[-1] pointer-events-none'
+              } flex ${isLeft ? 'justify-end' : 'justify-start'}`}
+            >
+              <div className="w-full lg:w-2/3 h-full relative">
+                <img
+                  src={slide.image}
+                  alt={slide.badge}
+                  className={`w-full h-full object-cover opacity-60 lg:opacity-75 object-center transition-all duration-1000 ${
+                    isActive ? 'scale-105' : 'scale-100'
+                  }`}
+                />
+                {/* Gradients to fade the image into black background */}
+                {isLeft ? (
+                  <>
+                    <div className="absolute inset-0 bg-gradient-to-r from-black via-black/80 to-transparent"></div>
+                    <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black"></div>
+                  </>
+                ) : (
+                  <>
+                    <div className="absolute inset-0 bg-gradient-to-l from-black via-black/80 to-transparent"></div>
+                    <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black"></div>
+                  </>
+                )}
+              </div>
+            </div>
+          );
+        })}
 
         {/* Hero Content */}
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full py-16 lg:py-24">
-          <div className="max-w-2xl text-left">
-            {/* Brand Logo Detail */}
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-red-955 bg-red-950/20 mb-6 animate-pulse">
-              <span className="w-2 h-2 rounded-full bg-red-500"></span>
-              <span className="font-cinzel text-xs tracking-widest text-red-400">SLYTH ORIGINAL</span>
-            </div>
+          <div className="relative w-full">
+            {slides.map((slide, idx) => {
+              const isActive = activeSlide === idx;
+              const isLeft = slide.align === 'left';
+              return (
+                <div
+                  key={slide.id}
+                  className={`w-full transition-all duration-1000 ease-in-out ${
+                    isActive
+                      ? 'opacity-100 translate-y-0 relative z-10'
+                      : 'opacity-0 translate-y-10 absolute inset-x-0 top-0 pointer-events-none z-0'
+                  }`}
+                >
+                  <div className={`max-w-3xl w-full ${isLeft ? 'lg:mr-auto text-left' : 'lg:ml-auto text-left lg:text-right'}`}>
+                    {/* Tagline */}
+                    <h1 className="font-gothic text-4xl md:text-6xl lg:text-7xl tracking-tight text-white mb-6 uppercase leading-none text-shadow-gothic">
+                      {slide.titleLine1}<br />
+                      <span className="text-red-500 filter drop-shadow-[0_0_15px_rgba(239,68,68,0.5)]">
+                        {slide.titleLine2}
+                      </span>
+                    </h1>
 
-            {/* Tagline */}
-            <h1 className="font-gothic text-5xl md:text-7xl lg:text-8xl tracking-tight text-white mb-6 uppercase leading-none text-shadow-gothic">
-              Built in Silence.<br />
-              <span className="text-red-500 filter drop-shadow-[0_0_15px_rgba(239,68,68,0.5)]">
-                Respected Forever.
-              </span>
-            </h1>
+                    {/* Subtext */}
+                    <p className={`font-sans text-lg text-zinc-400 mb-8 max-w-lg leading-relaxed ${isLeft ? '' : 'lg:ml-auto'}`}>
+                      {slide.description}
+                    </p>
 
-            {/* Subtext */}
-            <p className="font-sans text-lg text-zinc-400 mb-8 max-w-lg leading-relaxed">
-              Slyth is forged for the unusuals. For the lifters, the riders, and the rebels who work in the shadows, let actions speak, and leave a legacy that stands eternal.
-            </p>
-
-            {/* Action Button */}
-            <div className="flex flex-wrap gap-4 items-center">
-              <a
-                href="#collections"
-                className="inline-flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white font-cinzel tracking-widest text-sm px-8 py-4 rounded-sm transition-all duration-300 transform hover:-translate-y-0.5 hover:shadow-[0_0_25px_rgba(239,68,68,0.5)] uppercase cursor-pointer"
-              >
-                Shop Collection
-                <ChevronRight className="w-4 h-4" />
-              </a>
-              <a
-                href="#about"
-                className="inline-flex items-center gap-2 border border-zinc-800 hover:border-zinc-500 hover:bg-zinc-955/50 text-zinc-300 font-cinzel tracking-widest text-sm px-8 py-4 rounded-sm transition-all duration-300 uppercase cursor-pointer"
-              >
-                Our Philosophy
-              </a>
-            </div>
+                    {/* Action Button */}
+                    <div className={`flex flex-wrap gap-4 items-center ${isLeft ? 'justify-start' : 'justify-start lg:justify-end'}`}>
+                      <a
+                        href="#collections"
+                        className="inline-flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white font-cinzel tracking-widest text-sm px-8 py-4 rounded-sm transition-all duration-300 transform hover:-translate-y-0.5 hover:shadow-[0_0_25px_rgba(239,68,68,0.5)] uppercase cursor-pointer"
+                      >
+                        Shop Collection
+                        <ChevronRight className="w-4 h-4" />
+                      </a>
+                      <a
+                        href="#about"
+                        className="inline-flex items-center gap-2 border border-zinc-800 hover:border-zinc-500 hover:bg-zinc-955/50 text-zinc-300 font-cinzel tracking-widest text-sm px-8 py-4 rounded-sm transition-all duration-300 uppercase cursor-pointer"
+                      >
+                        Our Philosophy
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
 

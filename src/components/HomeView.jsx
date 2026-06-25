@@ -308,12 +308,6 @@ export default function HomeView({
 
       {/* Categories Grid (Riders | Lifters | Rebels) */}
       <section id="collections" className="py-24 bg-black border-t border-zinc-950 relative overflow-hidden">
-        {/* Massive Typographic Background Accent */}
-        <div className="absolute top-10 left-0 w-full select-none pointer-events-none opacity-10 text-center overflow-hidden whitespace-nowrap">
-          <span className="font-gothic text-[8vw] tracking-[2rem] text-red-700 leading-none">
-            RIDERS LIFTERS REBELS
-          </span>
-        </div>
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           {/* Section Title */}

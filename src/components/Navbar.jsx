@@ -50,19 +50,17 @@ export default function Navbar({
             <img
               src={logoImg}
               alt="Slyth Logo"
-              className="h-10 md:h-12 w-auto object-contain transition-transform duration-300 group-hover:scale-105 filter drop-shadow-[0_0_8px_rgba(239,68,68,0.5)]"
+              className="h-9 md:h-11 w-auto object-contain transition-transform duration-300 group-hover:scale-105 filter drop-shadow-[0_0_8px_rgba(239,68,68,0.5)]"
             />
           </button>
 
           {/* Desktop Navigation Links */}
-          <div className="hidden xl:flex items-center space-x-2">
+          <div className="hidden xl:flex items-center space-x-6 whitespace-nowrap">
             <button
               type="button"
               onClick={() => handleNav('home')}
-              className={`rounded-full border px-4 py-2 text-xs font-semibold uppercase tracking-wider transition ${
-                activePage === 'home'
-                  ? 'border-red-500/40 bg-red-500/10 text-white'
-                  : 'border-transparent text-zinc-400 hover:text-white'
+              className={`font-sans text-xs font-bold uppercase tracking-[0.15em] transition duration-300 py-2 px-1 hover:text-red-500 cursor-pointer whitespace-nowrap ${
+                activePage === 'home' ? 'text-red-500' : 'text-zinc-400'
               }`}
             >
               Home
@@ -73,16 +71,15 @@ export default function Navbar({
               <button
                 type="button"
                 onClick={() => setShopDropdownOpen((o) => !o)}
-                className={`rounded-full border px-4 py-2 text-xs font-semibold uppercase tracking-wider transition flex items-center gap-1 ${
-                  activePage === 'shop'
-                    ? 'border-red-500/40 bg-red-500/10 text-white'
-                    : 'border-transparent text-zinc-400 hover:text-white'
+                className={`font-sans text-xs font-bold uppercase tracking-[0.15em] transition duration-300 flex items-center gap-1.5 py-2 px-1 hover:text-red-500 cursor-pointer whitespace-nowrap ${
+                  activePage === 'shop' ? 'text-red-500' : 'text-zinc-400'
                 }`}
               >
-                Shop <ChevronDown className={`h-3 w-3 transition ${shopDropdownOpen ? 'rotate-180' : ''}`} />
+                Shop
+                <ChevronDown className={`h-3 w-3 transition ${shopDropdownOpen ? 'rotate-180' : ''}`} />
               </button>
               {shopDropdownOpen && (
-                <div className="absolute top-12 left-0 w-48 rounded-2xl border border-white/8 bg-[#09090c] p-2 shadow-xl z-50">
+                <div className="absolute top-12 left-0 w-48 rounded-2xl border border-white/8 bg-[#09090c] p-2 shadow-xl z-50 flex flex-col whitespace-normal">
                   {['Tees', 'Hoodies', 'Oversized', 'Accessories'].map((cat) => (
                     <button
                       key={cat}
@@ -97,7 +94,7 @@ export default function Navbar({
                   <button
                     type="button"
                     onClick={() => handleNav('collections')}
-                    className="w-full text-left rounded-xl px-4 py-2 text-xs font-semibold uppercase tracking-wider text-red-400 hover:text-white hover:bg-white/5"
+                    className="w-full text-left rounded-xl px-4 py-2 text-xs font-semibold uppercase tracking-wider text-red-400 hover:text-white hover:bg-white/5 whitespace-nowrap"
                   >
                     View Drops
                   </button>
@@ -108,10 +105,8 @@ export default function Navbar({
             <button
               type="button"
               onClick={() => handleNav('collections')}
-              className={`rounded-full border px-4 py-2 text-xs font-semibold uppercase tracking-wider transition ${
-                activePage === 'collections'
-                  ? 'border-red-500/40 bg-red-500/10 text-white'
-                  : 'border-transparent text-zinc-400 hover:text-white'
+              className={`font-sans text-xs font-bold uppercase tracking-[0.15em] transition duration-300 py-2 px-1 hover:text-red-500 cursor-pointer whitespace-nowrap ${
+                activePage === 'collections' ? 'text-red-500' : 'text-zinc-400'
               }`}
             >
               Collections
@@ -119,58 +114,21 @@ export default function Navbar({
 
             <button
               type="button"
-              onClick={() => handleNav('tracking')}
-              className={`rounded-full border px-4 py-2 text-xs font-semibold uppercase tracking-wider transition ${
-                activePage === 'tracking'
-                  ? 'border-red-500/40 bg-red-500/10 text-white'
-                  : 'border-transparent text-zinc-400 hover:text-white'
-              }`}
-            >
-              Track Order
-            </button>
-
-            <button
-              type="button"
               onClick={() => handleNav('support')}
-              className={`rounded-full border px-4 py-2 text-xs font-semibold uppercase tracking-wider transition ${
-                activePage === 'support'
-                  ? 'border-red-500/40 bg-red-500/10 text-white'
-                  : 'border-transparent text-zinc-400 hover:text-white'
+              className={`font-sans text-xs font-bold uppercase tracking-[0.15em] transition duration-300 py-2 px-1 hover:text-red-500 cursor-pointer whitespace-nowrap ${
+                activePage === 'support' ? 'text-red-500' : 'text-zinc-400'
               }`}
             >
               Support desk
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleNav('static')}
-              className={`rounded-full border px-4 py-2 text-xs font-semibold uppercase tracking-wider transition ${
-                activePage === 'static'
-                  ? 'border-red-500/40 bg-red-500/10 text-white'
-                  : 'border-transparent text-zinc-400 hover:text-white'
-              }`}
-            >
-              Policies & FAQs
             </button>
           </div>
 
           {/* Desktop Right Icons Section */}
           <div className="hidden xl:flex items-center space-x-3 text-zinc-400">
-            {/* Currency Selector */}
-            <select
-              value={currency}
-              onChange={(e) => onCurrencyChange(e.target.value)}
-              className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-zinc-200 outline-none"
-            >
-              {['INR', 'USD', 'AED'].map((c) => (
-                <option key={c} value={c} className="bg-zinc-950">{c}</option>
-              ))}
-            </select>
-
             <button
               type="button"
               onClick={onOpenSearch}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white hover:border-red-500/30 transition duration-300"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white hover:border-red-500/30 transition duration-300 cursor-pointer"
             >
               <Search className="w-4.5 h-4.5" />
             </button>
@@ -178,7 +136,7 @@ export default function Navbar({
             <button
               type="button"
               onClick={() => handleNav('wishlist')}
-              className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white hover:border-red-500/30 transition duration-300"
+              className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white hover:border-red-500/30 transition duration-300 cursor-pointer"
             >
               <Heart className="w-4.5 h-4.5" />
               {wishlistCount > 0 && (
@@ -191,7 +149,7 @@ export default function Navbar({
             <button
               type="button"
               onClick={() => handleNav(user ? 'account' : 'auth')}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white hover:border-red-500/30 transition duration-300"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white hover:border-red-500/30 transition duration-300 cursor-pointer"
             >
               <User className="w-4.5 h-4.5" />
             </button>
@@ -199,10 +157,14 @@ export default function Navbar({
             <button
               type="button"
               onClick={onOpenCart}
-              className="inline-flex h-10 items-center gap-2 rounded-full border border-red-500/25 bg-red-500/10 px-4 text-xs font-semibold tracking-wider text-white hover:bg-red-600 transition duration-300"
+              className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white hover:border-red-500/30 transition duration-300 cursor-pointer"
             >
-              <ShoppingBag className="w-4 h-4 text-red-400" />
-              <span>Cart ({cartCount})</span>
+              <ShoppingBag className="w-4.5 h-4.5" />
+              {cartCount > 0 && (
+                <span className="absolute -top-1 -right-1 bg-red-600 text-white text-[9px] w-4.5 h-4.5 rounded-full flex items-center justify-center font-bold">
+                  {cartCount}
+                </span>
+              )}
             </button>
           </div>
 
@@ -260,26 +222,6 @@ export default function Navbar({
               {label}
             </button>
           ))}
-          
-          <div className="flex items-center justify-between border-t border-white/5 pt-4">
-            <span className="text-[10px] uppercase tracking-wider text-zinc-500">Select Currency</span>
-            <div className="flex gap-2">
-              {['INR', 'USD', 'AED'].map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  onClick={() => onCurrencyChange(c)}
-                  className={`rounded-full border px-3 py-1.5 text-[10px] font-semibold transition ${
-                    currency === c
-                      ? 'border-red-500/40 bg-red-500/10 text-white'
-                      : 'border-white/10 bg-white/5 text-zinc-400'
-                  }`}
-                >
-                  {c}
-                </button>
-              ))}
-            </div>
-          </div>
         </div>
       )}
 

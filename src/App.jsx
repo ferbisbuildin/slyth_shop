@@ -22,7 +22,6 @@ import BundleBuilderModal from './components/BundleBuilderModal';
 import ProductComparisonModal from './components/ProductComparisonModal';
 import SearchOverlay from './components/SearchOverlay';
 import SlideCartDrawer from './components/SlideCartDrawer';
-import LiveChatWidget from './components/LiveChatWidget';
 import CookieBanner from './components/CookieBanner';
 import NewsletterPopup from './components/NewsletterPopup';
 
@@ -476,7 +475,7 @@ function App() {
       />
 
       {/* Main View Router */}
-      <main className="pt-24 min-h-[70vh] pb-8">{renderActiveView()}</main>
+      <main className="pt-32 min-h-[70vh] pb-8">{renderActiveView()}</main>
 
       {/* Global Footer */}
       <Footer onNavigate={navigate} />
@@ -518,7 +517,6 @@ function App() {
       />
 
       {/* Extra floating helper bars */}
-      <LiveChatWidget />
       <CookieBanner />
       <NewsletterPopup />
     </div>

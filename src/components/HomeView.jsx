@@ -265,6 +265,47 @@ export default function HomeView({
         </div>
       </section>
 
+      {/* Interactive Categories Bar */}
+      <section className="bg-black py-16 border-t border-zinc-950 relative z-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-center gap-6 sm:gap-12 md:gap-16 text-center">
+            {/* RIDERS */}
+            <button
+              onClick={() => handleCategoryClick('rdc')}
+              className="font-gothic text-4xl sm:text-5xl md:text-6xl text-red-500 hover:text-white transition-all duration-300 tracking-wider hover:scale-105 filter drop-shadow-[0_0_8px_rgba(239,68,68,0.3)] hover:drop-shadow-[0_0_15px_rgba(255,255,255,0.6)] cursor-pointer"
+            >
+              RIDERS
+            </button>
+
+            {/* Glowing Divider */}
+            <div className="h-10 sm:h-14 w-[1px] bg-gradient-to-b from-transparent via-white/20 to-transparent relative">
+              <div className="absolute inset-0 bg-white/10 blur-[1px]"></div>
+            </div>
+
+            {/* LIFTERS */}
+            <button
+              onClick={() => handleCategoryClick('lft')}
+              className="font-gothic text-4xl sm:text-5xl md:text-6xl text-red-500 hover:text-white transition-all duration-300 tracking-wider hover:scale-105 filter drop-shadow-[0_0_8px_rgba(239,68,68,0.3)] hover:drop-shadow-[0_0_15px_rgba(255,255,255,0.6)] cursor-pointer"
+            >
+              LIFTERS
+            </button>
+
+            {/* Glowing Divider */}
+            <div className="h-10 sm:h-14 w-[1px] bg-gradient-to-b from-transparent via-white/20 to-transparent relative">
+              <div className="absolute inset-0 bg-white/10 blur-[1px]"></div>
+            </div>
+
+            {/* REBELS */}
+            <button
+              onClick={() => handleCategoryClick('rbl')}
+              className="font-gothic text-4xl sm:text-5xl md:text-6xl text-red-500 hover:text-white transition-all duration-300 tracking-wider hover:scale-105 filter drop-shadow-[0_0_8px_rgba(239,68,68,0.3)] hover:drop-shadow-[0_0_15px_rgba(255,255,255,0.6)] cursor-pointer"
+            >
+              REBELS
+            </button>
+          </div>
+        </div>
+      </section>
+
       {/* Categories Grid (Riders | Lifters | Rebels) */}
       <section id="collections" className="py-24 bg-black border-t border-zinc-950 relative overflow-hidden">
         {/* Massive Typographic Background Accent */}

@@ -220,6 +220,9 @@ PHONEPE_WEBHOOK_PASSWORD=
 
 # App
 NEXT_PUBLIC_SITE_URL=https://slyth.fit
+
+# Cron — gates GET /api/health?db=1. See docs/CRON_KEEPALIVE.md
+CRON_SECRET=
 ```
 
 `SUPABASE_SERVICE_ROLE_KEY` and the four `PHONEPE_*` secrets grant full database access and the ability to move money. They belong in the host's secret store, in `.env.local` (gitignored), and nowhere else. Never in `NEXT_PUBLIC_*`, never in a client component, never committed.
@@ -242,11 +245,13 @@ Leaving the fields present-but-disabled is the failure mode to avoid: dead code 
 
 Sequential. Each phase ends in a working, verifiable state. No phase starts before the one above it is checked off.
 
-### Phase 0 — Foundation
-- [ ] `git init`, `.gitignore` (`.env*`, `.next/`, `node_modules/`), initial commit of current state
-- [ ] Delete `backend/` (empty; superseded by Route Handlers)
-- [ ] `.env.local.example` with every key from §5, values blank
-- [ ] Confirm `npm run dev` and `npm run build` both pass on the untouched tree
+### Phase 0 — Foundation ✅ 2026-07-09
+- [x] Merge the unmerged `full-frontend` branch (Vite→Next.js migration) into `main`
+- [x] Move the repo root up from `frontend/` and flatten the app to it; `backend/` deleted (empty; superseded by Route Handlers)
+- [x] Root `.gitignore` hard-excluding `.env*`; verified `.env.local` is ignored and `.env.local.example` is not
+- [x] `.env.local.example` with every key from §5, values blank
+- [x] `GET /api/health` (liveness) and `GET /api/health?db=1` (authenticated DB ping) — see `docs/CRON_KEEPALIVE.md`
+- [x] Confirm `npm run build` passes from the new root
 
 ### Phase 0.5 — Design system
 See `DESIGN_SYSTEM.md` for the full extraction. Must land **before** Phase 1: the routing split rewrites every view, and without primitives the same magic numbers get retyped across 12 new route files.
@@ -322,6 +327,12 @@ Append-only. One entry per work session: what changed, what was verified, what b
 | Date | Phase | Change | Verified |
 | :--- | :--- | :--- | :--- |
 | 2026-07-09 | — | Read the codebase; found Tailwind v4 already in place and `backend/` empty. Confirmed PhonePe PG v2 endpoints against live docs. Wrote this plan. | n/a |
+| 2026-07-09 | — | Extracted `docs/DESIGN_SYSTEM.md` from the existing components by counting utility-class frequency across all 24 files. Found a bimodal distribution: 10 tokens carry the design, ~60 one-offs are drift. | Counts reproducible via `grep -oh` over `components/*.jsx` |
+| 2026-07-09 | 0 | Merged `full-frontend` (1 unmerged commit: Vite→Next.js) into `main`. Branches had diverged; merge was clean, no conflicts. | Merged tree builds; Vite artifacts gone |
+| 2026-07-09 | 0 | Moved the git root from `frontend/` up to the project root, then flattened the app into it. `frontend/` no longer named a real boundary once Route Handlers became the backend. Deleted empty `backend/`. Docs to `docs/`. | 45 renames detected, not delete+add; `git log --follow` traces history across both moves; `npm run build` green from new root |
+| 2026-07-09 | 0 | Root `.gitignore` hard-excluding `.env*`, allowing `.env.local.example`. | `git check-ignore` confirms `.env.local` ignored, template not |
+| 2026-07-09 | 0 | `GET /api/health` — public liveness plus an authenticated `?db=1` DB ping to defeat Supabase's 7-day idle pause. Bearer token, constant-time compare, fails closed. | 8-case matrix against `next start` in both env states: 200 liveness / 401 wrong token / 401 no token / 401 token-in-query / 200 correct token / 200 lowercase scheme / 503 when `CRON_SECRET` unset |
+| 2026-07-09 | 0 | **Bug found and fixed.** `await import('@supabase/supabase-js')` on an uninstalled package made webpack emit a module that threw `MODULE_NOT_FOUND` at route load, *before* the env guard could skip it. Every authenticated request 500'd — but only in a production build, not `next dev`. Fixed via `serverExternalPackages` in `next.config.mjs`. | Reproduced the 500, applied fix, re-ran the full matrix: correct token now 200 |
 
 ---
 
@@ -331,7 +342,7 @@ Append-only. One entry per work session: what changed, what was verified, what b
 2. **PhonePe merchant onboarding** requires a registered business entity and KYC. Sandbox credentials are available immediately; production credentials are not. Start the application now — it gates Phase 7, not Phase 5.
 3. **Shipping cost** is not modelled anywhere in the spec or the UI. Flat rate, or slab by pincode?
 4. **Refunds** — `pg.refund.*` webhooks are handled, but no admin surface exists to *initiate* one. Out of scope for "basic features," worth confirming.
-5. **Supabase free tier pauses after 7 days idle.** With Python/UptimeRobot gone, nothing pings it. Either accept the pause on a low-traffic store, or point a free cron at a trivial `/api/health` route that runs one query.
+5. ~~**Supabase free tier pauses after 7 days idle.**~~ **Resolved 2026-07-09.** `GET /api/health?db=1` runs one query behind a bearer token. Point a daily cron-job.org job at it once deployed — see `docs/CRON_KEEPALIVE.md`. The endpoint exists and is tested; only the cron registration is outstanding, and it needs a public URL.
 
 ---
 

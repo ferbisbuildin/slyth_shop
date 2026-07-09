@@ -1,16 +1,26 @@
-# React + Vite
+# Slyth Website (Next.js Version)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Uncompromising premium apparel for riders, lifters, and rebels. Built in silence, respected forever.
 
-Currently, two official plugins are available:
+This is a Next.js version of the Slyth E-Commerce platform, migrated from React + Vite.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Tech Stack
+- **Framework**: Next.js (App Router)
+- **Styling**: Tailwind CSS v4
+- **Icons**: Lucide React
 
-## React Compiler
+## Getting Started
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+First, run the development server:
 
-## Expanding the ESLint configuration
+```bash
+npm run dev
+# or
+yarn dev
+# or
+pnpm dev
+# or
+bun dev
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.

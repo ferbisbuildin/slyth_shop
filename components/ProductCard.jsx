@@ -1,0 +1,70 @@
+'use client';
+import React from 'react';
+import { Star, ShoppingBag } from 'lucide-react';
+import { formatPrice } from '@/utils/format';
+
+export default function ProductCard({
+  product,
+  onAddToCart,
+  onOpenProduct,
+  isWishlisted,
+  onToggleWishlist,
+  currency,
+}) {
+  return (
+    <article className="group overflow-hidden rounded-3xl border border-white/8 bg-white/3 hover:border-red-500/30 transition hover:-translate-y-1 duration-300 flex flex-col justify-between shadow-md">
+      <button
+        type="button"
+        onClick={() => onOpenProduct(product.id)}
+        className="relative block w-full text-left"
+      >
+        <div className="relative aspect-[4/5] overflow-hidden">
+          <img
+            src={product.image}
+            alt={product.name}
+            className="h-full w-full object-cover transition duration-750 group-hover:scale-105 object-center"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent" />
+          <div className="absolute top-4 left-4 flex flex-wrap gap-1.5">
+            <span className="rounded-full border border-red-500/20 bg-red-500/10 px-3 py-1 text-[9px] uppercase tracking-widest text-red-200">
+              {product.badge}
+            </span>
+            <span className="rounded-full border border-white/10 bg-black/50 px-3 py-1 text-[9px] uppercase tracking-widest text-zinc-300">
+              {product.collection}
+            </span>
+          </div>
+          <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-3">
+            <div>
+              <p className="text-[10px] uppercase tracking-[0.25em] text-zinc-400">{product.category}</p>
+              <h3 className="mt-0.5 text-sm sm:text-base font-semibold text-white">{product.name}</h3>
+            </div>
+            <div className="rounded-full bg-black/60 border border-white/10 px-2.5 py-1 text-xs text-white">
+              {formatPrice(product.price, currency)}
+            </div>
+          </div>
+        </div>
+      </button>
+
+      <div className="flex items-center justify-between gap-3 border-t border-white/8 px-4 py-3 bg-black/10">
+        <button
+          type="button"
+          onClick={() => onAddToCart({ ...product, selectedSize: 'M', selectedColor: 'Black', qty: 1 })}
+          className="inline-flex items-center gap-2 rounded-full bg-red-600 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-red-500"
+        >
+          Quick Add
+        </button>
+        <button
+          type="button"
+          onClick={() => onToggleWishlist(product.id)}
+          className={`inline-flex h-9 w-9 items-center justify-center rounded-full border transition ${
+            isWishlisted
+              ? 'border-red-500/40 bg-red-500/15 text-red-400'
+              : 'border-white/10 bg-white/5 text-zinc-400 hover:text-white hover:border-red-500/30'
+          }`}
+        >
+          <Star className={`h-4 w-4 ${isWishlisted ? 'fill-current' : ''}`} />
+        </button>
+      </div>
+    </article>
+  );
+}

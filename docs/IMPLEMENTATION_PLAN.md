@@ -28,11 +28,13 @@ Three assumptions in the original brief turned out to be wrong once the code was
 
 ### What exists
 
+As originally found, before the Phase 0 restructure:
+
 ```
 slyth/
 ├── ecommerce_technical_specification.md
 ├── backend/                    ← EMPTY
-└── frontend/
+└── frontend/                   ← the git repo lived here
     ├── app/
     │   ├── layout.js           ← metadata + JSON-LD Store schema
     │   ├── page.js             ← renders <App/>, nothing else
@@ -40,6 +42,21 @@ slyth/
     ├── components/             ← 24 .jsx files, ~6,300 lines
     ├── utils/format.js
     └── public/images/          ← 7 product/brand images
+```
+
+After Phase 0. Because Route Handlers *are* the backend, `frontend/` no
+longer named a real boundary — it held the entire application. It was
+flattened to the repo root and `backend/` was removed.
+
+```
+slyth/                          ← git repo root == Next.js root
+├── app/                        ← routes; later app/api/* Route Handlers
+├── components/
+├── lib/                        ← (to be created) money, supabase, phonepe
+├── utils/
+├── public/images/
+├── docs/                       ← this plan, the design system, the spec
+└── package.json
 ```
 
 - **Styling:** Tailwind v4 via `@import "tailwindcss"` and a `@theme` block defining `--font-gothic`, `--font-cinzel`, `--color-slyth-red`. `@tailwindcss/postcss` is the only PostCSS plugin. Components already use utility classes throughout.

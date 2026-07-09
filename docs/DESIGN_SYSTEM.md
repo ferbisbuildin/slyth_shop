@@ -2,7 +2,7 @@
 
 **Status:** Extracted from the existing codebase, not invented
 **Last updated:** 2026-07-09
-**Applies to:** `frontend/` — Next.js 15 App Router, React 19, Tailwind CSS v4
+**Applies to:** the Next.js 15 App Router app at the repo root — React 19, Tailwind CSS v4
 
 ---
 

@@ -1,108 +1,137 @@
 'use client';
-import React from 'react';
-import { X, ShoppingBag, Trash2, Plus, Minus, CreditCard } from 'lucide-react';
-import { formatPrice } from '@/utils/format';
-const slythOriginal = '/images/slyth_original.png';
-const rebelsClub = '/images/rebels_club.png';
 
-const drawerUpsells = [
-  { id: 4, name: 'Rebels Utility Cap', price: 899, image: rebelsClub },
-  { id: 6, name: 'Training Tote Bag', price: 1299, image: slythOriginal },
+import { useEffect, useMemo } from 'react';
+import Link from 'next/link';
+import { X, ShoppingBag, Trash2, CreditCard } from 'lucide-react';
+
+import Price from './ui/Price';
+import { useCart, useUI } from './providers';
+
+/** GST, 5%. Applied to a paise subtotal, so the result is integer paise. */
+const GST_RATE = 0.05;
+
+const UPSELLS = [
+  { id: 'rebels-utility-cap', name: 'Rebels Utility Cap', pricePaise: 89900, image: '/images/rebels_club.png' },
+  { id: 'training-tote-bag', name: 'Training Tote Bag', pricePaise: 129900, image: '/images/slyth_original.png' },
 ];
 
-export default function SlideCartDrawer({
-  isOpen,
-  onClose,
-  cartItems,
-  onUpdateQty,
-  onRemoveItem,
-  onNavigate,
-  onAddToCart,
-  currency,
-}) {
-  const cartSubtotal = React.useMemo(() => {
-    return cartItems.reduce((total, item) => total + item.price * item.qty, 0);
-  }, [cartItems]);
+export default function SlideCartDrawer() {
+  const { cartDrawerOpen, closeCartDrawer } = useUI();
+  const { items, subtotalPaise, updateQty, removeItem, addItem } = useCart();
 
-  const taxes = Math.round(cartSubtotal * 0.05);
-  const cartTotal = cartSubtotal + taxes;
+  // Math.round keeps the result an integer number of paise. Never Math.floor:
+  // rounding down on every order silently under-collects tax.
+  const taxesPaise = useMemo(() => Math.round(subtotalPaise * GST_RATE), [subtotalPaise]);
+  const totalPaise = subtotalPaise + taxesPaise;
 
-  const handleCheckout = () => {
-    onClose();
-    onNavigate('checkout');
-  };
+  // Escape closes the drawer. It previously had no keyboard dismissal at all.
+  useEffect(() => {
+    if (!cartDrawerOpen) return undefined;
+    const onKey = (e) => {
+      if (e.key === 'Escape') closeCartDrawer();
+    };
+    document.addEventListener('keydown', onKey);
+    const { overflow } = document.body.style;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = overflow;
+    };
+  }, [cartDrawerOpen, closeCartDrawer]);
 
-  const handleViewCart = () => {
-    onClose();
-    onNavigate('cart');
-  };
-
-  if (!isOpen) return null;
+  if (!cartDrawerOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex justify-end">
-      {/* Tap out zone */}
-      <button type="button" onClick={onClose} className="absolute inset-0 cursor-default" aria-label="close drawer" />
+    <div className="fixed inset-0 z-60 flex justify-end bg-black/80 backdrop-blur-sm">
+      <button
+        type="button"
+        onClick={closeCartDrawer}
+        className="absolute inset-0 cursor-default"
+        aria-label="Close cart"
+      />
 
-      {/* Drawer */}
-      <div className="relative w-full max-w-md border-l border-white/8 bg-[#09090c] p-6 shadow-[0_20px_80px_rgba(0,0,0,0.65)] flex flex-col justify-between h-full z-10 animate-slide-left">
-        
-        {/* Header */}
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Shopping cart"
+        className="relative z-10 flex h-full w-full max-w-md flex-col justify-between border-l border-white/8 bg-[#09090c] p-6 shadow-[0_20px_80px_rgba(0,0,0,0.65)]"
+      >
         <div className="flex items-center justify-between border-b border-white/8 pb-4">
           <div>
-            <span className="font-cinzel text-micro tracking-[0.3em] text-red-400 uppercase font-bold">SLYTH BAG</span>
-            <h3 className="text-xl font-bold text-white uppercase mt-1">Your Cart ({cartItems.length})</h3>
+            <span className="font-cinzel text-micro font-bold uppercase tracking-[0.3em] text-red-400">
+              Slyth Bag
+            </span>
+            <h2 className="mt-1 text-xl font-bold uppercase text-white">Your Cart ({items.length})</h2>
           </div>
           <button
             type="button"
-            onClick={onClose}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white transition hover:border-red-500/40"
+            onClick={closeCartDrawer}
+            aria-label="Close cart"
+            className="focus-ring inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white transition hover:border-red-500/40 motion-reduce:transition-none"
           >
-            <X className="h-4.5 w-4.5" />
+            <X className="h-4.5 w-4.5" aria-hidden="true" />
           </button>
         </div>
 
-        {/* Scrollable Items List */}
-        <div className="flex-1 overflow-y-auto py-5 space-y-4 pr-1">
-          {cartItems.length === 0 ? (
-            <div className="py-16 text-center text-zinc-500 uppercase tracking-widest text-xs space-y-3">
-              <ShoppingBag className="h-8 w-8 text-zinc-400 mx-auto animate-pulse" />
+        <div className="flex-1 space-y-4 overflow-y-auto py-5 pr-1">
+          {items.length === 0 ? (
+            <div className="space-y-3 py-16 text-center text-xs uppercase tracking-widest text-zinc-400">
+              <ShoppingBag className="mx-auto h-8 w-8 animate-pulse text-zinc-400 motion-reduce:animate-none" aria-hidden="true" />
               <p>Bag is empty</p>
             </div>
           ) : (
             <div className="space-y-4">
-              {cartItems.map((item, idx) => (
-                <div key={item.cartId || idx} className="rounded-2xl border border-white/5 bg-black/45 p-3 flex gap-3 items-center justify-between">
-                  <div className="flex gap-3 items-center">
-                    <img src={item.image} alt={item.name} className="h-16 w-12 object-cover rounded-lg bg-black border border-white/5" />
+              {items.map((item) => (
+                <div
+                  key={item.lineId}
+                  className="flex items-center justify-between gap-3 rounded-2xl border border-white/5 bg-black/45 p-3"
+                >
+                  <div className="flex items-center gap-3">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={item.image}
+                      alt=""
+                      className="h-16 w-12 rounded-lg border border-white/5 bg-black object-cover"
+                    />
                     <div>
-                      <h4 className="text-xs font-bold text-white uppercase tracking-wide truncate max-w-[120px]">{item.name}</h4>
-                      <span className="text-micro text-zinc-500 block uppercase">
-                        Size: {item.selectedSize || 'M'} · Color: {item.selectedColor || 'Black'}
+                      <h3 className="max-w-30 truncate text-xs font-bold uppercase tracking-wide text-white">
+                        {item.name}
+                      </h3>
+                      <span className="block text-micro uppercase text-zinc-400">
+                        Size: {item.selectedSize} · Color: {item.selectedColor}
                       </span>
-                      <strong className="text-xs text-red-400 mt-1 block">{formatPrice(item.price, currency)}</strong>
+                      <Price paise={item.pricePaise} className="mt-1 block text-xs font-bold text-red-400" />
                     </div>
                   </div>
 
                   <div className="flex items-center gap-3">
-                    {/* Qty increment */}
-                    <div className="flex items-center justify-between rounded-full border border-white/10 bg-black/45 h-8 px-2 w-20">
-                      <button type="button" onClick={() => onUpdateQty(item.cartId || item.id, item.qty - 1)} className="text-zinc-500 hover:text-white text-xs">
-                        -
+                    <div className="flex h-8 w-20 items-center justify-between rounded-full border border-white/10 bg-black/45 px-2">
+                      <button
+                        type="button"
+                        onClick={() => updateQty(item.lineId, item.qty - 1)}
+                        aria-label={`Decrease quantity of ${item.name}`}
+                        className="focus-ring rounded-full px-1 text-xs text-zinc-400 hover:text-white"
+                      >
+                        −
                       </button>
                       <span className="text-label font-bold text-white">{item.qty}</span>
-                      <button type="button" onClick={() => onUpdateQty(item.cartId || item.id, item.qty + 1)} className="text-zinc-500 hover:text-white text-xs">
+                      <button
+                        type="button"
+                        onClick={() => updateQty(item.lineId, item.qty + 1)}
+                        aria-label={`Increase quantity of ${item.name}`}
+                        className="focus-ring rounded-full px-1 text-xs text-zinc-400 hover:text-white"
+                      >
                         +
                       </button>
                     </div>
 
                     <button
                       type="button"
-                      onClick={() => onRemoveItem(item.cartId || item.id)}
-                      className="text-zinc-500 hover:text-red-400 transition"
-                      title="Remove product"
+                      onClick={() => removeItem(item.lineId)}
+                      aria-label={`Remove ${item.name} from cart`}
+                      className="focus-ring rounded-full p-1 text-zinc-400 transition hover:text-red-400 motion-reduce:transition-none"
                     >
-                      <Trash2 className="h-4 w-4" />
+                      <Trash2 className="h-4 w-4" aria-hidden="true" />
                     </button>
                   </div>
                 </div>
@@ -110,26 +139,31 @@ export default function SlideCartDrawer({
             </div>
           )}
 
-          {/* Upsells Drawer */}
-          {cartItems.length > 0 && (
-            <div className="pt-4 border-t border-white/5 space-y-3">
-              <span className="block text-micro uppercase tracking-widest text-zinc-500 font-bold">
+          {items.length > 0 && (
+            <div className="space-y-3 border-t border-white/5 pt-4">
+              <span className="block text-micro font-bold uppercase tracking-widest text-zinc-400">
                 Add Accessories
               </span>
               <div className="grid gap-2">
-                {drawerUpsells.map((up) => (
-                  <div key={up.id} className="rounded-xl border border-white/5 bg-black/10 p-2 flex items-center justify-between gap-3 text-xs">
-                    <div className="flex gap-2 items-center">
-                      <img src={up.image} alt={up.name} className="h-10 w-8 object-cover rounded bg-black" />
+                {UPSELLS.map((up) => (
+                  <div
+                    key={up.id}
+                    className="flex items-center justify-between gap-3 rounded-xl border border-white/5 bg-black/45 p-2 text-xs"
+                  >
+                    <div className="flex items-center gap-2">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={up.image} alt="" className="h-10 w-8 rounded bg-black object-cover" />
                       <div>
-                        <p className="font-semibold text-white truncate max-w-[120px]">{up.name}</p>
-                        <p className="text-label text-red-400">{formatPrice(up.price, currency)}</p>
+                        <p className="max-w-30 truncate font-semibold text-white">{up.name}</p>
+                        <Price paise={up.pricePaise} className="text-label text-red-400" />
                       </div>
                     </div>
                     <button
                       type="button"
-                      onClick={() => onAddToCart({ ...up, selectedSize: 'One size', selectedColor: 'Black', qty: 1 })}
-                      className="rounded-full bg-white px-3 py-1 text-micro font-bold text-black uppercase hover:bg-zinc-200"
+                      onClick={() =>
+                        addItem({ ...up, selectedSize: 'One size', selectedColor: 'Black', qty: 1 })
+                      }
+                      className="focus-ring rounded-full bg-white px-3 py-1 text-micro font-bold uppercase text-black hover:bg-zinc-200"
                     >
                       + Add
                     </button>
@@ -140,33 +174,40 @@ export default function SlideCartDrawer({
           )}
         </div>
 
-        {/* Footer Summary & Redirects */}
-        <div className="rounded-modal border border-white/8 bg-white/3 p-4 space-y-4">
+        <div className="space-y-4 rounded-modal border border-white/8 bg-white/3 p-4">
           <div className="space-y-2 text-xs text-zinc-400">
-            <div className="flex justify-between"><span>Bag Subtotal</span><span className="text-white">{formatPrice(cartSubtotal, currency)}</span></div>
-            <div className="flex justify-between"><span>Taxes (GST)</span><span className="text-white">{formatPrice(taxes, currency)}</span></div>
-            <div className="flex justify-between font-bold text-white border-t border-white/5 pt-2">
+            <div className="flex justify-between">
+              <span>Bag Subtotal</span>
+              <Price paise={subtotalPaise} className="text-white" />
+            </div>
+            <div className="flex justify-between">
+              <span>Taxes (GST)</span>
+              <Price paise={taxesPaise} className="text-white" />
+            </div>
+            <div className="flex justify-between border-t border-white/5 pt-2 font-bold text-white">
               <span>Estimated Total</span>
-              <span className="text-red-400 font-bold text-sm">{formatPrice(cartTotal, currency)}</span>
+              <Price paise={totalPaise} className="text-sm font-bold text-red-400" />
             </div>
           </div>
 
           <div className="space-y-2">
-            <button
-              type="button"
-              disabled={cartItems.length === 0}
-              onClick={handleCheckout}
-              className="w-full rounded-full bg-red-600 py-3 text-xs font-semibold uppercase tracking-[0.2em] text-white hover:bg-red-500 disabled:opacity-40 disabled:pointer-events-none flex items-center justify-center gap-1.5"
+            <Link
+              href="/checkout"
+              onClick={closeCartDrawer}
+              aria-disabled={items.length === 0}
+              className={`focus-ring flex w-full items-center justify-center gap-1.5 rounded-full bg-red-600 py-3 text-xs font-semibold uppercase tracking-[0.2em] text-white transition hover:bg-red-500 motion-reduce:transition-none ${
+                items.length === 0 ? 'pointer-events-none opacity-40' : ''
+              }`}
             >
-              <CreditCard className="h-4 w-4" /> Place Order
-            </button>
-            <button
-              type="button"
-              onClick={handleViewCart}
-              className="w-full rounded-full border border-white/10 bg-white/5 py-2.5 text-xs font-semibold uppercase tracking-wider text-zinc-300 hover:border-white/10 hover:text-white"
+              <CreditCard className="h-4 w-4" aria-hidden="true" /> Place Order
+            </Link>
+            <Link
+              href="/cart"
+              onClick={closeCartDrawer}
+              className="focus-ring block w-full rounded-full border border-white/10 bg-white/5 py-2.5 text-center text-xs font-semibold uppercase tracking-wider text-zinc-300 hover:text-white"
             >
               Open Bag Detail
-            </button>
+            </Link>
           </div>
         </div>
       </div>

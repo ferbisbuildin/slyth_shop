@@ -1,5 +1,7 @@
 import './globals.css';
 
+import Providers from '@/components/providers';
+
 export const metadata = {
   title: 'Slyth | Built in Silence. Respected Forever.',
   description:
@@ -61,7 +63,9 @@ export default function RootLayout({ children }) {
           }}
         />
       </head>
-      <body>{children}</body>
+      <body>
+        <Providers>{children}</Providers>
+      </body>
     </html>
   );
 }

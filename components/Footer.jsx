@@ -1,9 +1,14 @@
 'use client';
+
+import Link from 'next/link';
 import React, { useState } from 'react';
 import { ArrowUp, Sparkles, Check } from 'lucide-react';
 const logoImg = '/images/logo png.png';
 
-export default function Footer({ onNavigate }) {
+/** 'Shipping Policy' -> 'shipping-policy'. Mirrors app/pages/[slug]. */
+const slugify = (label) => label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+export default function Footer() {
   const [emailVal, setEmailVal] = useState('');
   const [success, setSuccess] = useState(false);
 
@@ -38,17 +43,14 @@ export default function Footer({ onNavigate }) {
           
           {/* Logo & About Column */}
           <div className="col-span-1 lg:col-span-2 space-y-6">
-            <button
-              onClick={() => onNavigate('home')}
-              type="button"
-              className="flex items-center gap-2 cursor-pointer group"
-            >
+            <Link href="/" className="focus-ring group flex items-center gap-2 rounded-full" aria-label="Slyth home">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={logoImg}
-                alt="Slyth Logo"
-                className="h-10 w-auto object-contain transition-transform group-hover:scale-105 filter drop-shadow-[0_0_8px_rgba(239,68,68,0.5)]"
+                alt="Slyth"
+                className="h-10 w-auto object-contain drop-shadow-[0_0_8px_rgba(239,68,68,0.5)] transition-transform group-hover:scale-105 motion-reduce:transition-none"
               />
-            </button>
+            </Link>
             <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed max-w-sm">
               Slyth is forged for the unusuals. For the lifters, the riders, and the rebels who work in the shadows, let actions speak, and leave a legacy that stands eternal.
             </p>
@@ -90,13 +92,12 @@ export default function Footer({ onNavigate }) {
             <ul className="space-y-3 text-xs sm:text-sm text-zinc-400">
               {['Tees', 'Hoodies', 'Oversized', 'Accessories'].map((item) => (
                 <li key={item}>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('shop', { category: item })}
-                    className="hover:text-white transition duration-300"
+                  <Link
+                    href={`/shop?category=${encodeURIComponent(item)}`}
+                    className="focus-ring rounded transition duration-300 hover:text-white motion-reduce:transition-none"
                   >
                     {item} Catalog
-                  </button>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -110,13 +111,12 @@ export default function Footer({ onNavigate }) {
             <ul className="space-y-3 text-xs sm:text-sm text-zinc-400">
               {['About us', 'Careers', 'Press', 'FAQs'].map((item) => (
                 <li key={item}>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate(item === 'FAQs' ? 'static' : 'static', { tab: item })}
-                    className="hover:text-white transition duration-300"
+                  <Link
+                    href={`/pages/${slugify(item)}`}
+                    className="focus-ring rounded transition duration-300 hover:text-white motion-reduce:transition-none"
                   >
                     {item}
-                  </button>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -130,13 +130,12 @@ export default function Footer({ onNavigate }) {
             <ul className="space-y-3 text-xs sm:text-sm text-zinc-400">
               {['Shipping Policy', 'Refund Policy', 'Privacy Policy', 'Terms of Service', 'Care Instructions'].map((item) => (
                 <li key={item}>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('static', { tab: item })}
-                    className="hover:text-white transition duration-300"
+                  <Link
+                    href={`/pages/${slugify(item)}`}
+                    className="focus-ring rounded transition duration-300 hover:text-white motion-reduce:transition-none"
                   >
                     {item}
-                  </button>
+                  </Link>
                 </li>
               ))}
             </ul>

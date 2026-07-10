@@ -21,14 +21,14 @@ export default function ShopView({
   wishlistIds,
   onToggleWishlist,
   initialFilters = {},
-  currency,
 }) {
   const [searchVal, setSearchVal] = useState(initialFilters.search || '');
   const [category, setCategory] = useState(initialFilters.category || 'All');
   const [collection, setCollection] = useState(initialFilters.collection || 'All');
   const [color, setColor] = useState('All');
   const [size, setSize] = useState('All');
-  const [maxPrice, setMaxPrice] = useState(5000);
+  // Paise. ₹5,000 ceiling; the slider steps in ₹100 increments.
+  const [maxPricePaise, setMaxPricePaise] = useState(500000);
   const [inStockOnly, setInStockOnly] = useState(false);
   const [sortKey, setSortKey] = useState('newest');
   const [currentPage, setCurrentPage] = useState(1);
@@ -52,19 +52,19 @@ export default function ShopView({
       const matchesColl = collection === 'All' || p.collection === collection;
       const matchesCol = color === 'All' || p.color === color;
       const matchesSize = size === 'All' || p.sizes.includes(size);
-      const matchesPrice = p.price <= maxPrice;
+      const matchesPrice = p.pricePaise <= maxPricePaise;
       const matchesStock = !inStockOnly || p.stock === 'In stock';
 
       return matchesSearch && matchesCat && matchesColl && matchesCol && matchesSize && matchesPrice && matchesStock;
     });
-  }, [products, searchVal, category, collection, color, size, maxPrice, inStockOnly]);
+  }, [products, searchVal, category, collection, color, size, maxPricePaise, inStockOnly]);
 
   const sortedProducts = useMemo(() => {
     const arr = [...filteredProducts];
     if (sortKey === 'best') return arr.sort((a, b) => Number(b.bestSeller) - Number(a.bestSeller));
-    if (sortKey === 'low') return arr.sort((a, b) => a.price - b.price);
-    if (sortKey === 'high') return arr.sort((a, b) => b.price - a.price);
-    return arr.sort((a, b) => b.id - a.id);
+    if (sortKey === 'low') return arr.sort((a, b) => a.pricePaise - b.pricePaise);
+    if (sortKey === 'high') return arr.sort((a, b) => b.pricePaise - a.pricePaise);
+    return arr; // already ordered by created_at from the query
   }, [filteredProducts, sortKey]);
 
   // Pagination logic (6 items per page)
@@ -81,7 +81,7 @@ export default function ShopView({
     setCollection('All');
     setColor('All');
     setSize('All');
-    setMaxPrice(5000);
+    setMaxPricePaise(500000);
     setInStockOnly(false);
     setSortKey('newest');
     setCurrentPage(1);
@@ -222,16 +222,17 @@ export default function ShopView({
             <div>
               <div className="flex justify-between text-label uppercase tracking-wider text-zinc-500 mb-1.5 font-semibold">
                 <span>Max Price</span>
-                <span className="text-white">{formatPrice(maxPrice, currency)}</span>
+                <span className="text-white">{formatPrice(maxPricePaise)}</span>
               </div>
               <input
                 type="range"
-                min="800"
-                max="5000"
-                step="100"
-                value={maxPrice}
-                onChange={(e) => setMaxPrice(parseInt(e.target.value))}
-                className="w-full accent-red-500 h-1 bg-zinc-800 rounded-lg outline-none"
+                aria-label="Maximum price"
+                min="80000"
+                max="500000"
+                step="10000"
+                value={maxPricePaise}
+                onChange={(e) => setMaxPricePaise(parseInt(e.target.value, 10))}
+                className="focus-ring h-1 w-full rounded-lg bg-zinc-800 accent-red-500"
               />
             </div>
 
@@ -327,7 +328,7 @@ export default function ShopView({
                             <h3 className="mt-0.5 text-sm sm:text-base font-semibold text-white">{p.name}</h3>
                           </div>
                           <div className="rounded-full bg-black/80 border border-white/10 px-2.5 py-1 text-xs text-white">
-                            {formatPrice(p.price, currency)}
+                            {formatPrice(p.pricePaise)}
                           </div>
                         </div>
                       </div>

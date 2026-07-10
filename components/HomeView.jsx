@@ -16,7 +16,6 @@ export default function HomeView({
   wishlistIds,
   onToggleWishlist,
   onOpenBundleBuilder,
-  currency,
 }) {
   // Slides data
   const slides = [

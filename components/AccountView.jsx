@@ -12,22 +12,22 @@ const initialOrders = [
     id: '1024',
     date: '2026-06-15',
     status: 'Delivered',
-    total: 3499,
-    items: [{ id: 2, name: 'Iron Club Heavy Hoodie', price: 3499, image: liftersClub, qty: 1 }],
+    totalPaise: 349900,
+    items: [{ id: 2, name: 'Iron Club Heavy Hoodie', pricePaise: 349900, image: liftersClub, qty: 1 }],
   },
   {
     id: '1021',
     date: '2026-05-22',
     status: 'Delivered',
-    total: 3598,
+    totalPaise: 359800,
     items: [
-      { id: 1, name: 'Snakeprint Oversized Tee', price: 1899, image: slythOriginal, qty: 1 },
-      { id: 3, name: 'Riders Club Relaxed Tee', price: 1699, image: ridersClub, qty: 1 },
+      { id: 1, name: 'Snakeprint Oversized Tee', pricePaise: 189900, image: slythOriginal, qty: 1 },
+      { id: 3, name: 'Riders Club Relaxed Tee', pricePaise: 169900, image: ridersClub, qty: 1 },
     ],
   },
 ];
 
-export default function AccountView({ onNavigate, onReorderItems, wishlistCount, currency }) {
+export default function AccountView({ onNavigate, onReorderItems, wishlistCount }) {
   const [activeSubTab, setActiveSubTab] = useState('Dashboard');
   const [orders, setOrders] = useState(initialOrders);
 
@@ -359,7 +359,7 @@ export default function AccountView({ onNavigate, onReorderItems, wishlistCount,
                                 <span className="text-label text-zinc-500">Qty: {item.qty} · Size: M</span>
                               </div>
                             </div>
-                            <span className="text-xs text-white font-semibold">{formatPrice(item.price * item.qty, currency)}</span>
+                            <span className="text-xs text-white font-semibold">{formatPrice(item.pricePaise * item.qty)}</span>
                           </div>
                         ))}
                       </div>
@@ -368,7 +368,7 @@ export default function AccountView({ onNavigate, onReorderItems, wishlistCount,
                       <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-white/5">
                         <div className="text-xs text-zinc-400">
                           <span>Total Amount Paid: </span>
-                          <strong className="text-red-400 font-bold">{formatPrice(ord.total, currency)}</strong>
+                          <strong className="text-red-400 font-bold">{formatPrice(ord.totalPaise)}</strong>
                         </div>
                         <button
                           type="button"

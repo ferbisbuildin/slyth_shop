@@ -13,7 +13,6 @@ export default function ProductView({
   onOpenAiSize,
   onOpenComparison,
   onOpenProduct,
-  currency,
 }) {
   const product = useMemo(() => {
     return products.find((p) => p.id === productId) || products[0];
@@ -169,10 +168,10 @@ export default function ProductView({
 
           {/* Pricing Row */}
           <div className="flex items-baseline gap-4 border-t border-white/5 pt-4">
-            <span className="text-3xl font-bold text-white">{formatPrice(product.price, currency)}</span>
-            <span className="text-sm text-zinc-400 line-through">{formatPrice(product.compareAt, currency)}</span>
+            <span className="text-3xl font-bold text-white">{formatPrice(product.pricePaise)}</span>
+            <span className="text-sm text-zinc-400 line-through">{formatPrice(product.compareAtPaise)}</span>
             <span className="rounded-full border border-red-500/40 bg-red-500/10 px-2.5 py-0.5 text-micro uppercase tracking-widest text-red-400">
-              Save {Math.round(((product.compareAt - product.price) / product.compareAt) * 100)}%
+              Save {Math.round(((product.compareAtPaise - product.pricePaise) / product.compareAtPaise) * 100)}%
             </span>
           </div>
 
@@ -267,7 +266,7 @@ export default function ProductView({
             <div className="flex gap-3 items-center">
               <Truck className="h-5 w-5 text-red-400 shrink-0" />
               <div className="text-xs text-zinc-400 leading-snug">
-                <span>Free delivery over {formatPrice(4000, currency)}</span>
+                <span>Free delivery over {formatPrice(400000)}</span>
                 <span className="block text-label text-zinc-500 mt-0.5">Arriving by <strong className="text-zinc-300">{deliveryDate}</strong></span>
               </div>
             </div>
@@ -285,7 +284,7 @@ export default function ProductView({
             {[
               { title: 'Product Details', copy: product.description },
               { title: 'Fabric specifications', copy: 'Constructed from combed heavyweight cotton. Pre-shrunk loops, double stitched neck ribbing. Ideal for training or street styling.' },
-              { title: 'Shipping & Returns', copy: `Free shipping on orders above ${formatPrice(4000, currency)}. Flat rate ${formatPrice(149, currency)} shipping fee for orders below. Hassle-free exchanges.` },
+              { title: 'Shipping & Returns', copy: `Free shipping on orders above ${formatPrice(400000)}. Flat rate ${formatPrice(14900)} shipping fee for orders below. Hassle-free exchanges.` },
             ].map((sec) => (
               <details key={sec.title} className="group rounded-2xl border border-white/8 bg-black/45 p-4">
                 <summary className="flex cursor-pointer list-none items-center justify-between text-xs font-semibold uppercase tracking-wider text-white">
@@ -395,7 +394,7 @@ export default function ProductView({
               <img src={p.image} alt={p.name} className="h-14 w-12 object-cover rounded-lg bg-black border border-white/5" />
               <div>
                 <p className="text-xs font-semibold text-white uppercase tracking-wide truncate max-w-[120px]">{p.name}</p>
-                <p className="text-label text-zinc-500 mt-0.5">{formatPrice(p.price, currency)}</p>
+                <p className="text-label text-zinc-500 mt-0.5">{formatPrice(p.pricePaise)}</p>
               </div>
             </button>
           ))}
@@ -420,7 +419,7 @@ export default function ProductView({
                       <div className="absolute inset-0 bg-gradient-to-t from-black via-black/10 to-transparent" />
                       <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
                         <p className="text-label font-bold text-white truncate max-w-[120px]">{p.name}</p>
-                        <span className="text-label text-zinc-400">{formatPrice(p.price, currency)}</span>
+                        <span className="text-label text-zinc-400">{formatPrice(p.pricePaise)}</span>
                       </div>
                     </div>
                   </button>

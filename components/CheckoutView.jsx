@@ -3,6 +3,13 @@ import React, { useState } from 'react';
 import { CreditCard, Truck, Check, AlertTriangle, RefreshCw, ShoppingBag, ArrowRight } from 'lucide-react';
 import { formatPrice } from '@/utils/format';
 
+/** All money below is integer paise. See lib/money.js. */
+const FREE_SHIPPING_THRESHOLD_PAISE = 400000; // ₹4,000
+const SHIPPING_STANDARD_PAISE = 14900; // ₹149
+const SHIPPING_EXPRESS_PAISE = 24900; // ₹249
+const GIFT_WRAP_PAISE = 9900; // ₹99
+const GST_RATE = 0.05;
+
 export default function CheckoutView({
   cartItems,
   appliedDiscount,
@@ -12,7 +19,6 @@ export default function CheckoutView({
   onClearCart,
   onNavigate,
   onSimulateOrder,
-  currency,
 }) {
   // Address form states
   const [shippingName, setShippingName] = useState('');
@@ -40,7 +46,7 @@ export default function CheckoutView({
   const [generatedTracking, setGeneratedTracking] = useState('');
 
   const cartSubtotal = React.useMemo(() => {
-    return cartItems.reduce((total, item) => total + item.price * item.qty, 0);
+    return cartItems.reduce((total, item) => total + item.pricePaise * item.qty, 0);
   }, [cartItems]);
 
   const discountAmount = React.useMemo(() => {
@@ -54,13 +60,13 @@ export default function CheckoutView({
 
   const shippingFee = React.useMemo(() => {
     const activeSubtotal = cartSubtotal - discountAmount;
-    if (deliveryMethod === 'express') return 249;
-    if (activeSubtotal === 0 || activeSubtotal > 4000) return 0;
-    return 149;
+    if (deliveryMethod === 'express') return SHIPPING_EXPRESS_PAISE;
+    if (activeSubtotal === 0 || activeSubtotal > FREE_SHIPPING_THRESHOLD_PAISE) return 0;
+    return SHIPPING_STANDARD_PAISE;
   }, [cartSubtotal, discountAmount, deliveryMethod]);
 
-  const giftWrapFee = giftWrap ? 99 : 0;
-  const taxes = Math.round((cartSubtotal - discountAmount) * 0.05);
+  const giftWrapFee = giftWrap ? GIFT_WRAP_PAISE : 0;
+  const taxes = Math.round((cartSubtotal - discountAmount) * GST_RATE);
   const cartTotal = Math.max(0, cartSubtotal - discountAmount + shippingFee + taxes + giftWrapFee);
 
   const handleCouponApply = (e) => {
@@ -119,7 +125,7 @@ export default function CheckoutView({
     onNavigate('home');
   };
 
-  const formatVal = (v) => formatPrice(v, currency);
+  const formatVal = (v) => formatPrice(v);
 
   // RENDER: Processing State
   if (checkoutStatus === 'processing') {
@@ -365,7 +371,7 @@ export default function CheckoutView({
                     <input type="radio" name="delivery" checked={deliveryMethod === 'standard'} onChange={() => setDeliveryMethod('standard')} className="text-red-400 focus:ring-0" />
                     <span>Standard Shipping</span>
                   </span>
-                  <span className="font-bold">{cartSubtotal - discountAmount > 4000 ? 'FREE' : formatPrice(149, currency)}</span>
+                  <span className="font-bold">{cartSubtotal - discountAmount > FREE_SHIPPING_THRESHOLD_PAISE ? 'FREE' : formatPrice(14900)}</span>
                 </label>
 
                 <label className={`flex items-center justify-between rounded-xl border p-3 cursor-pointer transition ${
@@ -375,7 +381,7 @@ export default function CheckoutView({
                     <input type="radio" name="delivery" checked={deliveryMethod === 'express'} onChange={() => setDeliveryMethod('express')} className="text-red-400 focus:ring-0" />
                     <span>Express Air Courier</span>
                   </span>
-                  <span className="font-bold">{formatPrice(249, currency)}</span>
+                  <span className="font-bold">{formatPrice(24900)}</span>
                 </label>
               </div>
             </div>
@@ -494,7 +500,7 @@ export default function CheckoutView({
                   <span>
                     {item.name} <strong className="text-zinc-500">× {item.qty}</strong>
                   </span>
-                  <span className="text-white font-semibold">{formatVal(item.price * item.qty)}</span>
+                  <span className="text-white font-semibold">{formatVal(item.pricePaise * item.qty)}</span>
                 </div>
               ))}
             </div>

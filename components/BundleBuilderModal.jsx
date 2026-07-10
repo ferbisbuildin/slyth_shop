@@ -8,21 +8,21 @@ const ridersClub = '/images/riders_club.png';
 const rebelsClub = '/images/rebels_club.png';
 
 const tees = [
-  { id: 1, name: 'Snakeprint Oversized Tee', price: 1899, img: slythOriginal },
-  { id: 3, name: 'Riders Club Relaxed Tee', price: 1699, img: ridersClub },
+  { id: 1, name: 'Snakeprint Oversized Tee', pricePaise: 189900, img: slythOriginal },
+  { id: 3, name: 'Riders Club Relaxed Tee', pricePaise: 169900, img: ridersClub },
 ];
 
 const hoodies = [
-  { id: 2, name: 'Iron Club Heavy Hoodie', price: 3499, img: liftersClub },
-  { id: 8, name: 'Lifter Zip Jacket', price: 3199, img: liftersClub },
+  { id: 2, name: 'Iron Club Heavy Hoodie', pricePaise: 349900, img: liftersClub },
+  { id: 8, name: 'Lifter Zip Jacket', pricePaise: 319900, img: liftersClub },
 ];
 
 const accessories = [
-  { id: 4, name: 'Rebels Utility Cap', price: 899, img: rebelsClub },
-  { id: 6, name: 'Training Tote Bag', price: 1299, img: slythOriginal },
+  { id: 4, name: 'Rebels Utility Cap', pricePaise: 89900, img: rebelsClub },
+  { id: 6, name: 'Training Tote Bag', pricePaise: 129900, img: slythOriginal },
 ];
 
-export default function BundleBuilderModal({ isOpen, onClose, onAddBundle, currency }) {
+export default function BundleBuilderModal({ isOpen, onClose, onAddBundle }) {
   const [selectedTee, setSelectedTee] = useState(tees[0]);
   const [teeSize, setTeeSize] = useState('M');
   const [selectedHoodie, setSelectedHoodie] = useState(hoodies[0]);
@@ -31,15 +31,18 @@ export default function BundleBuilderModal({ isOpen, onClose, onAddBundle, curre
 
   if (!isOpen) return null;
 
-  const originalPrice = selectedTee.price + selectedHoodie.price + selectedAcc.price;
-  const bundlePrice = Math.round(originalPrice * 0.82); // 18% discount
-  const savings = originalPrice - bundlePrice;
+  const originalPricePaise = selectedTee.pricePaise + selectedHoodie.pricePaise + selectedAcc.pricePaise;
+  // 18% off, rounded down to a whole rupee. 82% of ₹6,297 is ₹5,163.54, and a
+  // storefront quoting a paise remainder looks broken. Rounding down favours
+  // the customer by at most 99 paise.
+  const bundlePricePaise = Math.floor((originalPricePaise * 0.82) / 100) * 100;
+  const savingsPaise = originalPricePaise - bundlePricePaise;
 
   const handleAddBundle = () => {
     const bundleItem = {
       id: `bundle-${Date.now()}`,
       name: `Gym Bundle (Custom)`,
-      price: bundlePrice,
+      pricePaise: bundlePricePaise,
       isBundle: true,
       details: `${selectedTee.name} (${teeSize}) + ${selectedHoodie.name} (${hoodieSize}) + ${selectedAcc.name}`,
       image: selectedHoodie.img,
@@ -195,25 +198,25 @@ export default function BundleBuilderModal({ isOpen, onClose, onAddBundle, curre
                 Your Gym Bundle
               </h4>
               <ul className="mt-4 space-y-3 text-xs text-zinc-400 leading-snug">
-                <li className="flex justify-between"><span>{selectedTee.name} ({teeSize})</span><span className="text-white">{formatPrice(selectedTee.price, currency)}</span></li>
-                <li className="flex justify-between"><span>{selectedHoodie.name} ({hoodieSize})</span><span className="text-white">{formatPrice(selectedHoodie.price, currency)}</span></li>
-                <li className="flex justify-between"><span>{selectedAcc.name}</span><span className="text-white">{formatPrice(selectedAcc.price, currency)}</span></li>
+                <li className="flex justify-between"><span>{selectedTee.name} ({teeSize})</span><span className="text-white">{formatPrice(selectedTee.pricePaise)}</span></li>
+                <li className="flex justify-between"><span>{selectedHoodie.name} ({hoodieSize})</span><span className="text-white">{formatPrice(selectedHoodie.pricePaise)}</span></li>
+                <li className="flex justify-between"><span>{selectedAcc.name}</span><span className="text-white">{formatPrice(selectedAcc.pricePaise)}</span></li>
               </ul>
             </div>
 
             <div className="space-y-3 pt-4 border-t border-white/8">
               <div className="flex justify-between text-xs text-zinc-400">
                 <span>Original Price</span>
-                <span className="line-through">{formatPrice(originalPrice, currency)}</span>
+                <span className="line-through">{formatPrice(originalPricePaise)}</span>
               </div>
               <div className="flex justify-between text-xs text-red-400">
                 <span>Bundle Saving</span>
-                <span>-{formatPrice(savings, currency)}</span>
+                <span>-{formatPrice(savingsPaise)}</span>
               </div>
               <div className="flex justify-between items-center text-white font-bold">
                 <span className="text-sm">Bundle Price</span>
                 <span className="text-2xl text-red-500 filter drop-shadow-[0_0_10px_rgba(239,68,68,0.4)]">
-                  {formatPrice(bundlePrice, currency)}
+                  {formatPrice(bundlePricePaise)}
                 </span>
               </div>
             </div>

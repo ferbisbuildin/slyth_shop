@@ -9,7 +9,6 @@ export default function WishlistView({
   onRemoveFromWishlist,
   onNavigate,
   onOpenProduct,
-  currency,
 }) {
   const handleMoveToCart = (p) => {
     onAddToCart({ ...p, selectedSize: 'M', selectedColor: 'Black', qty: 1 });
@@ -58,7 +57,7 @@ export default function WishlistView({
                       <h3 className="mt-0.5 text-sm sm:text-base font-semibold text-white">{p.name}</h3>
                     </div>
                     <div className="rounded-full bg-black/80 border border-white/10 px-2.5 py-1 text-xs text-white">
-                      {formatPrice(p.price, currency)}
+                      {formatPrice(p.pricePaise)}
                     </div>
                   </div>
                 </div>

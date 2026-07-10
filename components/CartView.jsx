@@ -6,9 +6,16 @@ const slythOriginal = '/images/slyth_original.png';
 const rebelsClub = '/images/rebels_club.png';
 
 const crossSellProducts = [
-  { id: 4, name: 'Rebels Utility Cap', price: 899, image: rebelsClub, category: 'Accessories' },
-  { id: 6, name: 'Training Tote Bag', price: 1299, image: slythOriginal, category: 'Accessories' },
+  { id: 4, name: 'Rebels Utility Cap', pricePaise: 89900, image: rebelsClub, category: 'Accessories' },
+  { id: 6, name: 'Training Tote Bag', pricePaise: 129900, image: slythOriginal, category: 'Accessories' },
 ];
+
+/** All money below is integer paise. See lib/money.js. */
+const FREE_SHIPPING_THRESHOLD_PAISE = 400000; // ₹4,000
+const SHIPPING_FEE_PAISE = 14900; // ₹149
+const GIFT_WRAP_PAISE = 9900; // ₹99
+const FLAT_COUPON_PAISE = 50000; // ₹500, code FREE500
+const GST_RATE = 0.05;
 
 export default function CartView({
   cartItems,
@@ -18,7 +25,6 @@ export default function CartView({
   onAddToCart,
   appliedDiscount,
   onApplyCoupon,
-  currency,
 }) {
   const [couponCode, setCouponCode] = useState('');
   const [couponError, setCouponError] = useState('');
@@ -27,7 +33,7 @@ export default function CartView({
   const [orderNote, setOrderNote] = useState('');
 
   const cartSubtotal = React.useMemo(() => {
-    return cartItems.reduce((total, item) => total + item.price * item.qty, 0);
+    return cartItems.reduce((total, item) => total + item.pricePaise * item.qty, 0);
   }, [cartItems]);
 
   const discountAmount = React.useMemo(() => {
@@ -41,12 +47,12 @@ export default function CartView({
 
   const shipping = React.useMemo(() => {
     const activeSubtotal = cartSubtotal - discountAmount;
-    if (activeSubtotal === 0 || activeSubtotal > 4000) return 0;
-    return 149;
+    if (activeSubtotal === 0 || activeSubtotal > FREE_SHIPPING_THRESHOLD_PAISE) return 0;
+    return SHIPPING_FEE_PAISE;
   }, [cartSubtotal, discountAmount]);
 
-  const giftWrapFee = giftWrap ? 99 : 0;
-  const taxes = Math.round((cartSubtotal - discountAmount) * 0.05);
+  const giftWrapFee = giftWrap ? GIFT_WRAP_PAISE : 0;
+  const taxes = Math.round((cartSubtotal - discountAmount) * GST_RATE);
   const cartTotal = Math.max(0, cartSubtotal - discountAmount + shipping + taxes + giftWrapFee);
 
   const handleApplyCouponSubmit = (e) => {
@@ -60,8 +66,8 @@ export default function CartView({
       setCouponSuccess('Promo code SLYTH20 applied successfully (20% off)!');
       setCouponCode('');
     } else if (code === 'FREE500') {
-      onApplyCoupon({ code, type: 'flat', value: 500 });
-      setCouponSuccess(`Promo code FREE500 applied successfully (${formatPrice(500, currency)} off)!`);
+      onApplyCoupon({ code, type: 'flat', value: FLAT_COUPON_PAISE });
+      setCouponSuccess(`Promo code FREE500 applied successfully (${formatPrice(FLAT_COUPON_PAISE)} off)!`);
       setCouponCode('');
     } else {
       setCouponError('Invalid coupon code. Try SLYTH20 or FREE500.');
@@ -73,10 +79,9 @@ export default function CartView({
     onNavigate('checkout', { giftWrap, orderNote });
   };
 
-  const formatVal = (v) => formatPrice(v, currency);
+  const formatVal = (v) => formatPrice(v);
 
-  const freeShippingThreshold = 4000;
-  const remainingForFreeShipping = freeShippingThreshold - (cartSubtotal - discountAmount);
+  const remainingForFreeShipping = FREE_SHIPPING_THRESHOLD_PAISE - (cartSubtotal - discountAmount);
 
   return (
     <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 bg-[#050507]">
@@ -146,7 +151,7 @@ export default function CartView({
                         Size: <span className="text-zinc-300 font-bold">{item.selectedSize || 'M'}</span> · Color:{' '}
                         <span className="text-zinc-300 font-bold">{item.selectedColor || 'Black'}</span>
                       </p>
-                      <p className="text-xs text-red-400 font-bold mt-1">{formatVal(item.price)}</p>
+                      <p className="text-xs text-red-400 font-bold mt-1">{formatVal(item.pricePaise)}</p>
                     </div>
                   </div>
 
@@ -206,7 +211,7 @@ export default function CartView({
                     Premium Gift Wrapping
                   </span>
                   <p className="text-xs text-zinc-500 leading-normal">
-                    Pack items inside a high-matte dark SLYTH logo box with customized greeting notes. Add {formatPrice(99, currency)}.
+                    Pack items inside a high-matte dark SLYTH logo box with customized greeting notes. Add {formatPrice(9900)}.
                   </p>
                 </div>
                 <div className="pt-4 flex items-center justify-between border-t border-white/5">
@@ -236,7 +241,7 @@ export default function CartView({
                       <img src={p.image} alt={p.name} className="h-14 w-12 object-cover rounded-lg bg-black border border-white/5" />
                       <div>
                         <p className="text-xs font-semibold text-white uppercase tracking-wide truncate max-w-[120px]">{p.name}</p>
-                        <p className="text-label text-red-400 mt-0.5">{formatPrice(p.price, currency)}</p>
+                        <p className="text-label text-red-400 mt-0.5">{formatPrice(p.pricePaise)}</p>
                       </div>
                     </div>
                     <button
@@ -320,7 +325,7 @@ export default function CartView({
                   <p className="mt-1.5 text-label text-zinc-400">
                     Active Code:{' '}
                     <span className="text-white font-bold">{appliedDiscount.code}</span> (
-                    {appliedDiscount.type === 'percent' ? `${appliedDiscount.value}% off` : `${formatPrice(appliedDiscount.value, currency)} off`})
+                    {appliedDiscount.type === 'percent' ? `${appliedDiscount.value}% off` : `${formatPrice(appliedDiscount.value)} off`})
                   </p>
                 )}
               </form>

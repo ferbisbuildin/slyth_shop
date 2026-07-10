@@ -12,7 +12,7 @@ const products = [
   {
     id: 1,
     name: 'Snakeprint Oversized Tee',
-    price: 1899,
+    pricePaise: 189900,
     category: 'Tees',
     collection: 'Drop 01',
     stock: 'In stock',
@@ -24,7 +24,7 @@ const products = [
   {
     id: 2,
     name: 'Iron Club Heavy Hoodie',
-    price: 3499,
+    pricePaise: 349900,
     category: 'Hoodies',
     collection: 'Limited Edition',
     stock: 'In stock',
@@ -36,7 +36,7 @@ const products = [
   {
     id: 3,
     name: 'Riders Club Relaxed Tee',
-    price: 1699,
+    pricePaise: 169900,
     category: 'Tees',
     collection: 'Drop 02',
     stock: 'Low stock',
@@ -48,7 +48,7 @@ const products = [
   {
     id: 4,
     name: 'Rebels Utility Cap',
-    price: 899,
+    pricePaise: 89900,
     category: 'Accessories',
     collection: 'Sale Collection',
     stock: 'In stock',
@@ -60,7 +60,7 @@ const products = [
   {
     id: 5,
     name: 'Core Performance Oversized Hoodie',
-    price: 3799,
+    pricePaise: 379900,
     category: 'Oversized',
     collection: 'Summer Collection',
     stock: 'In stock',
@@ -71,7 +71,7 @@ const products = [
   },
 ];
 
-export default function ProductComparisonModal({ isOpen, onClose, currency }) {
+export default function ProductComparisonModal({ isOpen, onClose }) {
   if (!isOpen) return null;
 
   return (
@@ -118,7 +118,7 @@ export default function ProductComparisonModal({ isOpen, onClose, currency }) {
                     {p.collection}
                   </div>
                   <div className="h-10 border-t border-white/5 flex items-center justify-center font-semibold text-white">
-                    {formatPrice(p.price, currency)}
+                    {formatPrice(p.pricePaise)}
                   </div>
                   <div className="h-10 border-t border-white/5 flex items-center justify-center text-zinc-400">
                     {p.gsm}

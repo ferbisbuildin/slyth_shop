@@ -9,7 +9,6 @@ export default function ProductCard({
   onOpenProduct,
   isWishlisted,
   onToggleWishlist,
-  currency,
 }) {
   return (
     <article className="group overflow-hidden rounded-modal border border-white/8 bg-white/3 hover:border-red-500/40 transition hover:-translate-y-1 duration-300 flex flex-col justify-between shadow-md">
@@ -39,7 +38,7 @@ export default function ProductCard({
               <h3 className="mt-0.5 text-sm sm:text-base font-semibold text-white">{product.name}</h3>
             </div>
             <div className="rounded-full bg-black/80 border border-white/10 px-2.5 py-1 text-xs text-white">
-              {formatPrice(product.price, currency)}
+              {formatPrice(product.pricePaise)}
             </div>
           </div>
         </div>

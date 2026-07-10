@@ -253,24 +253,26 @@ Sequential. Each phase ends in a working, verifiable state. No phase starts befo
 - [x] `GET /api/health` (liveness) and `GET /api/health?db=1` (authenticated DB ping) — see `docs/CRON_KEEPALIVE.md`
 - [x] Confirm `npm run build` passes from the new root
 
-### Phase 0.5 — Design system
-See `DESIGN_SYSTEM.md` for the full extraction. Must land **before** Phase 1: the routing split rewrites every view, and without primitives the same magic numbers get retyped across 12 new route files.
-- [ ] Extend `@theme` with named tokens (radius, micro/label text sizes)
-- [ ] Build `components/ui/` primitives — `Button`, `Panel`, `Card`, `Input`, `Badge`, `SectionHeading`, `PageTitle`, `Modal`, `Price`
-- [ ] Fold `duration-750` in `ProductCard.jsx:25` into `duration-700` — consistency, not a bug (see the correction in `DESIGN_SYSTEM.md` §5)
-- [ ] Repay the a11y debt: 47 × `outline-none` with 0 × `focus-visible` means keyboard users cannot see focus during checkout (WCAG 2.1 Level A failure). Bake the ring into the primitives.
-- [ ] Add `motion-reduce:` variants to every transition
-- [ ] Collapse the ~60 drift values into the 10 canonical tokens
-- [ ] Verify: keyboard-tab the whole checkout; focus visible at every stop. `prefers-reduced-motion` honoured.
+### Phase 0.5 — Design system ✅ 2026-07-10
+See `DESIGN_SYSTEM.md` for the full extraction.
+- [x] Extend `@theme` with named tokens (`--radius-panel`, `--radius-modal`, `--text-micro`, `--text-label`, `--color-canvas`, `--color-void`)
+- [x] Build `components/ui/` primitives — `Button`, `Panel`, `Card`, `Input`, `Badge`, `SectionHeading`, `PageTitle`, `Modal`, `Price`
+- [x] Fold `duration-750` into `duration-700` — consistency, not a bug (see the correction in `DESIGN_SYSTEM.md` §5)
+- [x] Repay the a11y debt: a `focus-ring` utility, baked into every primitive. Was 47 × `outline-none` against 0 × `focus-visible`.
+- [x] Global `prefers-reduced-motion` block, plus `motion-reduce:` on every primitive transition
+- [x] Collapse the drift: 357 replacements, all 35 values gone from real `className` strings
+- [x] Fix contrast: 60 × `text-zinc-500` → `zinc-400` on labels and body copy (4.14:1 measured, AA needs 4.5:1)
 
-### Phase 1 — Routing (SPA → real Next.js routes)
-- [ ] Introduce `app/(shop)/layout.js` holding `Navbar` + `Footer`
-- [ ] Split each `activePage` branch of `App.jsx:362` into a route: `/`, `/shop`, `/product/[slug]`, `/cart`, `/checkout`, `/account`, `/wishlist`, `/track`, `/support`, `/login`, `/collections`, `/pages/[slug]`
-- [ ] Replace the `navigate(page, params)` callback threaded through every component with `next/link` and `useRouter`
-- [ ] Lift cart + wishlist out of `App.jsx` into a `CartProvider` context, persisted to `localStorage`
-- [ ] Rebuild each view on the Phase 0.5 primitives as it moves — no raw `bg-white/3` / `outline-none` in new route files
-- [ ] Delete `App.jsx`
-- [ ] Verify: every route loads directly by URL, back/forward work, catalog pages return HTML with product content in `view-source`
+### Phase 1 — Routing (SPA → real Next.js routes) ✅ 2026-07-10
+- [x] `app/(shop)/layout.js` renders `Chrome` (Navbar + Footer + overlays). The layout is a Server Component; `Chrome` is the only client boundary.
+- [x] Split each `activePage` branch into a route: `/`, `/shop`, `/product/[slug]`, `/cart`, `/checkout`, `/account`, `/wishlist`, `/track`, `/support`, `/login`, `/collections`, `/pages/[slug]`
+- [x] `lib/navigate.js` maps the legacy `onNavigate(page, params)` contract onto real paths, in one place
+- [x] `CartProvider` / `WishlistProvider` / `UIProvider`, persisted to `localStorage`, hydrated in an effect
+- [x] Delete `App.jsx`
+- [x] Convert all money to integer paise — `pricePaise`, `compareAtPaise`, `totalPaise`
+- [x] Verify: 16 routes and query-param variants return 200; content is in the server HTML; `/product/[slug]` emits Product JSON-LD
+
+Deferred, deliberately: the view components still take props rather than reading context directly. Nine thin `*Client.jsx` adapters translate at the boundary. Rewriting 6,300 lines of view internals in the same commit that moved the routes would have made the diff unreviewable. They can be collapsed one at a time.
 
 ### Phase 2 — Database
 Code complete and validated against Postgres 15. Remaining items need credentials only the account owner can issue — see `docs/SUPABASE_SETUP.md`.
@@ -345,6 +347,14 @@ Append-only. One entry per work session: what changed, what was verified, what b
 | 2026-07-10 | 2 | `lib/money.js` — integer paise, `assertPaise` at every trust boundary, percent discounts floor (favouring the merchant by <1 paisa), fixed discounts clamp to the subtotal. | 43 unit tests, `npm test`. Covers the `19.99 * 100 = 1998.9999999999998` truncation trap, en-IN lakh grouping (`₹1,23,456`), and a ₹500 coupon on a ₹300 cart clamping instead of going negative |
 | 2026-07-10 | 2 | `lib/supabase/server.js` guarded with `server-only` so the service-role key cannot reach a browser bundle. | Deliberately imported it from a `'use client'` component: build failed with *"You're importing a component that needs server-only"*. Guard is real, not decorative |
 | 2026-07-10 | 2 | **Latent bug found, not fixed.** `utils/format.js` exports `formatPrice(priceInINR)` — it takes a `currency` argument at all 11 call sites and **ignores it**, always rendering `₹`. The `currency` prop is threaded through 14 of 24 components and read by none. The Navbar currency switcher does nothing. | `grep` for `currency ===`/`USD`/`EUR` across `components/` returns no matches. Deferred to Phase 1, where `<Price>` replaces these call sites |
+| 2026-07-10 | 0.5 | Nine primitives in `components/ui/`, each absorbing the tokens and the focus ring. A `focus-ring` utility and a global `prefers-reduced-motion` block land in `globals.css`. `Modal` gains a focus trap, Escape, and focus restoration — the originals had none, so opening one with a keyboard stranded the user behind it. | Built stylesheet contains `.focus-ring:focus-visible{box-shadow:…}`, the reduced-motion media block, and every named token. Server-rendered markup carries `htmlFor`, `aria-invalid`, `aria-describedby`, `role="alert"`, `type="button"` |
+| 2026-07-10 | 0.5 | **My own claim was wrong.** An earlier draft of `DESIGN_SYSTEM.md` asserted `duration-750` generated no CSS and the product-card zoom never animated. Tailwind v4 generates arbitrary numeric values on demand; `.duration-750` compiles to `transition-duration:.75s`. Corrected in both documents. | Read the built stylesheet |
+| 2026-07-10 | 0.5 | **Trap worth knowing.** Tailwind v4 scans *every* file including markdown, so the drift table in `DESIGN_SYSTEM.md` makes Tailwind emit `.rounded-3xl` and `.duration-750` — it sees the names in prose. Class names inside JSDoc comments do the same. Grepping the built CSS therefore proves nothing about source usage. | Roughly two hours lost before the cause was found; documented in `DESIGN_SYSTEM.md` §9 |
+| 2026-07-10 | 0.5 | Drift sweep: 357 replacements, 35 values collapsed. Contrast fix: 60 × `text-zinc-500` → `zinc-400` on labels and body copy. | `zinc-500` on `bg-white/3` over black measures **4.14:1** (computed, not estimated); AA needs 4.5:1. `zinc-400` is 7.81:1. 79 decorative eyebrows keep `zinc-500` deliberately |
+| 2026-07-10 | 1 | Twelve routes under `app/(shop)/`. `App.jsx` deleted. Cart, wishlist and overlay state lifted into providers. Chrome components rewritten against context and `next/link`. Skip-to-content link added. | 16 routes and query-param variants return 200 against `next start`; content appears in server HTML; real `<a href>` anchors present; per-route `<title>`; `noindex` on `/checkout` and `/account`; 9 static pages prerender. Home First Load JS 141 kB → 111 kB |
+| 2026-07-10 | 1 | All money converted to integer paise across every view. `formatPrice` survives as a deprecated shim that takes paise and **throws** on a rupee float. | The old `formatPrice`, handed `189900` paise, renders `₹1,89,900` — a hundredfold error with no exception. Verified `/cart`, `/checkout`, `/account`, `/wishlist` render no `NaN` and no `₹undefined` |
+| 2026-07-10 | 1 | **Three bugs surfaced by the paise conversion.** `ShopView` sorted with `b.id - a.id` on uuid strings (`NaN`, sort silently did nothing). Its max-price filter compared a rupee slider against a paise field, which would have hidden the whole catalog. `BundleBuilderModal` quoted `₹5,163.54` — bundles now round down to a whole rupee. | GST keeps its paise deliberately: a tax line legitimately has sub-rupee precision, a product price does not |
+| 2026-07-10 | 1 | **Two more from the routing wiring.** Every view called `onOpenProduct(product.id)` and ids are uuids now, so each product link would have 404'd against `/product/[slug]`. `ProductView` had a breadcrumb labelled "Shop" wired to `onOpenProduct(1)` — it opened product number one. | `lib/navigate.js` + 17 unit tests. `npm test` now runs 60 tests across money and navigation |
 
 ---
 

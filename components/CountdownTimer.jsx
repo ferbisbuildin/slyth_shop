@@ -41,10 +41,10 @@ export default function CountdownTimer({ targetDate = '2026-07-31T23:59:59' }) {
             <span className="text-sm sm:text-base font-bold text-red-500 filter drop-shadow-[0_0_5px_rgba(239,68,68,0.5)]">
               {addLeadingZero(value)}
             </span>
-            <span className="text-[9px] uppercase tracking-widest text-zinc-500 mt-0.5">{unit[0]}</span>
+            <span className="text-micro uppercase tracking-widest text-zinc-500 mt-0.5">{unit[0]}</span>
           </div>
           {unit !== 'seconds' && (
-            <span className="mx-1 text-zinc-700 text-sm font-semibold self-start mt-0.5">:</span>
+            <span className="mx-1 text-zinc-400 text-sm font-semibold self-start mt-0.5">:</span>
           )}
         </div>
       ))}

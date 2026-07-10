@@ -40,7 +40,7 @@ export default function NewsletterPopup() {
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 px-4 backdrop-blur-sm">
-      <div className="relative w-full max-w-md rounded-[2.5rem] border border-white/10 bg-[#09090c] p-6 sm:p-8 text-center shadow-[0_30px_100px_rgba(0,0,0,0.8)]">
+      <div className="relative w-full max-w-md rounded-panel border border-white/10 bg-[#09090c] p-6 sm:p-8 text-center shadow-[0_30px_100px_rgba(0,0,0,0.8)]">
         
         {/* Close Button */}
         <button
@@ -69,7 +69,7 @@ export default function NewsletterPopup() {
         ) : (
           <div className="space-y-4">
             <div>
-              <span className="font-cinzel text-[9px] tracking-[0.3em] text-red-400 uppercase font-bold block mb-1">
+              <span className="font-cinzel text-micro tracking-[0.3em] text-red-400 uppercase font-bold block mb-1">
                 LIMITED RUN DROPS
               </span>
               <h3 className="text-2xl font-gothic tracking-wider uppercase text-white leading-tight">
@@ -82,14 +82,14 @@ export default function NewsletterPopup() {
 
             <form onSubmit={handleSubscribe} className="space-y-3">
               <div className="relative flex items-center rounded-full border border-white/10 bg-black/45 px-4 py-1">
-                <Mail className="h-4.5 w-4.5 text-zinc-600 shrink-0 mr-2" />
+                <Mail className="h-4.5 w-4.5 text-zinc-400 shrink-0 mr-2" />
                 <input
                   type="email"
                   required
                   value={emailVal}
                   onChange={(e) => setEmailVal(e.target.value)}
                   placeholder="Enter email address"
-                  className="flex-1 bg-transparent py-2.5 text-xs sm:text-sm text-white outline-none placeholder:text-zinc-600"
+                  className="flex-1 bg-transparent py-2.5 text-xs sm:text-sm text-white outline-none placeholder:text-zinc-400"
                 />
               </div>
               <button
@@ -103,7 +103,7 @@ export default function NewsletterPopup() {
             <button
               type="button"
               onClick={handleClose}
-              className="text-[10px] uppercase tracking-widest text-zinc-500 hover:text-white font-semibold block mx-auto pt-2"
+              className="text-label uppercase tracking-widest text-zinc-500 hover:text-white font-semibold block mx-auto pt-2"
             >
               No thanks, I will pay full price
             </button>

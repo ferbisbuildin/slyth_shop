@@ -45,11 +45,11 @@ export default function CollectionsView({ onNavigate }) {
     <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 bg-[#050507]">
       {/* Header */}
       <div className="mb-10 text-left">
-        <span className="font-cinzel text-[10px] tracking-[0.35em] text-red-400 uppercase font-bold block mb-1">
+        <span className="font-cinzel text-label tracking-[0.3em] text-red-400 uppercase font-bold block mb-1">
           Catalog Drops
         </span>
         <h2 className="font-gothic text-3xl md:text-5xl uppercase tracking-wide text-white">Collections</h2>
-        <p className="mt-2 text-sm text-zinc-500 max-w-xl">
+        <p className="mt-2 text-sm text-zinc-400 max-w-xl">
           Browse seasonal drops, limited releases, and final archive sales curated by SLYTH design labs.
         </p>
       </div>
@@ -60,7 +60,7 @@ export default function CollectionsView({ onNavigate }) {
             key={coll.name}
             type="button"
             onClick={() => onNavigate('shop', { collection: coll.name })}
-            className="group relative overflow-hidden rounded-[2rem] border border-white/8 bg-[#09090c] p-6 text-left hover:border-red-500/30 transition hover:-translate-y-1 duration-300 flex flex-col justify-between h-[380px] shadow-lg"
+            className="group relative overflow-hidden rounded-modal border border-white/8 bg-[#09090c] p-6 text-left hover:border-red-500/40 transition hover:-translate-y-1 duration-300 flex flex-col justify-between h-[380px] shadow-lg"
           >
             {/* Background Image Panel */}
             <div className="absolute inset-0 z-0">
@@ -73,13 +73,13 @@ export default function CollectionsView({ onNavigate }) {
             </div>
 
             {/* Counts */}
-            <span className="relative z-10 rounded-full border border-white/10 bg-black/50 px-3 py-1 text-[9px] uppercase tracking-widest text-zinc-300 w-fit self-end">
+            <span className="relative z-10 rounded-full border border-white/10 bg-black/80 px-3 py-1 text-micro uppercase tracking-widest text-zinc-300 w-fit self-end">
               {coll.count}
             </span>
 
             {/* Info details */}
             <div className="relative z-10 mt-auto space-y-2">
-              <span className="font-cinzel text-[9px] tracking-[0.3em] text-red-400 uppercase font-bold block">
+              <span className="font-cinzel text-micro tracking-[0.3em] text-red-400 uppercase font-bold block">
                 SLYTH COLLECTION
               </span>
               <h3 className="text-2xl font-semibold text-white uppercase tracking-wider leading-none">

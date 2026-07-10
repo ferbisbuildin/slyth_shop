@@ -46,11 +46,11 @@ export default function SupportView() {
     <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 bg-[#050507]">
       {/* Header */}
       <div className="mb-10 text-left">
-        <span className="font-cinzel text-[10px] tracking-[0.35em] text-red-400 uppercase font-bold block mb-1">
+        <span className="font-cinzel text-label tracking-[0.3em] text-red-400 uppercase font-bold block mb-1">
           Assistance
         </span>
         <h2 className="font-gothic text-3xl md:text-5xl uppercase tracking-wide text-white">Support & Contact</h2>
-        <p className="mt-2 text-sm text-zinc-500 max-w-xl">
+        <p className="mt-2 text-sm text-zinc-400 max-w-xl">
           Submit support tickets, connect via WhatsApp, or send inquiries directly to SLYTH helpdesk.
         </p>
       </div>
@@ -58,7 +58,7 @@ export default function SupportView() {
       <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
         {/* Left Side: Contact Form / Ticket creator */}
         <div className="space-y-6">
-          <div className="rounded-[2.5rem] border border-white/8 bg-white/3 p-6 sm:p-8 space-y-4">
+          <div className="rounded-panel border border-white/8 bg-white/3 p-6 sm:p-8 space-y-4">
             <h3 className="font-cinzel text-xs uppercase tracking-[0.2em] text-white font-bold pb-2 border-b border-white/5">
               Email Helpline Form
             </h3>
@@ -70,7 +70,7 @@ export default function SupportView() {
               <form onSubmit={handleContactSubmit} className="space-y-4">
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="block text-[10px] uppercase tracking-wider text-zinc-500 mb-1 font-semibold">Your Name</label>
+                    <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">Your Name</label>
                     <input
                       type="text"
                       required
@@ -81,7 +81,7 @@ export default function SupportView() {
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] uppercase tracking-wider text-zinc-500 mb-1 font-semibold">Email Address</label>
+                    <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">Email Address</label>
                     <input
                       type="email"
                       required
@@ -93,7 +93,7 @@ export default function SupportView() {
                   </div>
                 </div>
                 <div>
-                  <label className="block text-[10px] uppercase tracking-wider text-zinc-500 mb-1 font-semibold">Message Description</label>
+                  <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">Message Description</label>
                   <textarea
                     rows={5}
                     required
@@ -114,7 +114,7 @@ export default function SupportView() {
           </div>
 
           {/* Ticket System */}
-          <div className="rounded-[2.5rem] border border-white/8 bg-white/3 p-6 sm:p-8 space-y-4">
+          <div className="rounded-panel border border-white/8 bg-white/3 p-6 sm:p-8 space-y-4">
             <h3 className="font-cinzel text-xs uppercase tracking-[0.2em] text-white font-bold pb-2 border-b border-white/5">
               Submit Helpdesk Support Ticket
             </h3>
@@ -125,7 +125,7 @@ export default function SupportView() {
             ) : (
               <form onSubmit={handleCreateTicket} className="space-y-4">
                 <div>
-                  <label className="block text-[10px] uppercase tracking-wider text-zinc-500 mb-1 font-semibold">Ticket Subject</label>
+                  <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">Ticket Subject</label>
                   <input
                     type="text"
                     required
@@ -136,7 +136,7 @@ export default function SupportView() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] uppercase tracking-wider text-zinc-500 mb-1 font-semibold">Details</label>
+                  <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">Details</label>
                   <textarea
                     rows={3}
                     value={ticketMsg}
@@ -156,19 +156,19 @@ export default function SupportView() {
 
             {/* Ticket List */}
             <div className="space-y-3 pt-4 border-t border-white/5">
-              <span className="block text-[9px] uppercase tracking-widest text-zinc-500 font-bold mb-1">
+              <span className="block text-micro uppercase tracking-widest text-zinc-500 font-bold mb-1">
                 Your Support Tickets
               </span>
               {tickets.map((t) => (
-                <div key={t.id} className="rounded-2xl border border-white/8 bg-black/25 p-4 flex justify-between items-center text-xs">
+                <div key={t.id} className="rounded-2xl border border-white/8 bg-black/45 p-4 flex justify-between items-center text-xs">
                   <div>
                     <div className="flex items-center gap-2">
                       <strong className="text-white">#{t.id}</strong>
-                      <span className="text-[10px] text-zinc-400 font-medium truncate max-w-[150px]">{t.subject}</span>
+                      <span className="text-label text-zinc-400 font-medium truncate max-w-[150px]">{t.subject}</span>
                     </div>
-                    <span className="block text-[9px] text-zinc-600 mt-1">Created: {t.date}</span>
+                    <span className="block text-micro text-zinc-400 mt-1">Created: {t.date}</span>
                   </div>
-                  <span className="rounded bg-yellow-500/10 border border-yellow-500/20 px-2 py-0.5 text-[9px] uppercase tracking-wider text-yellow-300">
+                  <span className="rounded bg-yellow-500/10 border border-yellow-500/20 px-2 py-0.5 text-micro uppercase tracking-wider text-yellow-300">
                     {t.status}
                   </span>
                 </div>
@@ -179,7 +179,7 @@ export default function SupportView() {
 
         {/* Right side helper info column */}
         <div className="space-y-6 h-fit">
-          <div className="rounded-[2.5rem] border border-white/8 bg-white/3 p-6 space-y-4">
+          <div className="rounded-panel border border-white/8 bg-white/3 p-6 space-y-4">
             <h3 className="text-base font-bold text-white uppercase tracking-wider pb-2 border-b border-white/8">
               Instant Direct Connect
             </h3>
@@ -189,35 +189,35 @@ export default function SupportView() {
                 href="https://wa.me/919876543210"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-2xl border border-white/5 bg-black/25 p-4 flex gap-3 items-center hover:border-red-500/30 transition text-left block w-full"
+                className="rounded-2xl border border-white/5 bg-black/45 p-4 flex gap-3 items-center hover:border-red-500/40 transition text-left block w-full"
               >
                 <div className="h-10 w-10 rounded-full bg-green-500/10 text-green-400 flex items-center justify-center shrink-0">
                   <MessageCircle className="h-5 w-5" />
                 </div>
                 <div>
                   <h4 className="text-xs font-bold text-white uppercase tracking-wide">WhatsApp Support</h4>
-                  <p className="text-[10px] text-zinc-500 mt-0.5">Average reply time: under 5 minutes.</p>
+                  <p className="text-label text-zinc-500 mt-0.5">Average reply time: under 5 minutes.</p>
                 </div>
               </a>
 
               <a
                 href="mailto:support@slyth.com"
-                className="rounded-2xl border border-white/5 bg-black/25 p-4 flex gap-3 items-center hover:border-red-500/30 transition text-left block w-full"
+                className="rounded-2xl border border-white/5 bg-black/45 p-4 flex gap-3 items-center hover:border-red-500/40 transition text-left block w-full"
               >
                 <div className="h-10 w-10 rounded-full bg-red-500/10 text-red-400 flex items-center justify-center shrink-0">
                   <Mail className="h-5 w-5" />
                 </div>
                 <div>
                   <h4 className="text-xs font-bold text-white uppercase tracking-wide">Direct Email</h4>
-                  <p className="text-[10px] text-zinc-500 mt-0.5">support@slyth.com</p>
+                  <p className="text-label text-zinc-500 mt-0.5">support@slyth.com</p>
                 </div>
               </a>
             </div>
           </div>
 
-          <div className="rounded-3xl border border-white/8 bg-white/3 p-5 flex gap-2">
+          <div className="rounded-modal border border-white/8 bg-white/3 p-5 flex gap-2">
             <ShieldCheck className="h-5 w-5 text-red-500 shrink-0 mt-0.5" />
-            <p className="text-[10px] text-zinc-500 leading-normal">
+            <p className="text-label text-zinc-500 leading-normal">
               Ticket requests are processed chronologically. For rapid resolutions regarding drops or payment transactions, we recommend utilizing live WhatsApp channels.
             </p>
           </div>

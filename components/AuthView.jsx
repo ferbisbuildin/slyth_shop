@@ -69,17 +69,17 @@ export default function AuthView({ onLoginSuccess }) {
 
   return (
     <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 bg-[#050507] flex justify-center">
-      <div className="w-full max-w-md rounded-[2.5rem] border border-white/8 bg-[#09090c] p-6 sm:p-8 space-y-6 shadow-[0_20px_80px_rgba(0,0,0,0.5)]">
+      <div className="w-full max-w-md rounded-panel border border-white/8 bg-[#09090c] p-6 sm:p-8 space-y-6 shadow-[0_20px_80px_rgba(0,0,0,0.5)]">
         
         {/* Logo and title */}
         <div className="text-center">
-          <span className="font-cinzel text-[10px] tracking-[0.3em] text-red-400 uppercase font-bold">SLYTH MEMBER ACCESS</span>
+          <span className="font-cinzel text-label tracking-[0.3em] text-red-400 uppercase font-bold">SLYTH MEMBER ACCESS</span>
           <h3 className="text-2xl font-gothic tracking-wider uppercase text-white mt-2">Built In Silence</h3>
         </div>
 
         {/* Global loader messaging */}
         {message && (
-          <div className="rounded-xl border border-red-500/25 bg-red-500/10 px-4 py-3 text-xs text-red-200 text-center animate-pulse">
+          <div className="rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-xs text-red-400 text-center animate-pulse">
             {message}
           </div>
         )}
@@ -91,7 +91,7 @@ export default function AuthView({ onLoginSuccess }) {
           <form onSubmit={handleLogin} className="space-y-4 animate-fade-in">
             <div className="space-y-3">
               <div>
-                <label className="block text-[10px] uppercase tracking-wider text-zinc-500 mb-1 font-semibold">Email Address</label>
+                <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">Email Address</label>
                 <input
                   type="email"
                   required
@@ -103,8 +103,8 @@ export default function AuthView({ onLoginSuccess }) {
               </div>
               <div>
                 <div className="flex justify-between items-center mb-1">
-                  <label className="block text-[10px] uppercase tracking-wider text-zinc-500 font-semibold">Password</label>
-                  <button type="button" onClick={() => setActiveTab('forgot')} className="text-[10px] text-red-400 hover:text-white uppercase tracking-wider">
+                  <label className="block text-label uppercase tracking-wider text-zinc-400 font-semibold">Password</label>
+                  <button type="button" onClick={() => setActiveTab('forgot')} className="text-label text-red-400 hover:text-white uppercase tracking-wider">
                     Forgot?
                   </button>
                 </div>
@@ -142,7 +142,7 @@ export default function AuthView({ onLoginSuccess }) {
           <form onSubmit={handleSignup} className="space-y-4 animate-fade-in">
             <div className="space-y-3">
               <div>
-                <label className="block text-[10px] uppercase tracking-wider text-zinc-500 mb-1 font-semibold">Your Name</label>
+                <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">Your Name</label>
                 <input
                   type="text"
                   required
@@ -153,7 +153,7 @@ export default function AuthView({ onLoginSuccess }) {
                 />
               </div>
               <div>
-                <label className="block text-[10px] uppercase tracking-wider text-zinc-500 mb-1 font-semibold">Email Address</label>
+                <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">Email Address</label>
                 <input
                   type="email"
                   required
@@ -164,7 +164,7 @@ export default function AuthView({ onLoginSuccess }) {
                 />
               </div>
               <div>
-                <label className="block text-[10px] uppercase tracking-wider text-zinc-500 mb-1 font-semibold">Select Password</label>
+                <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">Select Password</label>
                 <input
                   type="password"
                   required
@@ -202,7 +202,7 @@ export default function AuthView({ onLoginSuccess }) {
                 </p>
               </div>
               <div>
-                <label className="block text-[10px] uppercase tracking-wider text-zinc-500 mb-1.5 font-semibold text-center">Verification Code</label>
+                <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1.5 font-semibold text-center">Verification Code</label>
                 <input
                   type="text"
                   required
@@ -240,7 +240,7 @@ export default function AuthView({ onLoginSuccess }) {
                 </p>
               </div>
               <div>
-                <label className="block text-[10px] uppercase tracking-wider text-zinc-500 mb-1 font-semibold">Email Address</label>
+                <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">Email Address</label>
                 <input
                   type="email"
                   required
@@ -272,7 +272,7 @@ export default function AuthView({ onLoginSuccess }) {
           <form onSubmit={handleResetPassword} className="space-y-4 animate-fade-in">
             <div className="space-y-3">
               <div>
-                <label className="block text-[10px] uppercase tracking-wider text-zinc-500 mb-1.5 font-semibold">Enter New Password</label>
+                <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1.5 font-semibold">Enter New Password</label>
                 <input
                   type="password"
                   required

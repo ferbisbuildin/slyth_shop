@@ -49,15 +49,15 @@ export default function Footer({ onNavigate }) {
                 className="h-10 w-auto object-contain transition-transform group-hover:scale-105 filter drop-shadow-[0_0_8px_rgba(239,68,68,0.5)]"
               />
             </button>
-            <p className="text-xs sm:text-sm text-zinc-500 leading-relaxed max-w-sm">
+            <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed max-w-sm">
               Slyth is forged for the unusuals. For the lifters, the riders, and the rebels who work in the shadows, let actions speak, and leave a legacy that stands eternal.
             </p>
 
             {/* Newsletter form inside Footer */}
             <div className="space-y-3">
-              <span className="block text-[10px] uppercase tracking-widest text-zinc-400 font-semibold">Join Drop List</span>
+              <span className="block text-label uppercase tracking-widest text-zinc-400 font-semibold">Join Drop List</span>
               {success ? (
-                <div className="rounded-xl border border-green-500/20 bg-green-500/10 px-4 py-2.5 text-[11px] text-green-200 flex items-center gap-1.5 max-w-xs">
+                <div className="rounded-xl border border-green-500/20 bg-green-500/10 px-4 py-2.5 text-label text-green-200 flex items-center gap-1.5 max-w-xs">
                   <Check className="h-3.5 w-3.5" />
                   <span>Success! Verification sent.</span>
                 </div>
@@ -73,7 +73,7 @@ export default function Footer({ onNavigate }) {
                   />
                   <button
                     type="submit"
-                    className="rounded-full bg-white px-4 py-2 text-[10px] font-semibold uppercase tracking-wider text-black hover:bg-zinc-200"
+                    className="rounded-full bg-white px-4 py-2 text-label font-semibold uppercase tracking-wider text-black hover:bg-zinc-200"
                   >
                     Join
                   </button>
@@ -87,7 +87,7 @@ export default function Footer({ onNavigate }) {
             <h4 className="font-cinzel text-xs text-white tracking-widest uppercase mb-6 font-bold">
               Shop Categories
             </h4>
-            <ul className="space-y-3 text-xs sm:text-sm text-zinc-500">
+            <ul className="space-y-3 text-xs sm:text-sm text-zinc-400">
               {['Tees', 'Hoodies', 'Oversized', 'Accessories'].map((item) => (
                 <li key={item}>
                   <button
@@ -107,7 +107,7 @@ export default function Footer({ onNavigate }) {
             <h4 className="font-cinzel text-xs text-white tracking-widest uppercase mb-6 font-bold">
               Company
             </h4>
-            <ul className="space-y-3 text-xs sm:text-sm text-zinc-500">
+            <ul className="space-y-3 text-xs sm:text-sm text-zinc-400">
               {['About us', 'Careers', 'Press', 'FAQs'].map((item) => (
                 <li key={item}>
                   <button
@@ -127,7 +127,7 @@ export default function Footer({ onNavigate }) {
             <h4 className="font-cinzel text-xs text-white tracking-widest uppercase mb-6 font-bold">
               Legals & Help
             </h4>
-            <ul className="space-y-3 text-xs sm:text-sm text-zinc-500">
+            <ul className="space-y-3 text-xs sm:text-sm text-zinc-400">
               {['Shipping Policy', 'Refund Policy', 'Privacy Policy', 'Terms of Service', 'Care Instructions'].map((item) => (
                 <li key={item}>
                   <button

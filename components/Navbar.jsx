@@ -31,7 +31,7 @@ export default function Navbar({
       
       {/* Announcement Bar with Countdown */}
       {showBanner && (
-        <div className="relative border-b border-white/5 bg-[linear-gradient(90deg,_rgba(239,68,68,0.2),_rgba(255,255,255,0.04),_rgba(239,68,68,0.2))] px-10 py-2 flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-6 text-[10px] uppercase tracking-[0.25em] text-red-100 font-sans">
+        <div className="relative border-b border-white/5 bg-[linear-gradient(90deg,_rgba(239,68,68,0.2),_rgba(255,255,255,0.04),_rgba(239,68,68,0.2))] px-10 py-2 flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-6 text-label uppercase tracking-[0.3em] text-red-100 font-sans">
           <span className="flex items-center gap-1.5 font-semibold">
             <Sparkles className="h-3 w-3 text-red-400 animate-pulse" />
             Limited Drop 01 Live Now
@@ -71,7 +71,7 @@ export default function Navbar({
             <button
               type="button"
               onClick={() => handleNav('home')}
-              className={`font-sans text-xs font-bold uppercase tracking-[0.15em] transition duration-300 py-2 px-1 hover:text-red-500 cursor-pointer whitespace-nowrap ${
+              className={`font-sans text-xs font-bold uppercase tracking-[0.2em] transition duration-300 py-2 px-1 hover:text-red-500 cursor-pointer whitespace-nowrap ${
                 activePage === 'home' ? 'text-red-500' : 'text-zinc-400'
               }`}
             >
@@ -83,7 +83,7 @@ export default function Navbar({
               <button
                 type="button"
                 onClick={() => setShopDropdownOpen((o) => !o)}
-                className={`font-sans text-xs font-bold uppercase tracking-[0.15em] transition duration-300 flex items-center gap-1.5 py-2 px-1 hover:text-red-500 cursor-pointer whitespace-nowrap ${
+                className={`font-sans text-xs font-bold uppercase tracking-[0.2em] transition duration-300 flex items-center gap-1.5 py-2 px-1 hover:text-red-500 cursor-pointer whitespace-nowrap ${
                   activePage === 'shop' ? 'text-red-500' : 'text-zinc-400'
                 }`}
               >
@@ -117,7 +117,7 @@ export default function Navbar({
             <button
               type="button"
               onClick={() => handleNav('collections')}
-              className={`font-sans text-xs font-bold uppercase tracking-[0.15em] transition duration-300 py-2 px-1 hover:text-red-500 cursor-pointer whitespace-nowrap ${
+              className={`font-sans text-xs font-bold uppercase tracking-[0.2em] transition duration-300 py-2 px-1 hover:text-red-500 cursor-pointer whitespace-nowrap ${
                 activePage === 'collections' ? 'text-red-500' : 'text-zinc-400'
               }`}
             >
@@ -127,7 +127,7 @@ export default function Navbar({
             <button
               type="button"
               onClick={() => handleNav('support')}
-              className={`font-sans text-xs font-bold uppercase tracking-[0.15em] transition duration-300 py-2 px-1 hover:text-red-500 cursor-pointer whitespace-nowrap ${
+              className={`font-sans text-xs font-bold uppercase tracking-[0.2em] transition duration-300 py-2 px-1 hover:text-red-500 cursor-pointer whitespace-nowrap ${
                 activePage === 'support' ? 'text-red-500' : 'text-zinc-400'
               }`}
             >
@@ -140,7 +140,7 @@ export default function Navbar({
             <button
               type="button"
               onClick={onOpenSearch}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white hover:border-red-500/30 transition duration-300 cursor-pointer"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white hover:border-red-500/40 transition duration-300 cursor-pointer"
             >
               <Search className="w-4.5 h-4.5" />
             </button>
@@ -148,11 +148,11 @@ export default function Navbar({
             <button
               type="button"
               onClick={() => handleNav('wishlist')}
-              className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white hover:border-red-500/30 transition duration-300 cursor-pointer"
+              className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white hover:border-red-500/40 transition duration-300 cursor-pointer"
             >
               <Heart className="w-4.5 h-4.5" />
               {wishlistCount > 0 && (
-                <span className="absolute -top-1 -right-1 bg-red-600 text-white text-[9px] w-4.5 h-4.5 rounded-full flex items-center justify-center font-bold">
+                <span className="absolute -top-1 -right-1 bg-red-600 text-white text-micro w-4.5 h-4.5 rounded-full flex items-center justify-center font-bold">
                   {wishlistCount}
                 </span>
               )}
@@ -161,7 +161,7 @@ export default function Navbar({
             <button
               type="button"
               onClick={() => handleNav(user ? 'account' : 'auth')}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white hover:border-red-500/30 transition duration-300 cursor-pointer"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white hover:border-red-500/40 transition duration-300 cursor-pointer"
             >
               <User className="w-4.5 h-4.5" />
             </button>
@@ -169,11 +169,11 @@ export default function Navbar({
             <button
               type="button"
               onClick={onOpenCart}
-              className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white hover:border-red-500/30 transition duration-300 cursor-pointer"
+              className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white hover:border-red-500/40 transition duration-300 cursor-pointer"
             >
               <ShoppingBag className="w-4.5 h-4.5" />
               {cartCount > 0 && (
-                <span className="absolute -top-1 -right-1 bg-red-600 text-white text-[9px] w-4.5 h-4.5 rounded-full flex items-center justify-center font-bold">
+                <span className="absolute -top-1 -right-1 bg-red-600 text-white text-micro w-4.5 h-4.5 rounded-full flex items-center justify-center font-bold">
                   {cartCount}
                 </span>
               )}
@@ -192,11 +192,11 @@ export default function Navbar({
             <button
               type="button"
               onClick={onOpenCart}
-              className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-red-500/25 bg-red-500/10 text-white"
+              className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-red-500/40 bg-red-500/10 text-white"
             >
               <ShoppingBag className="w-4 h-4 text-red-400" />
               {cartCount > 0 && (
-                <span className="absolute -top-1 -right-1 bg-red-600 text-white text-[9px] w-4 h-4 rounded-full flex items-center justify-center font-bold">
+                <span className="absolute -top-1 -right-1 bg-red-600 text-white text-micro w-4 h-4 rounded-full flex items-center justify-center font-bold">
                   {cartCount}
                 </span>
               )}
@@ -229,7 +229,7 @@ export default function Navbar({
               key={page}
               type="button"
               onClick={() => handleNav(page)}
-              className="block w-full text-left rounded-2xl border border-white/5 bg-black/40 px-4 py-3 text-xs uppercase tracking-wider text-zinc-300 hover:text-white"
+              className="block w-full text-left rounded-2xl border border-white/5 bg-black/45 px-4 py-3 text-xs uppercase tracking-wider text-zinc-300 hover:text-white"
             >
               {label}
             </button>
@@ -254,7 +254,7 @@ export default function Navbar({
             }`}
           >
             {btn.icon}
-            <span className="text-[9px] uppercase tracking-widest">{btn.label}</span>
+            <span className="text-micro uppercase tracking-widest">{btn.label}</span>
           </button>
         ))}
       </div>

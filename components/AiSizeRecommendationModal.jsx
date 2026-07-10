@@ -51,7 +51,7 @@ export default function AiSizeRecommendationModal({ isOpen, onClose, onSelectSiz
 
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/80 px-4 backdrop-blur-sm">
-      <div className="w-full max-w-lg rounded-[2rem] border border-white/10 bg-[#0a0a0f] p-6 shadow-[0_20px_80px_rgba(0,0,0,0.6)]">
+      <div className="w-full max-w-lg rounded-modal border border-white/10 bg-[#0a0a0f] p-6 shadow-[0_20px_80px_rgba(0,0,0,0.6)]">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-white/8 pb-4">
           <div className="flex items-center gap-2">
@@ -72,7 +72,7 @@ export default function AiSizeRecommendationModal({ isOpen, onClose, onSelectSiz
           <form onSubmit={calculateSize} className="mt-6 space-y-5">
             <div className="grid grid-cols-2 gap-4">
               <label className="block">
-                <span className="mb-2 block text-xs uppercase tracking-[0.25em] text-zinc-400">Height (cm)</span>
+                <span className="mb-2 block text-xs uppercase tracking-[0.3em] text-zinc-400">Height (cm)</span>
                 <input
                   type="number"
                   value={height}
@@ -83,7 +83,7 @@ export default function AiSizeRecommendationModal({ isOpen, onClose, onSelectSiz
                 />
               </label>
               <label className="block">
-                <span className="mb-2 block text-xs uppercase tracking-[0.25em] text-zinc-400">Weight (kg)</span>
+                <span className="mb-2 block text-xs uppercase tracking-[0.3em] text-zinc-400">Weight (kg)</span>
                 <input
                   type="number"
                   value={weight}
@@ -96,7 +96,7 @@ export default function AiSizeRecommendationModal({ isOpen, onClose, onSelectSiz
             </div>
 
             <div>
-              <span className="mb-2 block text-xs uppercase tracking-[0.25em] text-zinc-400 font-medium">Fit preference</span>
+              <span className="mb-2 block text-xs uppercase tracking-[0.3em] text-zinc-400 font-medium">Fit preference</span>
               <div className="grid grid-cols-3 gap-2">
                 {['Tight', 'Regular', 'Oversized'].map((option) => (
                   <button
@@ -106,7 +106,7 @@ export default function AiSizeRecommendationModal({ isOpen, onClose, onSelectSiz
                     className={`rounded-2xl border py-3 text-xs font-semibold uppercase tracking-wider transition ${
                       fit === option
                         ? 'border-red-500/40 bg-red-500/10 text-white'
-                        : 'border-white/8 bg-white/3 text-zinc-400 hover:border-white/12 hover:text-white'
+                        : 'border-white/8 bg-white/3 text-zinc-400 hover:border-white/10 hover:text-white'
                     }`}
                   >
                     {option}
@@ -117,7 +117,7 @@ export default function AiSizeRecommendationModal({ isOpen, onClose, onSelectSiz
 
             <button
               type="submit"
-              className="w-full rounded-full bg-red-600 px-5 py-4 text-xs font-semibold uppercase tracking-[0.25em] text-white transition hover:bg-red-500"
+              className="w-full rounded-full bg-red-600 px-5 py-4 text-xs font-semibold uppercase tracking-[0.3em] text-white transition hover:bg-red-500"
             >
               Analyze Sizing
             </button>
@@ -125,8 +125,8 @@ export default function AiSizeRecommendationModal({ isOpen, onClose, onSelectSiz
         ) : (
           <div className="mt-6 space-y-6">
             {/* Display Recommendation */}
-            <div className="rounded-3xl border border-red-500/25 bg-[radial-gradient(circle_at_center,_rgba(239,68,68,0.15),_transparent_90%),linear-gradient(135deg,_rgba(255,255,255,0.06),_rgba(255,255,255,0.01))] p-6 text-center">
-              <p className="text-xs uppercase tracking-[0.3em] text-red-300">Recommended Size</p>
+            <div className="rounded-modal border border-red-500/40 bg-[radial-gradient(circle_at_center,_rgba(239,68,68,0.15),_transparent_90%),linear-gradient(135deg,_rgba(255,255,255,0.06),_rgba(255,255,255,0.01))] p-6 text-center">
+              <p className="text-xs uppercase tracking-[0.3em] text-red-400">Recommended Size</p>
               <h4 className="font-gothic text-6xl text-white mt-3 select-none filter drop-shadow-[0_0_15px_rgba(239,68,68,0.4)]">
                 {recommendation.size}
               </h4>
@@ -145,7 +145,7 @@ export default function AiSizeRecommendationModal({ isOpen, onClose, onSelectSiz
               <button
                 type="button"
                 onClick={resetForm}
-                className="rounded-full border border-white/10 bg-white/5 px-4 py-3 text-xs font-semibold uppercase tracking-wider text-zinc-300 transition hover:border-red-500/30 hover:text-white"
+                className="rounded-full border border-white/10 bg-white/5 px-4 py-3 text-xs font-semibold uppercase tracking-wider text-zinc-300 transition hover:border-red-500/40 hover:text-white"
               >
                 Recalculate
               </button>

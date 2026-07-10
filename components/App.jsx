@@ -461,7 +461,7 @@ function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#050507] text-zinc-100 selection:bg-red-500 selection:text-white">
+    <div className="min-h-screen bg-[#050507] text-zinc-300 selection:bg-red-500 selection:text-white">
       {/* Global Navbar */}
       <Navbar
         activePage={activePage}

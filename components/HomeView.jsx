@@ -383,7 +383,7 @@ export default function HomeView({
             <h2 className="font-gothic text-4xl md:text-5xl text-white tracking-wide uppercase">
               THE UNUSUALS
             </h2>
-            <p className="font-sans text-sm text-zinc-500 mt-2 max-w-md">
+            <p className="font-sans text-sm text-zinc-400 mt-2 max-w-md">
               Uncompromising premium apparel designed for those who carve their own path.
             </p>
           </div>
@@ -405,7 +405,7 @@ export default function HomeView({
                   />
                   {/* Overlay Gradients */}
                   <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent z-10"></div>
-                  <div className="absolute inset-0 bg-black/20 group-hover:bg-black/0 transition-colors duration-500 z-10"></div>
+                  <div className="absolute inset-0 bg-black/45 group-hover:bg-black/0 transition-colors duration-500 z-10"></div>
                 </div>
 
                 {/* Tag (RDC, LFT, etc.) */}
@@ -451,7 +451,7 @@ export default function HomeView({
             <h2 className="font-gothic text-4xl md:text-5xl text-white tracking-wide uppercase">
               MINDSET
             </h2>
-            <p className="font-sans text-sm text-zinc-500 mt-2 ml-auto max-w-md">
+            <p className="font-sans text-sm text-zinc-400 mt-2 ml-auto max-w-md">
               The values that drive us to push past limits and live as the unusuals.
             </p>
           </div>
@@ -475,7 +475,7 @@ export default function HomeView({
                   {/* Gradient overlays */}
                   <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent z-10"></div>
                   {/* Red outline hover effect */}
-                  <div className="absolute inset-0 border border-transparent group-hover:border-red-500/30 rounded-lg transition-colors duration-500 z-20"></div>
+                  <div className="absolute inset-0 border border-transparent group-hover:border-red-500/40 rounded-lg transition-colors duration-500 z-20"></div>
                 </div>
 
                 {/* Title Overlay */}
@@ -509,7 +509,7 @@ export default function HomeView({
             <h2 className="font-gothic text-4xl md:text-5xl text-white tracking-wide uppercase">
               COMMUNITY
             </h2>
-            <p className="font-sans text-sm text-zinc-500 mt-2 max-w-md">
+            <p className="font-sans text-sm text-zinc-400 mt-2 max-w-md">
               Join the Slyth Army. Share your journey in silence, wear your respect forever.
             </p>
           </div>
@@ -541,7 +541,7 @@ export default function HomeView({
                 </div>
 
                 {/* Hover overlay stats */}
-                <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 flex items-center justify-center gap-6 z-20 transition-all duration-300">
+                <div className="absolute inset-0 bg-black/80 opacity-0 group-hover:opacity-100 flex items-center justify-center gap-6 z-20 transition-all duration-300">
                   <div className="flex items-center gap-2 text-white">
                     <Heart className="w-5 h-5 fill-red-500 text-red-500" />
                     <span className="font-bold text-sm">{post.likes}</span>
@@ -655,7 +655,7 @@ export default function HomeView({
       {/* Testimonials Review Slider */}
       <section className="py-24 bg-black border-t border-zinc-950 relative overflow-hidden">
         {/* Background Decorative Accent */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 select-none pointer-events-none opacity-5 font-gothic text-[25vw] text-zinc-600 leading-none">
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 select-none pointer-events-none opacity-5 font-gothic text-[25vw] text-zinc-400 leading-none">
           SLYTH
         </div>
 

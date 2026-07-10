@@ -49,12 +49,12 @@ export default function BundleBuilderModal({ isOpen, onClose, onAddBundle, curre
   };
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/85 px-4 py-6 backdrop-blur-md">
-      <div className="w-full max-w-4xl rounded-[2rem] border border-white/10 bg-[#09090c] p-6 shadow-[0_20px_100px_rgba(0,0,0,0.7)] flex flex-col h-[90vh] md:h-auto overflow-hidden">
+    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/80 px-4 py-6 backdrop-blur-md">
+      <div className="w-full max-w-4xl rounded-modal border border-white/10 bg-[#09090c] p-6 shadow-[0_20px_100px_rgba(0,0,0,0.7)] flex flex-col h-[90vh] md:h-auto overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-white/8 pb-4">
           <div>
-            <span className="font-cinzel text-[10px] tracking-[0.3em] text-red-400 uppercase">Save 18% instantly</span>
+            <span className="font-cinzel text-label tracking-[0.3em] text-red-400 uppercase">Save 18% instantly</span>
             <h3 className="text-2xl font-gothic tracking-wider uppercase text-white mt-1">Gym Uniform Bundle Builder</h3>
           </div>
           <button
@@ -80,7 +80,7 @@ export default function BundleBuilderModal({ isOpen, onClose, onAddBundle, curre
                       key={s}
                       type="button"
                       onClick={() => setTeeSize(s)}
-                      className={`h-7 w-7 rounded-full border text-[10px] font-semibold transition ${
+                      className={`h-7 w-7 rounded-full border text-label font-semibold transition ${
                         teeSize === s
                           ? 'border-red-500 bg-red-500/10 text-white'
                           : 'border-white/10 bg-white/3 text-zinc-400'
@@ -125,7 +125,7 @@ export default function BundleBuilderModal({ isOpen, onClose, onAddBundle, curre
                       key={s}
                       type="button"
                       onClick={() => setHoodieSize(s)}
-                      className={`h-7 w-7 rounded-full border text-[10px] font-semibold transition ${
+                      className={`h-7 w-7 rounded-full border text-label font-semibold transition ${
                         hoodieSize === s
                           ? 'border-red-500 bg-red-500/10 text-white'
                           : 'border-white/10 bg-white/3 text-zinc-400'
@@ -189,7 +189,7 @@ export default function BundleBuilderModal({ isOpen, onClose, onAddBundle, curre
           </div>
 
           {/* Pricing Summary Side Card */}
-          <div className="rounded-3xl border border-white/8 bg-white/3 p-6 flex flex-col justify-between h-fit sticky top-0 space-y-6 shadow-md">
+          <div className="rounded-modal border border-white/8 bg-white/3 p-6 flex flex-col justify-between h-fit sticky top-0 space-y-6 shadow-md">
             <div>
               <h4 className="text-base font-semibold text-white uppercase tracking-wider pb-3 border-b border-white/8">
                 Your Gym Bundle
@@ -221,14 +221,14 @@ export default function BundleBuilderModal({ isOpen, onClose, onAddBundle, curre
             <div className="space-y-4">
               <div className="rounded-xl border border-green-500/25 bg-green-500/10 p-3.5 flex gap-2">
                 <ShieldCheck className="h-5 w-5 text-green-400 shrink-0" />
-                <span className="text-[11px] text-green-200 leading-relaxed">
+                <span className="text-label text-green-200 leading-relaxed">
                   Fast shipping + free gym decals included with bundle drop purchase.
                 </span>
               </div>
               <button
                 type="button"
                 onClick={handleAddBundle}
-                className="w-full rounded-full bg-red-600 px-5 py-4 text-xs font-semibold uppercase tracking-[0.25em] text-white transition hover:bg-red-500 flex items-center justify-center gap-2"
+                className="w-full rounded-full bg-red-600 px-5 py-4 text-xs font-semibold uppercase tracking-[0.3em] text-white transition hover:bg-red-500 flex items-center justify-center gap-2"
               >
                 <ShoppingBag className="h-4 w-4" /> Add Bundle to Cart
               </button>

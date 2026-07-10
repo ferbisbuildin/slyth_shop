@@ -12,10 +12,10 @@ const VARIANTS = {
   primary:
     'bg-red-600 text-white hover:bg-red-500 hover:shadow-[0_0_25px_rgba(239,68,68,0.35)]',
   secondary:
-    'border border-white/10 bg-white/5 text-zinc-200 hover:border-red-500/30 hover:text-white',
+    'border border-white/10 bg-white/5 text-zinc-200 hover:border-red-500/40 hover:text-white',
   ghost: 'text-zinc-400 hover:text-white',
   danger:
-    'border border-red-500/25 bg-red-500/10 text-red-300 hover:bg-red-500/20',
+    'border border-red-500/40 bg-red-500/10 text-red-400 hover:bg-red-500/20',
 };
 
 const SIZES = {

@@ -291,7 +291,16 @@ Each of these has fewer than 25 uses and a clear canonical neighbour. Fold them 
 | `duration-750` | `duration-700` — **currently a no-op bug** |
 | `rounded-3xl` (product cards) | `--radius-modal` |
 
-Roughly 60 one-off values collapse into the ten tokens in §1. Nothing visible changes.
+**Swept 2026-07-10.** 357 replacements across the 24 view components; all 35 drift values are gone from real `className` strings.
+
+Two things the table above got wrong, discovered while applying it:
+
+- **`bg-red-500/20` survives**, as `Button`'s `danger:hover`. A hover state has to differ from its resting `/10`, and the table did not account for hover variants. Collapsing it would have made the button inert under the cursor.
+- **`rounded-3xl` → `rounded-modal` is a visual change, not a rename.** 1.5rem becomes 2rem. Product cards are now slightly rounder. That is the intended direction, but it is not the no-op the sentence above implied.
+
+> **Auditing the compiled CSS.** Tailwind v4 scans *every* file in the project, including markdown. The drift table on this page causes Tailwind to emit `.rounded-3xl`, `.duration-750`, and the rest — because it sees the class names here, in prose, and assumes they are used. The same applies to class names inside JSDoc comments.
+>
+> So `grep rounded-3xl` over the built stylesheet proves nothing. To check whether a class is really in use, grep the `className` strings of `components/**/*.jsx` with comments stripped. Roughly two hours were lost to this before the cause was found.
 
 ---
 

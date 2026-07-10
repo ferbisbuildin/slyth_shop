@@ -12,7 +12,7 @@ export default function ProductCard({
   currency,
 }) {
   return (
-    <article className="group overflow-hidden rounded-3xl border border-white/8 bg-white/3 hover:border-red-500/30 transition hover:-translate-y-1 duration-300 flex flex-col justify-between shadow-md">
+    <article className="group overflow-hidden rounded-modal border border-white/8 bg-white/3 hover:border-red-500/40 transition hover:-translate-y-1 duration-300 flex flex-col justify-between shadow-md">
       <button
         type="button"
         onClick={() => onOpenProduct(product.id)}
@@ -22,23 +22,23 @@ export default function ProductCard({
           <img
             src={product.image}
             alt={product.name}
-            className="h-full w-full object-cover transition duration-750 group-hover:scale-105 object-center"
+            className="h-full w-full object-cover transition duration-700 group-hover:scale-105 object-center"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent" />
           <div className="absolute top-4 left-4 flex flex-wrap gap-1.5">
-            <span className="rounded-full border border-red-500/20 bg-red-500/10 px-3 py-1 text-[9px] uppercase tracking-widest text-red-200">
+            <span className="rounded-full border border-red-500/40 bg-red-500/10 px-3 py-1 text-micro uppercase tracking-widest text-red-400">
               {product.badge}
             </span>
-            <span className="rounded-full border border-white/10 bg-black/50 px-3 py-1 text-[9px] uppercase tracking-widest text-zinc-300">
+            <span className="rounded-full border border-white/10 bg-black/80 px-3 py-1 text-micro uppercase tracking-widest text-zinc-300">
               {product.collection}
             </span>
           </div>
           <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-3">
             <div>
-              <p className="text-[10px] uppercase tracking-[0.25em] text-zinc-400">{product.category}</p>
+              <p className="text-label uppercase tracking-[0.3em] text-zinc-400">{product.category}</p>
               <h3 className="mt-0.5 text-sm sm:text-base font-semibold text-white">{product.name}</h3>
             </div>
-            <div className="rounded-full bg-black/60 border border-white/10 px-2.5 py-1 text-xs text-white">
+            <div className="rounded-full bg-black/80 border border-white/10 px-2.5 py-1 text-xs text-white">
               {formatPrice(product.price, currency)}
             </div>
           </div>
@@ -58,8 +58,8 @@ export default function ProductCard({
           onClick={() => onToggleWishlist(product.id)}
           className={`inline-flex h-9 w-9 items-center justify-center rounded-full border transition ${
             isWishlisted
-              ? 'border-red-500/40 bg-red-500/15 text-red-400'
-              : 'border-white/10 bg-white/5 text-zinc-400 hover:text-white hover:border-red-500/30'
+              ? 'border-red-500/40 bg-red-500/10 text-red-400'
+              : 'border-white/10 bg-white/5 text-zinc-400 hover:text-white hover:border-red-500/40'
           }`}
         >
           <Star className={`h-4 w-4 ${isWishlisted ? 'fill-current' : ''}`} />

@@ -82,17 +82,17 @@ export default function CartView({
     <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 bg-[#050507]">
       {/* Header */}
       <div className="mb-10 text-left">
-        <span className="font-cinzel text-[10px] tracking-[0.35em] text-red-400 uppercase font-bold block mb-1">
+        <span className="font-cinzel text-label tracking-[0.3em] text-red-400 uppercase font-bold block mb-1">
           Your Bag
         </span>
         <h2 className="font-gothic text-3xl md:text-5xl uppercase tracking-wide text-white">Shopping Cart</h2>
-        <p className="mt-2 text-sm text-zinc-500 max-w-xl">
+        <p className="mt-2 text-sm text-zinc-400 max-w-xl">
           Review your items, apply vouchers, and proceed to the payment checkout section.
         </p>
       </div>
 
       {cartItems.length === 0 ? (
-        <div className="rounded-[2.5rem] border border-dashed border-white/12 bg-white/3 p-12 text-center">
+        <div className="rounded-panel border border-dashed border-white/10 bg-white/3 p-12 text-center">
           <ShoppingBag className="mx-auto h-12 w-12 text-zinc-500 animate-pulse" />
           <h3 className="text-xl font-semibold text-white uppercase tracking-wider mt-4">Your bag is empty</h3>
           <p className="mt-2 text-xs text-zinc-500 max-w-sm mx-auto">
@@ -101,7 +101,7 @@ export default function CartView({
           <button
             type="button"
             onClick={() => onNavigate('shop')}
-            className="mt-6 rounded-full bg-red-600 px-6 py-3 text-xs font-semibold uppercase tracking-[0.25em] text-white hover:bg-red-500"
+            className="mt-6 rounded-full bg-red-600 px-6 py-3 text-xs font-semibold uppercase tracking-[0.3em] text-white hover:bg-red-500"
           >
             Continue Shopping
           </button>
@@ -128,7 +128,7 @@ export default function CartView({
               </div>
             )}
 
-            <div className="rounded-[2rem] border border-white/8 bg-white/3 p-6 space-y-4">
+            <div className="rounded-modal border border-white/8 bg-white/3 p-6 space-y-4">
               {cartItems.map((item, idx) => (
                 <div
                   key={item.cartId || idx}
@@ -142,7 +142,7 @@ export default function CartView({
                     />
                     <div>
                       <h4 className="text-sm font-semibold text-white uppercase tracking-wider">{item.name}</h4>
-                      <p className="text-[10px] text-zinc-500 uppercase mt-0.5">
+                      <p className="text-label text-zinc-500 uppercase mt-0.5">
                         Size: <span className="text-zinc-300 font-bold">{item.selectedSize || 'M'}</span> · Color:{' '}
                         <span className="text-zinc-300 font-bold">{item.selectedColor || 'Black'}</span>
                       </p>
@@ -152,7 +152,7 @@ export default function CartView({
 
                   <div className="flex items-center gap-4 w-full sm:w-auto justify-between sm:justify-end">
                     {/* Quantity Selector */}
-                    <div className="flex items-center justify-between rounded-full border border-white/10 bg-black/40 h-10 px-3 w-28">
+                    <div className="flex items-center justify-between rounded-full border border-white/10 bg-black/45 h-10 px-3 w-28">
                       <button
                         type="button"
                         onClick={() => onUpdateQty(item.cartId || item.id, item.qty - 1)}
@@ -186,8 +186,8 @@ export default function CartView({
             {/* Order Note & Gift wrap */}
             <div className="grid gap-6 md:grid-cols-2">
               {/* Special instructions */}
-              <div className="rounded-[2rem] border border-white/8 bg-white/3 p-6 space-y-3">
-                <span className="block text-[10px] uppercase tracking-widest text-zinc-500 font-bold">
+              <div className="rounded-modal border border-white/8 bg-white/3 p-6 space-y-3">
+                <span className="block text-label uppercase tracking-widest text-zinc-500 font-bold">
                   Special Instructions
                 </span>
                 <textarea
@@ -200,9 +200,9 @@ export default function CartView({
               </div>
 
               {/* Gift wrapping addon */}
-              <div className="rounded-[2rem] border border-white/8 bg-white/3 p-6 flex flex-col justify-between">
+              <div className="rounded-modal border border-white/8 bg-white/3 p-6 flex flex-col justify-between">
                 <div>
-                  <span className="block text-[10px] uppercase tracking-widest text-zinc-500 font-bold mb-1">
+                  <span className="block text-label uppercase tracking-widest text-zinc-500 font-bold mb-1">
                     Premium Gift Wrapping
                   </span>
                   <p className="text-xs text-zinc-500 leading-normal">
@@ -215,7 +215,7 @@ export default function CartView({
                       type="checkbox"
                       checked={giftWrap}
                       onChange={(e) => setGiftWrap(e.target.checked)}
-                      className="rounded border-white/10 bg-black/45 text-red-600 focus:ring-0"
+                      className="rounded border-white/10 bg-black/45 text-red-400 focus:ring-0"
                     />
                     <span className="text-xs text-zinc-300 font-semibold uppercase">Add Gift Wrapping</span>
                   </label>
@@ -225,24 +225,24 @@ export default function CartView({
             </div>
 
             {/* Cross Sells / Upsells Carousel */}
-            <div className="rounded-[2rem] border border-white/8 bg-white/3 p-6 space-y-4">
+            <div className="rounded-modal border border-white/8 bg-white/3 p-6 space-y-4">
               <h3 className="font-cinzel text-xs uppercase tracking-[0.2em] text-white font-bold pb-2 border-b border-white/5">
                 Complete Your Kit (Add Accessories)
               </h3>
               <div className="grid gap-4 sm:grid-cols-2">
                 {crossSellProducts.map((p) => (
-                  <div key={p.id} className="rounded-2xl border border-white/5 bg-black/20 p-3 flex items-center justify-between gap-3">
+                  <div key={p.id} className="rounded-2xl border border-white/5 bg-black/45 p-3 flex items-center justify-between gap-3">
                     <div className="flex gap-3 items-center">
                       <img src={p.image} alt={p.name} className="h-14 w-12 object-cover rounded-lg bg-black border border-white/5" />
                       <div>
                         <p className="text-xs font-semibold text-white uppercase tracking-wide truncate max-w-[120px]">{p.name}</p>
-                        <p className="text-[10px] text-red-400 mt-0.5">{formatPrice(p.price, currency)}</p>
+                        <p className="text-label text-red-400 mt-0.5">{formatPrice(p.price, currency)}</p>
                       </div>
                     </div>
                     <button
                       type="button"
                       onClick={() => onAddToCart({ ...p, selectedSize: 'One size', selectedColor: 'Black', qty: 1 })}
-                      className="rounded-full bg-white px-3 py-1.5 text-[9px] font-bold uppercase tracking-wider text-black hover:bg-zinc-200"
+                      className="rounded-full bg-white px-3 py-1.5 text-micro font-bold uppercase tracking-wider text-black hover:bg-zinc-200"
                     >
                       + Add
                     </button>
@@ -254,7 +254,7 @@ export default function CartView({
 
           {/* Right side: Pricing Summary breakdown */}
           <div className="h-fit space-y-6">
-            <div className="rounded-[2rem] border border-white/8 bg-white/3 p-6 space-y-4">
+            <div className="rounded-modal border border-white/8 bg-white/3 p-6 space-y-4">
               <h3 className="text-base font-bold text-white uppercase tracking-wider pb-2 border-b border-white/8">
                 Order Summary
               </h3>
@@ -295,7 +295,7 @@ export default function CartView({
 
               {/* Coupon inputs */}
               <form onSubmit={handleApplyCouponSubmit} className="pt-2">
-                <label className="block text-[9px] uppercase tracking-wider text-zinc-500 mb-1.5 font-semibold">
+                <label className="block text-micro uppercase tracking-wider text-zinc-400 mb-1.5 font-semibold">
                   Promo Coupon Code
                 </label>
                 <div className="flex gap-2">
@@ -308,16 +308,16 @@ export default function CartView({
                   />
                   <button
                     type="submit"
-                    className="rounded-xl bg-white px-4 py-2 text-[10px] font-semibold uppercase tracking-wider text-black hover:bg-zinc-200"
+                    className="rounded-xl bg-white px-4 py-2 text-label font-semibold uppercase tracking-wider text-black hover:bg-zinc-200"
                   >
                     Apply
                   </button>
                 </div>
 
-                {couponError && <p className="mt-1 text-[10px] text-red-400 font-semibold">{couponError}</p>}
-                {couponSuccess && <p className="mt-1 text-[10px] text-green-400 font-semibold">{couponSuccess}</p>}
+                {couponError && <p className="mt-1 text-label text-red-400 font-semibold">{couponError}</p>}
+                {couponSuccess && <p className="mt-1 text-label text-green-400 font-semibold">{couponSuccess}</p>}
                 {appliedDiscount.code && (
-                  <p className="mt-1.5 text-[10px] text-zinc-400">
+                  <p className="mt-1.5 text-label text-zinc-400">
                     Active Code:{' '}
                     <span className="text-white font-bold">{appliedDiscount.code}</span> (
                     {appliedDiscount.type === 'percent' ? `${appliedDiscount.value}% off` : `${formatPrice(appliedDiscount.value, currency)} off`})
@@ -330,14 +330,14 @@ export default function CartView({
                 <button
                   type="button"
                   onClick={handleCheckoutClick}
-                  className="w-full rounded-full bg-red-600 py-3.5 text-xs font-semibold uppercase tracking-[0.25em] text-white hover:bg-red-500 hover:shadow-[0_0_15px_rgba(239,68,68,0.3)] flex items-center justify-center gap-2"
+                  className="w-full rounded-full bg-red-600 py-3.5 text-xs font-semibold uppercase tracking-[0.3em] text-white hover:bg-red-500 hover:shadow-[0_0_15px_rgba(239,68,68,0.3)] flex items-center justify-center gap-2"
                 >
                   Proceed to Checkout
                 </button>
                 <button
                   type="button"
                   onClick={() => onNavigate('shop')}
-                  className="w-full rounded-full border border-white/10 bg-white/5 py-3 text-xs font-semibold uppercase tracking-wider text-zinc-300 hover:border-white/20 hover:text-white"
+                  className="w-full rounded-full border border-white/10 bg-white/5 py-3 text-xs font-semibold uppercase tracking-wider text-zinc-300 hover:border-white/10 hover:text-white"
                 >
                   Continue Shopping
                 </button>
@@ -345,9 +345,9 @@ export default function CartView({
             </div>
 
             {/* Extra assurance card */}
-            <div className="rounded-3xl border border-white/8 bg-white/3 p-5 flex gap-2">
+            <div className="rounded-modal border border-white/8 bg-white/3 p-5 flex gap-2">
               <ShieldCheck className="h-5 w-5 text-red-500 shrink-0 mt-0.5" />
-              <p className="text-[10px] text-zinc-500 leading-normal">
+              <p className="text-label text-zinc-500 leading-normal">
                 Payments are securely managed. SLYTH systems encrypt credit card numbers and personal info using SSL layers.
               </p>
             </div>

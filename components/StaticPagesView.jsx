@@ -27,18 +27,18 @@ export default function StaticPagesView({ initialTab = 'About us' }) {
     <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 bg-[#050507]">
       {/* Header */}
       <div className="mb-10 text-left">
-        <span className="font-cinzel text-[10px] tracking-[0.35em] text-red-400 uppercase font-bold block mb-1">
+        <span className="font-cinzel text-label tracking-[0.3em] text-red-400 uppercase font-bold block mb-1">
           Information Desk
         </span>
         <h2 className="font-gothic text-3xl md:text-5xl uppercase tracking-wide text-white">Utility Pages</h2>
-        <p className="mt-2 text-sm text-zinc-500 max-w-xl">
+        <p className="mt-2 text-sm text-zinc-400 max-w-xl">
           Browse policies, care instructions, fitting charts, and answers to frequently asked questions.
         </p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[250px_1fr]">
         {/* Sidebar Index */}
-        <aside className="rounded-[2rem] border border-white/8 bg-white/3 p-5 h-fit space-y-1">
+        <aside className="rounded-modal border border-white/8 bg-white/3 p-5 h-fit space-y-1">
           {menuItems.map((item) => (
             <button
               key={item}
@@ -46,7 +46,7 @@ export default function StaticPagesView({ initialTab = 'About us' }) {
               onClick={() => setActiveTab(item)}
               className={`flex w-full items-center justify-between rounded-xl px-4 py-2.5 text-left text-xs sm:text-sm transition ${
                 activeTab === item
-                  ? 'border border-red-500/30 bg-red-500/10 text-white font-semibold'
+                  ? 'border border-red-500/40 bg-red-500/10 text-white font-semibold'
                   : 'border border-transparent text-zinc-400 hover:bg-white/5 hover:text-white'
               }`}
             >
@@ -57,7 +57,7 @@ export default function StaticPagesView({ initialTab = 'About us' }) {
         </aside>
 
         {/* Content Container */}
-        <div className="rounded-[2.5rem] border border-white/8 bg-[#09090c] p-6 sm:p-8 min-h-[400px]">
+        <div className="rounded-panel border border-white/8 bg-[#09090c] p-6 sm:p-8 min-h-[400px]">
           
           {/* TAB: About Us */}
           {activeTab === 'About us' && (
@@ -88,7 +88,7 @@ export default function StaticPagesView({ initialTab = 'About us' }) {
               </h3>
               <div className="space-y-3 pt-2">
                 {faqList.map((faq, idx) => (
-                  <details key={idx} className="group rounded-2xl border border-white/8 bg-black/35 p-4">
+                  <details key={idx} className="group rounded-2xl border border-white/8 bg-black/45 p-4">
                     <summary className="flex cursor-pointer list-none items-center justify-between text-xs sm:text-sm font-semibold text-white">
                       <span>{faq.q}</span>
                       <ChevronRight className="h-4 w-4 text-zinc-500 transition group-open:rotate-90" />
@@ -113,7 +113,7 @@ export default function StaticPagesView({ initialTab = 'About us' }) {
               </p>
               <div className="mt-4 overflow-hidden rounded-2xl border border-white/8">
                 <table className="w-full text-left text-xs sm:text-sm text-zinc-300">
-                  <thead className="bg-white/5 text-zinc-100 uppercase tracking-wider text-[10px]">
+                  <thead className="bg-white/5 text-zinc-300 uppercase tracking-wider text-label">
                     <tr>
                       <th className="px-4 py-3">Size</th>
                       <th className="px-4 py-3">Chest Width (in)</th>

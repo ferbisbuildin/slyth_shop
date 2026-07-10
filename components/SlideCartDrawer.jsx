@@ -40,7 +40,7 @@ export default function SlideCartDrawer({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[60] bg-black/75 backdrop-blur-sm flex justify-end">
+    <div className="fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex justify-end">
       {/* Tap out zone */}
       <button type="button" onClick={onClose} className="absolute inset-0 cursor-default" aria-label="close drawer" />
 
@@ -50,7 +50,7 @@ export default function SlideCartDrawer({
         {/* Header */}
         <div className="flex items-center justify-between border-b border-white/8 pb-4">
           <div>
-            <span className="font-cinzel text-[9px] tracking-[0.3em] text-red-400 uppercase font-bold">SLYTH BAG</span>
+            <span className="font-cinzel text-micro tracking-[0.3em] text-red-400 uppercase font-bold">SLYTH BAG</span>
             <h3 className="text-xl font-bold text-white uppercase mt-1">Your Cart ({cartItems.length})</h3>
           </div>
           <button
@@ -66,18 +66,18 @@ export default function SlideCartDrawer({
         <div className="flex-1 overflow-y-auto py-5 space-y-4 pr-1">
           {cartItems.length === 0 ? (
             <div className="py-16 text-center text-zinc-500 uppercase tracking-widest text-xs space-y-3">
-              <ShoppingBag className="h-8 w-8 text-zinc-600 mx-auto animate-pulse" />
+              <ShoppingBag className="h-8 w-8 text-zinc-400 mx-auto animate-pulse" />
               <p>Bag is empty</p>
             </div>
           ) : (
             <div className="space-y-4">
               {cartItems.map((item, idx) => (
-                <div key={item.cartId || idx} className="rounded-2xl border border-white/5 bg-black/20 p-3 flex gap-3 items-center justify-between">
+                <div key={item.cartId || idx} className="rounded-2xl border border-white/5 bg-black/45 p-3 flex gap-3 items-center justify-between">
                   <div className="flex gap-3 items-center">
                     <img src={item.image} alt={item.name} className="h-16 w-12 object-cover rounded-lg bg-black border border-white/5" />
                     <div>
                       <h4 className="text-xs font-bold text-white uppercase tracking-wide truncate max-w-[120px]">{item.name}</h4>
-                      <span className="text-[9px] text-zinc-500 block uppercase">
+                      <span className="text-micro text-zinc-500 block uppercase">
                         Size: {item.selectedSize || 'M'} · Color: {item.selectedColor || 'Black'}
                       </span>
                       <strong className="text-xs text-red-400 mt-1 block">{formatPrice(item.price, currency)}</strong>
@@ -86,11 +86,11 @@ export default function SlideCartDrawer({
 
                   <div className="flex items-center gap-3">
                     {/* Qty increment */}
-                    <div className="flex items-center justify-between rounded-full border border-white/10 bg-black/40 h-8 px-2 w-20">
+                    <div className="flex items-center justify-between rounded-full border border-white/10 bg-black/45 h-8 px-2 w-20">
                       <button type="button" onClick={() => onUpdateQty(item.cartId || item.id, item.qty - 1)} className="text-zinc-500 hover:text-white text-xs">
                         -
                       </button>
-                      <span className="text-[10px] font-bold text-white">{item.qty}</span>
+                      <span className="text-label font-bold text-white">{item.qty}</span>
                       <button type="button" onClick={() => onUpdateQty(item.cartId || item.id, item.qty + 1)} className="text-zinc-500 hover:text-white text-xs">
                         +
                       </button>
@@ -113,7 +113,7 @@ export default function SlideCartDrawer({
           {/* Upsells Drawer */}
           {cartItems.length > 0 && (
             <div className="pt-4 border-t border-white/5 space-y-3">
-              <span className="block text-[9px] uppercase tracking-widest text-zinc-500 font-bold">
+              <span className="block text-micro uppercase tracking-widest text-zinc-500 font-bold">
                 Add Accessories
               </span>
               <div className="grid gap-2">
@@ -123,13 +123,13 @@ export default function SlideCartDrawer({
                       <img src={up.image} alt={up.name} className="h-10 w-8 object-cover rounded bg-black" />
                       <div>
                         <p className="font-semibold text-white truncate max-w-[120px]">{up.name}</p>
-                        <p className="text-[10px] text-red-400">{formatPrice(up.price, currency)}</p>
+                        <p className="text-label text-red-400">{formatPrice(up.price, currency)}</p>
                       </div>
                     </div>
                     <button
                       type="button"
                       onClick={() => onAddToCart({ ...up, selectedSize: 'One size', selectedColor: 'Black', qty: 1 })}
-                      className="rounded-full bg-white px-3 py-1 text-[9px] font-bold text-black uppercase hover:bg-zinc-200"
+                      className="rounded-full bg-white px-3 py-1 text-micro font-bold text-black uppercase hover:bg-zinc-200"
                     >
                       + Add
                     </button>
@@ -141,7 +141,7 @@ export default function SlideCartDrawer({
         </div>
 
         {/* Footer Summary & Redirects */}
-        <div className="rounded-3xl border border-white/8 bg-white/3 p-4 space-y-4">
+        <div className="rounded-modal border border-white/8 bg-white/3 p-4 space-y-4">
           <div className="space-y-2 text-xs text-zinc-400">
             <div className="flex justify-between"><span>Bag Subtotal</span><span className="text-white">{formatPrice(cartSubtotal, currency)}</span></div>
             <div className="flex justify-between"><span>Taxes (GST)</span><span className="text-white">{formatPrice(taxes, currency)}</span></div>
@@ -163,7 +163,7 @@ export default function SlideCartDrawer({
             <button
               type="button"
               onClick={handleViewCart}
-              className="w-full rounded-full border border-white/10 bg-white/5 py-2.5 text-xs font-semibold uppercase tracking-wider text-zinc-300 hover:border-white/20 hover:text-white"
+              className="w-full rounded-full border border-white/10 bg-white/5 py-2.5 text-xs font-semibold uppercase tracking-wider text-zinc-300 hover:border-white/10 hover:text-white"
             >
               Open Bag Detail
             </button>

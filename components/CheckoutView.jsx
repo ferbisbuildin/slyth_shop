@@ -138,12 +138,12 @@ export default function CheckoutView({
   if (checkoutStatus === 'success') {
     return (
       <div className="mx-auto max-w-2xl px-4 py-12 text-center bg-[#050507]">
-        <div className="rounded-[2.5rem] border border-green-500/25 bg-green-500/5 p-8 sm:p-12 space-y-6">
+        <div className="rounded-panel border border-green-500/25 bg-green-500/5 p-8 sm:p-12 space-y-6">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-green-500/10 text-green-400">
             <Check className="h-6 w-6" />
           </div>
           <div>
-            <span className="font-cinzel text-[10px] tracking-[0.3em] text-green-400 uppercase font-bold block mb-1">
+            <span className="font-cinzel text-label tracking-[0.3em] text-green-400 uppercase font-bold block mb-1">
               Order Confirmed
             </span>
             <h2 className="font-gothic text-3xl md:text-5xl uppercase tracking-wider text-white">Thank You For Your Order</h2>
@@ -152,7 +152,7 @@ export default function CheckoutView({
             </p>
           </div>
 
-          <div className="rounded-2xl border border-white/8 bg-black/40 p-5 space-y-3 text-left">
+          <div className="rounded-2xl border border-white/8 bg-black/45 p-5 space-y-3 text-left">
             <div className="flex justify-between items-center text-xs text-zinc-400">
               <span>Tracking Number:</span>
               <strong className="text-white font-mono tracking-widest">{generatedTracking}</strong>
@@ -192,12 +192,12 @@ export default function CheckoutView({
   if (checkoutStatus === 'failed') {
     return (
       <div className="mx-auto max-w-lg px-4 py-16 text-center bg-[#050507]">
-        <div className="rounded-[2.5rem] border border-red-500/25 bg-red-500/5 p-8 sm:p-12 space-y-6">
+        <div className="rounded-panel border border-red-500/40 bg-red-500/10 p-8 sm:p-12 space-y-6">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-red-500/10 text-red-500">
             <AlertTriangle className="h-6 w-6" />
           </div>
           <div>
-            <span className="font-cinzel text-[10px] tracking-[0.3em] text-red-400 uppercase font-bold block mb-1">
+            <span className="font-cinzel text-label tracking-[0.3em] text-red-400 uppercase font-bold block mb-1">
               Transaction Declined
             </span>
             <h2 className="font-gothic text-3xl uppercase tracking-wider text-white">Payment Failed</h2>
@@ -231,11 +231,11 @@ export default function CheckoutView({
   return (
     <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 bg-[#050507]">
       <div className="mb-10 text-left">
-        <span className="font-cinzel text-[10px] tracking-[0.35em] text-red-400 uppercase font-bold block mb-1">
+        <span className="font-cinzel text-label tracking-[0.3em] text-red-400 uppercase font-bold block mb-1">
           Gateway
         </span>
         <h2 className="font-gothic text-3xl md:text-5xl uppercase tracking-wide text-white">Secure Checkout</h2>
-        <p className="mt-2 text-sm text-zinc-500 max-w-xl">
+        <p className="mt-2 text-sm text-zinc-400 max-w-xl">
           Enter shipping addresses, select delivery speed, and enter payment credentials.
         </p>
       </div>
@@ -244,13 +244,13 @@ export default function CheckoutView({
         {/* Left Funnel Forms */}
         <div className="space-y-6">
           {/* Shipping Form */}
-          <div className="rounded-[2.5rem] border border-white/8 bg-white/3 p-6 sm:p-8 space-y-4">
+          <div className="rounded-panel border border-white/8 bg-white/3 p-6 sm:p-8 space-y-4">
             <h3 className="font-cinzel text-xs uppercase tracking-[0.2em] text-white font-bold pb-2 border-b border-white/5">
               1. Shipping Address
             </h3>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="sm:col-span-2">
-                <label className="block text-[10px] uppercase tracking-wider text-zinc-500 mb-1 font-semibold">Full Name</label>
+                <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">Full Name</label>
                 <input
                   type="text"
                   required
@@ -261,7 +261,7 @@ export default function CheckoutView({
                 />
               </div>
               <div>
-                <label className="block text-[10px] uppercase tracking-wider text-zinc-500 mb-1 font-semibold">Mobile Phone</label>
+                <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">Mobile Phone</label>
                 <input
                   type="tel"
                   required
@@ -272,7 +272,7 @@ export default function CheckoutView({
                 />
               </div>
               <div>
-                <label className="block text-[10px] uppercase tracking-wider text-zinc-500 mb-1 font-semibold">Postal Zip Code</label>
+                <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">Postal Zip Code</label>
                 <input
                   type="text"
                   required
@@ -283,7 +283,7 @@ export default function CheckoutView({
                 />
               </div>
               <div className="sm:col-span-2">
-                <label className="block text-[10px] uppercase tracking-wider text-zinc-500 mb-1 font-semibold">Street Address</label>
+                <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">Street Address</label>
                 <input
                   type="text"
                   required
@@ -294,7 +294,7 @@ export default function CheckoutView({
                 />
               </div>
               <div className="sm:col-span-2">
-                <label className="block text-[10px] uppercase tracking-wider text-zinc-500 mb-1 font-semibold">City / State</label>
+                <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">City / State</label>
                 <input
                   type="text"
                   required
@@ -308,7 +308,7 @@ export default function CheckoutView({
           </div>
 
           {/* Billing Form */}
-          <div className="rounded-[2.5rem] border border-white/8 bg-white/3 p-6 sm:p-8 space-y-4">
+          <div className="rounded-panel border border-white/8 bg-white/3 p-6 sm:p-8 space-y-4">
             <div className="flex justify-between items-center pb-2 border-b border-white/5">
               <h3 className="font-cinzel text-xs uppercase tracking-[0.2em] text-white font-bold">
                 2. Billing Details
@@ -318,16 +318,16 @@ export default function CheckoutView({
                   type="checkbox"
                   checked={billingSame}
                   onChange={(e) => setBillingSame(e.target.checked)}
-                  className="rounded border-white/10 bg-black/45 text-red-600 focus:ring-0"
+                  className="rounded border-white/10 bg-black/45 text-red-400 focus:ring-0"
                 />
-                <span className="text-[10px] uppercase tracking-widest text-zinc-400">Same as shipping</span>
+                <span className="text-label uppercase tracking-widest text-zinc-400">Same as shipping</span>
               </label>
             </div>
 
             {!billingSame && (
               <div className="grid gap-4 sm:grid-cols-2 animate-fade-in">
                 <div className="sm:col-span-2">
-                  <label className="block text-[10px] uppercase tracking-wider text-zinc-500 mb-1 font-semibold">Billing Name</label>
+                  <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">Billing Name</label>
                   <input
                     type="text"
                     value={billingName}
@@ -337,7 +337,7 @@ export default function CheckoutView({
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="block text-[10px] uppercase tracking-wider text-zinc-500 mb-1 font-semibold">Billing Address</label>
+                  <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">Billing Address</label>
                   <input
                     type="text"
                     value={billingAddress}
@@ -353,26 +353,26 @@ export default function CheckoutView({
           {/* Delivery & Payment Selection */}
           <div className="grid gap-6 md:grid-cols-2">
             {/* Delivery speed */}
-            <div className="rounded-[2.5rem] border border-white/8 bg-white/3 p-6 space-y-4">
+            <div className="rounded-panel border border-white/8 bg-white/3 p-6 space-y-4">
               <h3 className="font-cinzel text-xs uppercase tracking-[0.2em] text-white font-bold pb-2 border-b border-white/5">
                 3. Delivery Method
               </h3>
               <div className="space-y-3 text-xs sm:text-sm text-zinc-300">
                 <label className={`flex items-center justify-between rounded-xl border p-3 cursor-pointer transition ${
-                  deliveryMethod === 'standard' ? 'border-red-500/40 bg-red-500/10 text-white' : 'border-white/10 bg-white/3 hover:border-white/20'
+                  deliveryMethod === 'standard' ? 'border-red-500/40 bg-red-500/10 text-white' : 'border-white/10 bg-white/3 hover:border-white/10'
                 }`}>
                   <span className="flex items-center gap-2">
-                    <input type="radio" name="delivery" checked={deliveryMethod === 'standard'} onChange={() => setDeliveryMethod('standard')} className="text-red-600 focus:ring-0" />
+                    <input type="radio" name="delivery" checked={deliveryMethod === 'standard'} onChange={() => setDeliveryMethod('standard')} className="text-red-400 focus:ring-0" />
                     <span>Standard Shipping</span>
                   </span>
                   <span className="font-bold">{cartSubtotal - discountAmount > 4000 ? 'FREE' : formatPrice(149, currency)}</span>
                 </label>
 
                 <label className={`flex items-center justify-between rounded-xl border p-3 cursor-pointer transition ${
-                  deliveryMethod === 'express' ? 'border-red-500/40 bg-red-500/10 text-white' : 'border-white/10 bg-white/3 hover:border-white/20'
+                  deliveryMethod === 'express' ? 'border-red-500/40 bg-red-500/10 text-white' : 'border-white/10 bg-white/3 hover:border-white/10'
                 }`}>
                   <span className="flex items-center gap-2">
-                    <input type="radio" name="delivery" checked={deliveryMethod === 'express'} onChange={() => setDeliveryMethod('express')} className="text-red-600 focus:ring-0" />
+                    <input type="radio" name="delivery" checked={deliveryMethod === 'express'} onChange={() => setDeliveryMethod('express')} className="text-red-400 focus:ring-0" />
                     <span>Express Air Courier</span>
                   </span>
                   <span className="font-bold">{formatPrice(249, currency)}</span>
@@ -381,7 +381,7 @@ export default function CheckoutView({
             </div>
 
             {/* Payment Choice */}
-            <div className="rounded-[2.5rem] border border-white/8 bg-white/3 p-6 space-y-4">
+            <div className="rounded-panel border border-white/8 bg-white/3 p-6 space-y-4">
               <h3 className="font-cinzel text-xs uppercase tracking-[0.2em] text-white font-bold pb-2 border-b border-white/5">
                 4. Payment Selection
               </h3>
@@ -389,7 +389,7 @@ export default function CheckoutView({
                 <label className={`flex items-center gap-2 rounded-xl border p-3 cursor-pointer transition ${
                   paymentSelection === 'card' ? 'border-red-500/40 bg-red-500/10 text-white' : 'border-white/10 bg-white/3'
                 }`}>
-                  <input type="radio" name="payment" checked={paymentSelection === 'card'} onChange={() => setPaymentSelection('card')} className="text-red-600 focus:ring-0" />
+                  <input type="radio" name="payment" checked={paymentSelection === 'card'} onChange={() => setPaymentSelection('card')} className="text-red-400 focus:ring-0" />
                   <CreditCard className="h-4 w-4 text-zinc-400" />
                   <span>Credit / Debit Card</span>
                 </label>
@@ -397,14 +397,14 @@ export default function CheckoutView({
                 <label className={`flex items-center gap-2 rounded-xl border p-3 cursor-pointer transition ${
                   paymentSelection === 'upi' ? 'border-red-500/40 bg-red-500/10 text-white' : 'border-white/10 bg-white/3'
                 }`}>
-                  <input type="radio" name="payment" checked={paymentSelection === 'upi'} onChange={() => setPaymentSelection('upi')} className="text-red-600 focus:ring-0" />
+                  <input type="radio" name="payment" checked={paymentSelection === 'upi'} onChange={() => setPaymentSelection('upi')} className="text-red-400 focus:ring-0" />
                   <span>UPI Payment / VPA</span>
                 </label>
 
                 <label className={`flex items-center gap-2 rounded-xl border p-3 cursor-pointer transition ${
                   paymentSelection === 'cod' ? 'border-red-500/40 bg-red-500/10 text-white' : 'border-white/10 bg-white/3'
                 }`}>
-                  <input type="radio" name="payment" checked={paymentSelection === 'cod'} onChange={() => setPaymentSelection('cod')} className="text-red-600 focus:ring-0" />
+                  <input type="radio" name="payment" checked={paymentSelection === 'cod'} onChange={() => setPaymentSelection('cod')} className="text-red-400 focus:ring-0" />
                   <span>Cash On Delivery (COD)</span>
                 </label>
               </div>
@@ -413,13 +413,13 @@ export default function CheckoutView({
 
           {/* Card Input Details conditional */}
           {paymentSelection === 'card' && (
-            <div className="rounded-[2.5rem] border border-white/8 bg-white/3 p-6 sm:p-8 space-y-4 animate-fade-in">
+            <div className="rounded-panel border border-white/8 bg-white/3 p-6 sm:p-8 space-y-4 animate-fade-in">
               <h3 className="font-cinzel text-xs uppercase tracking-[0.2em] text-white font-bold pb-2 border-b border-white/5">
                 Card Credentials
               </h3>
               <div className="grid gap-4 sm:grid-cols-3">
                 <div className="sm:col-span-3">
-                  <label className="block text-[10px] uppercase tracking-wider text-zinc-500 mb-1 font-semibold">Card Number</label>
+                  <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">Card Number</label>
                   <input
                     type="text"
                     required
@@ -430,7 +430,7 @@ export default function CheckoutView({
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] uppercase tracking-wider text-zinc-500 mb-1 font-semibold">Expiry Date</label>
+                  <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">Expiry Date</label>
                   <input
                     type="text"
                     required
@@ -441,7 +441,7 @@ export default function CheckoutView({
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] uppercase tracking-wider text-zinc-500 mb-1 font-semibold">Secure CVV</label>
+                  <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">Secure CVV</label>
                   <input
                     type="password"
                     required
@@ -457,7 +457,7 @@ export default function CheckoutView({
           )}
 
           {/* Simulators Action triggers */}
-          <div className="rounded-[2.5rem] border border-white/8 bg-white/3 p-6 sm:p-8 space-y-4">
+          <div className="rounded-panel border border-white/8 bg-white/3 p-6 sm:p-8 space-y-4">
             <h3 className="font-cinzel text-xs uppercase tracking-[0.2em] text-white font-bold pb-2 border-b border-white/5">
               5. Simulated Order Options
             </h3>
@@ -472,7 +472,7 @@ export default function CheckoutView({
               <button
                 type="button"
                 onClick={() => handlePlaceOrder(false)}
-                className="rounded-full border border-red-500/25 bg-red-500/10 py-3.5 text-xs font-semibold uppercase tracking-wider text-red-300 hover:bg-red-500/20 flex items-center justify-center gap-1.5"
+                className="rounded-full border border-red-500/40 bg-red-500/10 py-3.5 text-xs font-semibold uppercase tracking-wider text-red-400 hover:bg-red-500/10 flex items-center justify-center gap-1.5"
               >
                 Simulate Gateway Fail <AlertTriangle className="h-4 w-4" />
               </button>
@@ -482,7 +482,7 @@ export default function CheckoutView({
 
         {/* Right Details Summary Panel */}
         <div className="space-y-6 h-fit">
-          <div className="rounded-[2.5rem] border border-white/8 bg-white/3 p-6 space-y-4">
+          <div className="rounded-panel border border-white/8 bg-white/3 p-6 space-y-4">
             <h3 className="text-base font-bold text-white uppercase tracking-wider pb-2 border-b border-white/8">
               Summary
             </h3>
@@ -535,7 +535,7 @@ export default function CheckoutView({
 
             {/* Coupons inside Checkout */}
             <form onSubmit={handleCouponApply} className="pt-2 border-t border-white/5">
-              <label className="block text-[9px] uppercase tracking-wider text-zinc-500 mb-1.5 font-semibold">
+              <label className="block text-micro uppercase tracking-wider text-zinc-400 mb-1.5 font-semibold">
                 Promo Coupon Code
               </label>
               <div className="flex gap-2">
@@ -548,15 +548,15 @@ export default function CheckoutView({
                 />
                 <button
                   type="submit"
-                  className="rounded-xl bg-white px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-black hover:bg-zinc-200"
+                  className="rounded-xl bg-white px-3 py-2 text-label font-semibold uppercase tracking-wider text-black hover:bg-zinc-200"
                 >
                   Apply
                 </button>
               </div>
-              {couponError && <p className="mt-1 text-[10px] text-red-400 font-semibold">{couponError}</p>}
-              {couponSuccess && <p className="mt-1 text-[10px] text-green-400 font-semibold">{couponSuccess}</p>}
+              {couponError && <p className="mt-1 text-label text-red-400 font-semibold">{couponError}</p>}
+              {couponSuccess && <p className="mt-1 text-label text-green-400 font-semibold">{couponSuccess}</p>}
               {appliedDiscount.code && (
-                <p className="mt-1 text-[10px] text-zinc-400">
+                <p className="mt-1 text-label text-zinc-400">
                   Active Code: <strong className="text-white">{appliedDiscount.code}</strong>
                 </p>
               )}

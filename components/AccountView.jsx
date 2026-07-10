@@ -88,18 +88,18 @@ export default function AccountView({ onNavigate, onReorderItems, wishlistCount,
     <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 bg-[#050507]">
       {/* Header */}
       <div className="mb-10 text-left">
-        <span className="font-cinzel text-[10px] tracking-[0.35em] text-red-400 uppercase font-bold block mb-1">
+        <span className="font-cinzel text-label tracking-[0.3em] text-red-400 uppercase font-bold block mb-1">
           Profile Hub
         </span>
         <h2 className="font-gothic text-3xl md:text-5xl uppercase tracking-wide text-white">User Account</h2>
-        <p className="mt-2 text-sm text-zinc-500 max-w-xl">
+        <p className="mt-2 text-sm text-zinc-400 max-w-xl">
           Manage shipping profiles, check loyalty tiers, view order tracking logs, and update credentials.
         </p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
         {/* Navigation Sidebar */}
-        <aside className="rounded-[2rem] border border-white/8 bg-white/3 p-5 h-fit space-y-5">
+        <aside className="rounded-modal border border-white/8 bg-white/3 p-5 h-fit space-y-5">
           <div className="flex items-center gap-4 border-b border-white/5 pb-5">
             <div className="relative">
               <img src={userAvatar} alt="Avatar" className="h-14 w-14 rounded-full border border-white/10 object-cover" />
@@ -107,7 +107,7 @@ export default function AccountView({ onNavigate, onReorderItems, wishlistCount,
             </div>
             <div>
               <p className="font-semibold text-white truncate max-w-[140px]">{profName}</p>
-              <span className="text-[10px] tracking-widest text-zinc-500 uppercase">Slyth VIP</span>
+              <span className="text-label tracking-widest text-zinc-500 uppercase">Slyth VIP</span>
             </div>
           </div>
 
@@ -126,7 +126,7 @@ export default function AccountView({ onNavigate, onReorderItems, wishlistCount,
                 onClick={() => setActiveSubTab(sub.label)}
                 className={`flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left transition ${
                   activeSubTab === sub.label
-                    ? 'border border-red-500/30 bg-red-500/10 text-white font-semibold'
+                    ? 'border border-red-500/40 bg-red-500/10 text-white font-semibold'
                     : 'border border-transparent text-zinc-400 hover:bg-white/5 hover:text-white'
                 }`}
               >
@@ -145,32 +145,32 @@ export default function AccountView({ onNavigate, onReorderItems, wishlistCount,
             <div className="space-y-6 animate-fade-in">
               {/* Loyalty Tier widgets */}
               <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                <div className="rounded-[2rem] border border-white/8 bg-white/3 p-6 flex flex-col justify-between h-40">
+                <div className="rounded-modal border border-white/8 bg-white/3 p-6 flex flex-col justify-between h-40">
                   <div>
-                    <span className="text-[10px] uppercase tracking-wider text-zinc-500 block">Active Tier</span>
+                    <span className="text-label uppercase tracking-wider text-zinc-500 block">Active Tier</span>
                     <h4 className="text-2xl font-bold font-gothic text-red-500 filter drop-shadow-[0_0_10px_rgba(239,68,68,0.4)] uppercase mt-2">
                       SILVER ATHLETE
                     </h4>
                   </div>
-                  <p className="text-[11px] text-zinc-400">Unlock Bronze and Gold tiers by securing drop orders.</p>
+                  <p className="text-label text-zinc-400">Unlock Bronze and Gold tiers by securing drop orders.</p>
                 </div>
 
-                <div className="rounded-[2rem] border border-white/8 bg-white/3 p-6 flex flex-col justify-between h-40">
+                <div className="rounded-modal border border-white/8 bg-white/3 p-6 flex flex-col justify-between h-40">
                   <div>
-                    <span className="text-[10px] uppercase tracking-wider text-zinc-500 block">Loyalty Points</span>
+                    <span className="text-label uppercase tracking-wider text-zinc-500 block">Loyalty Points</span>
                     <h4 className="text-3xl font-bold text-white mt-2">1,420 <span className="text-xs text-zinc-500">pts</span></h4>
                   </div>
                   <div className="space-y-1">
                     <div className="h-1 w-full bg-zinc-800 rounded-full overflow-hidden">
                       <div className="h-full bg-red-500" style={{ width: '71%' }}></div>
                     </div>
-                    <span className="text-[10px] text-zinc-500 block text-right">580 pts to next level</span>
+                    <span className="text-label text-zinc-500 block text-right">580 pts to next level</span>
                   </div>
                 </div>
 
-                <div className="rounded-[2rem] border border-white/8 bg-white/3 p-6 flex flex-col justify-between h-40">
+                <div className="rounded-modal border border-white/8 bg-white/3 p-6 flex flex-col justify-between h-40">
                   <div>
-                    <span className="text-[10px] uppercase tracking-wider text-zinc-500 block">Wishlist Items</span>
+                    <span className="text-label uppercase tracking-wider text-zinc-500 block">Wishlist Items</span>
                     <h4 className="text-3xl font-bold text-white mt-2">{wishlistCount} Saved</h4>
                   </div>
                   <button
@@ -184,7 +184,7 @@ export default function AccountView({ onNavigate, onReorderItems, wishlistCount,
               </div>
 
               {/* Quick links & summary */}
-              <div className="rounded-[2rem] border border-white/8 bg-white/3 p-6 sm:p-8 space-y-4">
+              <div className="rounded-modal border border-white/8 bg-white/3 p-6 sm:p-8 space-y-4">
                 <h3 className="font-cinzel text-xs uppercase tracking-[0.2em] text-white font-bold pb-2 border-b border-white/5">
                   Recent Activities & Rewards
                 </h3>
@@ -204,7 +204,7 @@ export default function AccountView({ onNavigate, onReorderItems, wishlistCount,
 
           {/* TAB: Profile Settings */}
           {activeSubTab === 'Profile Settings' && (
-            <div className="rounded-[2.5rem] border border-white/8 bg-white/3 p-6 sm:p-8 space-y-5 animate-fade-in">
+            <div className="rounded-panel border border-white/8 bg-white/3 p-6 sm:p-8 space-y-5 animate-fade-in">
               <h3 className="font-cinzel text-xs uppercase tracking-[0.2em] text-white font-bold pb-2 border-b border-white/5">
                 Profile Credentials
               </h3>
@@ -216,7 +216,7 @@ export default function AccountView({ onNavigate, onReorderItems, wishlistCount,
               <form onSubmit={handleProfileSubmit} className="space-y-4">
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="block text-[10px] uppercase tracking-wider text-zinc-500 mb-1 font-semibold">User Name</label>
+                    <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">User Name</label>
                     <input
                       type="text"
                       required
@@ -226,7 +226,7 @@ export default function AccountView({ onNavigate, onReorderItems, wishlistCount,
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] uppercase tracking-wider text-zinc-500 mb-1 font-semibold">Email Address</label>
+                    <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">Email Address</label>
                     <input
                       type="email"
                       required
@@ -236,7 +236,7 @@ export default function AccountView({ onNavigate, onReorderItems, wishlistCount,
                     />
                   </div>
                   <div className="sm:col-span-2">
-                    <label className="block text-[10px] uppercase tracking-wider text-zinc-500 mb-1 font-semibold">Change Password</label>
+                    <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">Change Password</label>
                     <input
                       type="password"
                       placeholder="••••••••••••"
@@ -257,24 +257,24 @@ export default function AccountView({ onNavigate, onReorderItems, wishlistCount,
           {/* TAB: Delivery Addresses */}
           {activeSubTab === 'Delivery Addresses' && (
             <div className="space-y-6 animate-fade-in">
-              <div className="rounded-[2.5rem] border border-white/8 bg-white/3 p-6 sm:p-8 space-y-4">
+              <div className="rounded-panel border border-white/8 bg-white/3 p-6 sm:p-8 space-y-4">
                 <h3 className="font-cinzel text-xs uppercase tracking-[0.2em] text-white font-bold pb-2 border-b border-white/5">
                   Saved Address Profiles
                 </h3>
                 <div className="space-y-3">
                   {addresses.map((addr) => (
-                    <div key={addr.id} className="rounded-2xl border border-white/8 bg-black/25 p-4 relative flex justify-between gap-4">
+                    <div key={addr.id} className="rounded-2xl border border-white/8 bg-black/45 p-4 relative flex justify-between gap-4">
                       <div>
                         <div className="flex items-center gap-2">
                           <strong className="text-white text-xs">{addr.name}</strong>
                           {addr.primary && (
-                            <span className="rounded bg-red-500/10 border border-red-500/20 text-[9px] uppercase tracking-wider text-red-300 px-1.5 py-0.5">
+                            <span className="rounded bg-red-500/10 border border-red-500/40 text-micro uppercase tracking-wider text-red-400 px-1.5 py-0.5">
                               Primary
                             </span>
                           )}
                         </div>
                         <p className="text-xs text-zinc-400 mt-2 leading-relaxed">{addr.text}</p>
-                        <p className="text-[10px] text-zinc-500 mt-1">Phone: {addr.phone}</p>
+                        <p className="text-label text-zinc-500 mt-1">Phone: {addr.phone}</p>
                       </div>
                     </div>
                   ))}
@@ -282,11 +282,11 @@ export default function AccountView({ onNavigate, onReorderItems, wishlistCount,
               </div>
 
               {/* Add address form */}
-              <div className="rounded-[2.5rem] border border-white/8 bg-white/3 p-6 sm:p-8 space-y-4">
+              <div className="rounded-panel border border-white/8 bg-white/3 p-6 sm:p-8 space-y-4">
                 <h3 className="font-cinzel text-xs uppercase tracking-[0.2em] text-white font-bold">Add Address Profile</h3>
                 <form onSubmit={handleAddAddress} className="space-y-4">
                   <div>
-                    <label className="block text-[10px] uppercase tracking-wider text-zinc-500 mb-1 font-semibold">Street Details</label>
+                    <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">Street Details</label>
                     <input
                       type="text"
                       required
@@ -297,7 +297,7 @@ export default function AccountView({ onNavigate, onReorderItems, wishlistCount,
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] uppercase tracking-wider text-zinc-500 mb-1 font-semibold">Contact Phone</label>
+                    <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">Contact Phone</label>
                     <input
                       type="tel"
                       value={newAddrPhone}
@@ -319,7 +319,7 @@ export default function AccountView({ onNavigate, onReorderItems, wishlistCount,
 
           {/* TAB: Order History */}
           {activeSubTab === 'Order History' && (
-            <div className="rounded-[2.5rem] border border-white/8 bg-white/3 p-6 sm:p-8 space-y-4 animate-fade-in">
+            <div className="rounded-panel border border-white/8 bg-white/3 p-6 sm:p-8 space-y-4 animate-fade-in">
               <h3 className="font-cinzel text-xs uppercase tracking-[0.2em] text-white font-bold pb-2 border-b border-white/5">
                 Order History Records
               </h3>
@@ -329,7 +329,7 @@ export default function AccountView({ onNavigate, onReorderItems, wishlistCount,
               ) : (
                 <div className="space-y-4">
                   {orders.map((ord) => (
-                    <div key={ord.id} className="rounded-2xl border border-white/8 bg-black/25 p-4 sm:p-5 space-y-4">
+                    <div key={ord.id} className="rounded-2xl border border-white/8 bg-black/45 p-4 sm:p-5 space-y-4">
                       {/* Top stats info */}
                       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/5 pb-3 text-xs text-zinc-400">
                         <div>
@@ -342,7 +342,7 @@ export default function AccountView({ onNavigate, onReorderItems, wishlistCount,
                         </div>
                         <div>
                           <span>Status: </span>
-                          <span className="rounded-full bg-green-500/10 border border-green-500/20 px-2 py-0.5 text-[9px] uppercase tracking-wider text-green-300">
+                          <span className="rounded-full bg-green-500/10 border border-green-500/20 px-2 py-0.5 text-micro uppercase tracking-wider text-green-300">
                             {ord.status}
                           </span>
                         </div>
@@ -356,7 +356,7 @@ export default function AccountView({ onNavigate, onReorderItems, wishlistCount,
                               <img src={item.image} alt={item.name} className="h-12 w-10 rounded-lg object-cover bg-black border border-white/5" />
                               <div>
                                 <p className="text-xs font-semibold text-white uppercase tracking-wider">{item.name}</p>
-                                <span className="text-[10px] text-zinc-500">Qty: {item.qty} · Size: M</span>
+                                <span className="text-label text-zinc-500">Qty: {item.qty} · Size: M</span>
                               </div>
                             </div>
                             <span className="text-xs text-white font-semibold">{formatPrice(item.price * item.qty, currency)}</span>
@@ -373,7 +373,7 @@ export default function AccountView({ onNavigate, onReorderItems, wishlistCount,
                         <button
                           type="button"
                           onClick={() => handleReorder(ord.items)}
-                          className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-[10px] font-semibold uppercase tracking-wider text-black hover:bg-zinc-200"
+                          className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-label font-semibold uppercase tracking-wider text-black hover:bg-zinc-200"
                         >
                           <RefreshCw className="h-3.5 w-3.5" /> Reorder Items
                         </button>
@@ -388,7 +388,7 @@ export default function AccountView({ onNavigate, onReorderItems, wishlistCount,
           {/* TAB: Saved Cards */}
           {activeSubTab === 'Saved Cards' && (
             <div className="space-y-6 animate-fade-in">
-              <div className="rounded-[2.5rem] border border-white/8 bg-white/3 p-6 sm:p-8 space-y-4">
+              <div className="rounded-panel border border-white/8 bg-white/3 p-6 sm:p-8 space-y-4">
                 <h3 className="font-cinzel text-xs uppercase tracking-[0.2em] text-white font-bold pb-2 border-b border-white/5">
                   Saved Credit / Debit Cards
                 </h3>
@@ -402,7 +402,7 @@ export default function AccountView({ onNavigate, onReorderItems, wishlistCount,
                       <h4 className="text-lg font-bold font-mono tracking-widest pt-2 text-zinc-300">
                         •••• •••• •••• {c.last4}
                       </h4>
-                      <div className="pt-2 flex justify-between items-center text-[10px] text-zinc-500 uppercase tracking-wider">
+                      <div className="pt-2 flex justify-between items-center text-label text-zinc-500 uppercase tracking-wider">
                         <span>Card Holder</span>
                         <strong className="text-zinc-300 font-semibold">{c.holder}</strong>
                       </div>
@@ -412,12 +412,12 @@ export default function AccountView({ onNavigate, onReorderItems, wishlistCount,
               </div>
 
               {/* Add Card Form */}
-              <div className="rounded-[2.5rem] border border-white/8 bg-white/3 p-6 sm:p-8 space-y-4">
+              <div className="rounded-panel border border-white/8 bg-white/3 p-6 sm:p-8 space-y-4">
                 <h3 className="font-cinzel text-xs uppercase tracking-[0.2em] text-white font-bold">Register Saved Card</h3>
                 <form onSubmit={handleAddCard} className="space-y-4">
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div>
-                      <label className="block text-[10px] uppercase tracking-wider text-zinc-500 mb-1 font-semibold">Card Number</label>
+                      <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">Card Number</label>
                       <input
                         type="text"
                         required
@@ -428,7 +428,7 @@ export default function AccountView({ onNavigate, onReorderItems, wishlistCount,
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] uppercase tracking-wider text-zinc-500 mb-1 font-semibold">Holder Name</label>
+                      <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">Holder Name</label>
                       <input
                         type="text"
                         required
@@ -452,7 +452,7 @@ export default function AccountView({ onNavigate, onReorderItems, wishlistCount,
 
           {/* TAB: Notifications */}
           {activeSubTab === 'Notifications' && (
-            <div className="rounded-[2.5rem] border border-white/8 bg-white/3 p-6 sm:p-8 space-y-4 animate-fade-in">
+            <div className="rounded-panel border border-white/8 bg-white/3 p-6 sm:p-8 space-y-4 animate-fade-in">
               <h3 className="font-cinzel text-xs uppercase tracking-[0.2em] text-white font-bold pb-2 border-b border-white/5">
                 Notification Subscriptions
               </h3>
@@ -462,11 +462,11 @@ export default function AccountView({ onNavigate, onReorderItems, wishlistCount,
                   { title: 'Restock Warnings', desc: 'Get automated emails if items inside your wishlist or cart are back in stock.' },
                   { title: 'Delivery Timeline updates', desc: 'SMS logs charting pack, dispatch, transit, and delivery updates.' },
                 ].map((not) => (
-                  <label key={not.title} className="flex gap-4 rounded-xl border border-white/5 bg-black/20 p-4 cursor-pointer hover:border-white/12 transition">
-                    <input type="checkbox" defaultChecked className="rounded border-white/10 bg-black/45 text-red-600 focus:ring-0 mt-0.5" />
+                  <label key={not.title} className="flex gap-4 rounded-xl border border-white/5 bg-black/45 p-4 cursor-pointer hover:border-white/10 transition">
+                    <input type="checkbox" defaultChecked className="rounded border-white/10 bg-black/45 text-red-400 focus:ring-0 mt-0.5" />
                     <div>
                       <strong className="text-white text-xs block uppercase tracking-wider">{not.title}</strong>
-                      <span className="text-[11px] text-zinc-400 leading-normal block mt-1">{not.desc}</span>
+                      <span className="text-label text-zinc-400 leading-normal block mt-1">{not.desc}</span>
                     </div>
                   </label>
                 ))}

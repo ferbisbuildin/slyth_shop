@@ -26,7 +26,7 @@ export default function CookieBanner() {
   if (!isVisible) return null;
 
   return (
-    <div className="fixed bottom-6 left-6 right-6 md:left-1/2 md:right-auto md:w-[600px] md:-translate-x-1/2 z-50 rounded-3xl border border-white/8 bg-[#07070a]/95 backdrop-blur-xl p-5 shadow-[0_20px_60px_rgba(0,0,0,0.5)] transition-all duration-500 animate-slide-up">
+    <div className="fixed bottom-6 left-6 right-6 md:left-1/2 md:right-auto md:w-[600px] md:-translate-x-1/2 z-50 rounded-modal border border-white/8 bg-[#07070a]/95 backdrop-blur-xl p-5 shadow-[0_20px_60px_rgba(0,0,0,0.5)] transition-all duration-500 animate-slide-up">
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div className="flex-1 space-y-1">
           <h4 className="font-cinzel text-xs uppercase tracking-widest text-white font-bold">Cookie Policy & Consent</h4>
@@ -38,7 +38,7 @@ export default function CookieBanner() {
           <button
             type="button"
             onClick={handleDecline}
-            className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-semibold text-zinc-300 transition hover:border-red-500/30 hover:text-white"
+            className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-semibold text-zinc-300 transition hover:border-red-500/40 hover:text-white"
           >
             Decline
           </button>

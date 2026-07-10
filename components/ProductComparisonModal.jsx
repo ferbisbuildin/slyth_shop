@@ -75,8 +75,8 @@ export default function ProductComparisonModal({ isOpen, onClose, currency }) {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/85 px-4 py-6 backdrop-blur-md">
-      <div className="w-full max-w-5xl rounded-[2rem] border border-white/10 bg-[#09090c] p-6 shadow-[0_20px_100px_rgba(0,0,0,0.7)] flex flex-col h-[90vh] md:h-auto overflow-hidden">
+    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/80 px-4 py-6 backdrop-blur-md">
+      <div className="w-full max-w-5xl rounded-modal border border-white/10 bg-[#09090c] p-6 shadow-[0_20px_100px_rgba(0,0,0,0.7)] flex flex-col h-[90vh] md:h-auto overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-white/8 pb-4">
           <div className="flex items-center gap-2">
@@ -107,14 +107,14 @@ export default function ProductComparisonModal({ isOpen, onClose, currency }) {
 
             {/* Product Columns */}
             {products.slice(0, 4).map((p) => (
-              <div key={p.id} className="rounded-3xl border border-white/8 bg-white/3 p-4 flex flex-col items-center text-center">
+              <div key={p.id} className="rounded-modal border border-white/8 bg-white/3 p-4 flex flex-col items-center text-center">
                 <img src={p.image} alt={p.name} className="h-20 w-auto object-cover rounded-xl bg-black border border-white/5 mb-3" />
                 <h4 className="text-xs font-bold text-white uppercase tracking-wider h-12 leading-snug flex items-center justify-center">
                   {p.name}
                 </h4>
 
                 <div className="w-full mt-4 space-y-4 text-xs text-zinc-300">
-                  <div className="h-20 border-t border-white/5 flex items-center justify-center text-red-300 uppercase tracking-widest text-[10px]">
+                  <div className="h-20 border-t border-white/5 flex items-center justify-center text-red-400 uppercase tracking-widest text-label">
                     {p.collection}
                   </div>
                   <div className="h-10 border-t border-white/5 flex items-center justify-center font-semibold text-white">
@@ -143,7 +143,7 @@ export default function ProductComparisonModal({ isOpen, onClose, currency }) {
         {/* Footer info */}
         <div className="mt-4 rounded-2xl border border-white/8 bg-white/3 p-3 flex gap-2 items-center">
           <Info className="h-4 w-4 text-red-400 shrink-0" />
-          <p className="text-[10px] text-zinc-500 leading-normal">
+          <p className="text-label text-zinc-500 leading-normal">
             All Slyth products are constructed using premium combed cotton yarns. Ribbed collars feature double-needle stitching to retain shape through rigorous workouts and wash cycles.
           </p>
         </div>

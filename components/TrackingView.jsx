@@ -57,11 +57,11 @@ export default function TrackingView({ initialTrackingNum = '' }) {
     <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 bg-[#050507]">
       {/* Header */}
       <div className="mb-10 text-left">
-        <span className="font-cinzel text-[10px] tracking-[0.35em] text-red-400 uppercase font-bold block mb-1">
+        <span className="font-cinzel text-label tracking-[0.3em] text-red-400 uppercase font-bold block mb-1">
           Logistics
         </span>
         <h2 className="font-gothic text-3xl md:text-5xl uppercase tracking-wide text-white">Track Order</h2>
-        <p className="mt-2 text-sm text-zinc-500 max-w-xl">
+        <p className="mt-2 text-sm text-zinc-400 max-w-xl">
           Enter your shipment tracking token to inspect live package courier milestones.
         </p>
       </div>
@@ -70,8 +70,8 @@ export default function TrackingView({ initialTrackingNum = '' }) {
         {/* Left: Milestone timeline details */}
         <div className="space-y-6">
           {/* Tracking Search Input */}
-          <form onSubmit={handleSearch} className="rounded-[2.5rem] border border-white/8 bg-white/3 p-6 sm:p-8 space-y-4">
-            <label className="block text-[10px] uppercase tracking-wider text-zinc-500 mb-1 font-semibold">
+          <form onSubmit={handleSearch} className="rounded-panel border border-white/8 bg-white/3 p-6 sm:p-8 space-y-4">
+            <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">
               Enter Tracking Number
             </label>
             <div className="flex gap-3">
@@ -94,16 +94,16 @@ export default function TrackingView({ initialTrackingNum = '' }) {
           </form>
 
           {activeTracking && (
-            <div className="rounded-[2.5rem] border border-white/8 bg-white/3 p-6 sm:p-8 space-y-6 animate-fade-in">
+            <div className="rounded-panel border border-white/8 bg-white/3 p-6 sm:p-8 space-y-6 animate-fade-in">
               <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/5 pb-4">
                 <div>
-                  <span className="text-[10px] uppercase tracking-wider text-zinc-500 block">Current Status</span>
+                  <span className="text-label uppercase tracking-wider text-zinc-500 block">Current Status</span>
                   <h4 className="text-xl font-bold text-white uppercase mt-1">
                     {activeTracking.status === 'delivered' ? 'DELIVERED' : 'IN TRANSIT'}
                   </h4>
                 </div>
                 <div className="text-right">
-                  <span className="text-[10px] uppercase tracking-wider text-zinc-500 block">ETA Delivery</span>
+                  <span className="text-label uppercase tracking-wider text-zinc-500 block">ETA Delivery</span>
                   <span className="text-sm font-semibold text-red-400 mt-1 block">{activeTracking.date}</span>
                 </div>
               </div>
@@ -126,7 +126,7 @@ export default function TrackingView({ initialTrackingNum = '' }) {
                       <h5 className={`text-xs font-bold uppercase tracking-wider ${st.completed ? 'text-white' : 'text-zinc-500'}`}>
                         {st.label}
                       </h5>
-                      <span className="block text-[10px] text-zinc-500 mt-0.5">{st.date}</span>
+                      <span className="block text-label text-zinc-500 mt-0.5">{st.date}</span>
                     </div>
                   </div>
                 ))}
@@ -137,21 +137,21 @@ export default function TrackingView({ initialTrackingNum = '' }) {
 
         {/* Right side information summary card */}
         {activeTracking && (
-          <div className="rounded-[2.5rem] border border-white/8 bg-white/3 p-6 space-y-4 h-fit">
+          <div className="rounded-panel border border-white/8 bg-white/3 p-6 space-y-4 h-fit">
             <h3 className="text-base font-bold text-white uppercase tracking-wider pb-2 border-b border-white/8">
               Shipment Details
             </h3>
             <div className="space-y-4 text-xs text-zinc-400">
               <div className="space-y-1">
-                <span className="text-[9px] uppercase tracking-wider text-zinc-500 block">Consignee Address</span>
+                <span className="text-micro uppercase tracking-wider text-zinc-500 block">Consignee Address</span>
                 <p className="text-white leading-relaxed">{activeTracking.address}</p>
               </div>
               <div className="space-y-1">
-                <span className="text-[9px] uppercase tracking-wider text-zinc-500 block">Carrier Agent</span>
+                <span className="text-micro uppercase tracking-wider text-zinc-500 block">Carrier Agent</span>
                 <p className="text-white">SLYTH Express Logis-Partner</p>
               </div>
               <div className="space-y-1">
-                <span className="text-[9px] uppercase tracking-wider text-zinc-500 block">Delivery Method</span>
+                <span className="text-micro uppercase tracking-wider text-zinc-500 block">Delivery Method</span>
                 <p className="text-white">{activeTracking.deliveryMethod}</p>
               </div>
             </div>

@@ -29,8 +29,8 @@ export default function SearchOverlay({ isOpen, onClose, products, onOpenProduct
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[60] bg-black/85 px-4 py-6 backdrop-blur-xl flex items-center justify-center">
-      <div className="w-full max-w-5xl rounded-[2.5rem] border border-white/10 bg-[#08080c] p-6 sm:p-8 shadow-[0_40px_120px_rgba(0,0,0,0.65)]">
+    <div className="fixed inset-0 z-[60] bg-black/80 px-4 py-6 backdrop-blur-xl flex items-center justify-center">
+      <div className="w-full max-w-5xl rounded-panel border border-white/10 bg-[#08080c] p-6 sm:p-8 shadow-[0_40px_120px_rgba(0,0,0,0.65)]">
         {/* Search Bar */}
         <div className="flex items-center gap-3 border-b border-white/8 pb-4">
           <Search className="h-5.5 w-5.5 text-zinc-400" />
@@ -58,7 +58,7 @@ export default function SearchOverlay({ isOpen, onClose, products, onOpenProduct
           <div className="space-y-6">
             {/* Recent Searches */}
             <div>
-              <p className="text-[10px] uppercase tracking-[0.25em] text-zinc-500 font-semibold">
+              <p className="text-label uppercase tracking-[0.3em] text-zinc-500 font-semibold">
                 Recent Searches
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
@@ -77,7 +77,7 @@ export default function SearchOverlay({ isOpen, onClose, products, onOpenProduct
 
             {/* Popular Searches */}
             <div>
-              <p className="text-[10px] uppercase tracking-[0.25em] text-zinc-500 font-semibold">
+              <p className="text-label uppercase tracking-[0.3em] text-zinc-500 font-semibold">
                 Popular Searches
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
@@ -89,7 +89,7 @@ export default function SearchOverlay({ isOpen, onClose, products, onOpenProduct
                       setQuery(item);
                       handleSearchSubmit(item);
                     }}
-                    className="rounded-full border border-red-500/20 bg-red-500/10 px-3.5 py-1.5 text-xs text-red-200 hover:border-red-500/40"
+                    className="rounded-full border border-red-500/40 bg-red-500/10 px-3.5 py-1.5 text-xs text-red-400 hover:border-red-500/40"
                   >
                     {item}
                   </button>
@@ -101,7 +101,7 @@ export default function SearchOverlay({ isOpen, onClose, products, onOpenProduct
           {/* Autocomplete Products list */}
           <div>
             <div className="mb-4 flex items-center justify-between">
-              <p className="text-[10px] uppercase tracking-[0.25em] text-zinc-500 font-semibold">
+              <p className="text-label uppercase tracking-[0.3em] text-zinc-500 font-semibold">
                 Suggested Products
               </p>
               <button
@@ -123,7 +123,7 @@ export default function SearchOverlay({ isOpen, onClose, products, onOpenProduct
                       onClose();
                       onOpenProduct(p.id);
                     }}
-                    className="group rounded-2xl border border-white/8 bg-white/3 p-3 flex gap-3 text-left hover:border-red-500/30 transition duration-300"
+                    className="group rounded-2xl border border-white/8 bg-white/3 p-3 flex gap-3 text-left hover:border-red-500/40 transition duration-300"
                   >
                     <img
                       src={p.image}
@@ -132,14 +132,14 @@ export default function SearchOverlay({ isOpen, onClose, products, onOpenProduct
                     />
                     <div className="flex-1 min-w-0">
                       <p className="text-xs font-bold text-white uppercase tracking-wide truncate">{p.name}</p>
-                      <p className="text-[10px] text-zinc-500 mt-0.5">{p.collection}</p>
+                      <p className="text-label text-zinc-500 mt-0.5">{p.collection}</p>
                       <p className="text-xs text-red-400 font-bold mt-1">{formatPrice(p.price, currency)}</p>
                     </div>
                   </button>
                 ))}
               </div>
             ) : (
-              <div className="rounded-3xl border border-dashed border-white/8 bg-white/3 p-12 text-center text-zinc-500 text-xs uppercase tracking-widest">
+              <div className="rounded-modal border border-dashed border-white/8 bg-white/3 p-12 text-center text-zinc-500 text-xs uppercase tracking-widest">
                 No matching product drops
               </div>
             )}

@@ -15,7 +15,7 @@ export default function Card({
       className={[
         'rounded-modal border border-white/8 bg-white/3',
         interactive
-          ? 'transition duration-300 motion-reduce:transition-none hover:border-red-500/30 hover:bg-white/5'
+          ? 'transition duration-300 motion-reduce:transition-none hover:border-red-500/40 hover:bg-white/5'
           : '',
         className,
       ].join(' ')}

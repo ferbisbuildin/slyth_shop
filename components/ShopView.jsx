@@ -102,18 +102,18 @@ export default function ShopView({
     <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 bg-[#050507]">
       {/* Header */}
       <div className="mb-10 text-left">
-        <span className="font-cinzel text-[10px] tracking-[0.35em] text-red-400 uppercase font-bold block mb-1">
+        <span className="font-cinzel text-label tracking-[0.3em] text-red-400 uppercase font-bold block mb-1">
           Catalog
         </span>
         <h2 className="font-gothic text-3xl md:text-5xl uppercase tracking-wide text-white">Browse Uniforms</h2>
-        <p className="mt-2 text-sm text-zinc-500 max-w-xl">
+        <p className="mt-2 text-sm text-zinc-400 max-w-xl">
           Apply filters to browse our limited active apparel cuts, heavy hoodies, and streetwear gear.
         </p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
         {/* Filters Sidebar */}
-        <aside className="h-fit rounded-3xl border border-white/8 bg-white/3 p-5 space-y-6">
+        <aside className="h-fit rounded-modal border border-white/8 bg-white/3 p-5 space-y-6">
           <div className="flex items-center justify-between border-b border-white/5 pb-3">
             <h3 className="text-sm font-semibold uppercase tracking-wider text-white">Filters</h3>
             <button
@@ -128,7 +128,7 @@ export default function ShopView({
           <div className="space-y-5">
             {/* Search Query */}
             <div>
-              <label className="block text-[10px] uppercase tracking-wider text-zinc-500 mb-1.5 font-semibold">
+              <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1.5 font-semibold">
                 Search Query
               </label>
               <input
@@ -142,7 +142,7 @@ export default function ShopView({
 
             {/* Category Select */}
             <div>
-              <label className="block text-[10px] uppercase tracking-wider text-zinc-500 mb-1.5 font-semibold">
+              <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1.5 font-semibold">
                 Category
               </label>
               <select
@@ -158,7 +158,7 @@ export default function ShopView({
 
             {/* Collection Select */}
             <div>
-              <label className="block text-[10px] uppercase tracking-wider text-zinc-500 mb-1.5 font-semibold">
+              <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1.5 font-semibold">
                 Collection
               </label>
               <select
@@ -174,7 +174,7 @@ export default function ShopView({
 
             {/* Color Selector */}
             <div>
-              <label className="block text-[10px] uppercase tracking-wider text-zinc-500 mb-1.5 font-semibold">
+              <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1.5 font-semibold">
                 Color
               </label>
               <div className="flex flex-wrap gap-1.5">
@@ -183,7 +183,7 @@ export default function ShopView({
                     key={opt}
                     type="button"
                     onClick={() => triggerFiltersUpdate(() => setColor(opt))}
-                    className={`rounded-full border px-3 py-1.5 text-[10px] font-semibold tracking-wider uppercase transition ${
+                    className={`rounded-full border px-3 py-1.5 text-label font-semibold tracking-wider uppercase transition ${
                       color === opt
                         ? 'border-red-500/40 bg-red-500/10 text-white'
                         : 'border-white/10 bg-white/3 text-zinc-400'
@@ -197,7 +197,7 @@ export default function ShopView({
 
             {/* Size Options */}
             <div>
-              <label className="block text-[10px] uppercase tracking-wider text-zinc-500 mb-1.5 font-semibold">
+              <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1.5 font-semibold">
                 Sizes
               </label>
               <div className="flex flex-wrap gap-1.5">
@@ -206,7 +206,7 @@ export default function ShopView({
                     key={opt}
                     type="button"
                     onClick={() => triggerFiltersUpdate(() => setSize(opt))}
-                    className={`rounded-full border px-3 py-1.5 text-[10px] font-semibold tracking-wider uppercase transition ${
+                    className={`rounded-full border px-3 py-1.5 text-label font-semibold tracking-wider uppercase transition ${
                       size === opt
                         ? 'border-red-500/40 bg-red-500/10 text-white'
                         : 'border-white/10 bg-white/3 text-zinc-400'
@@ -220,7 +220,7 @@ export default function ShopView({
 
             {/* Price Range Slider */}
             <div>
-              <div className="flex justify-between text-[10px] uppercase tracking-wider text-zinc-500 mb-1.5 font-semibold">
+              <div className="flex justify-between text-label uppercase tracking-wider text-zinc-500 mb-1.5 font-semibold">
                 <span>Max Price</span>
                 <span className="text-white">{formatPrice(maxPrice, currency)}</span>
               </div>
@@ -242,9 +242,9 @@ export default function ShopView({
                   type="checkbox"
                   checked={inStockOnly}
                   onChange={(e) => triggerFiltersUpdate(() => setInStockOnly(e.target.checked))}
-                  className="rounded border-white/10 bg-black/45 text-red-600 focus:ring-0"
+                  className="rounded border-white/10 bg-black/45 text-red-400 focus:ring-0"
                 />
-                <span className="text-[10px] sm:text-xs uppercase tracking-widest text-zinc-300">
+                <span className="text-label sm:text-xs uppercase tracking-widest text-zinc-300">
                   In Stock Only
                 </span>
               </label>
@@ -255,7 +255,7 @@ export default function ShopView({
         {/* Product listing side */}
         <div className="space-y-6">
           {/* Top Sort / Stats Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-white/8 bg-white/3 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-modal border border-white/8 bg-white/3 p-4">
             <div className="flex items-center gap-2 text-xs text-zinc-400">
               <Filter className="h-4 w-4 text-red-500" />
               <span>
@@ -264,7 +264,7 @@ export default function ShopView({
             </div>
 
             <div className="flex items-center gap-2">
-              <span className="text-[10px] uppercase tracking-wider text-zinc-500 font-semibold">Sort By</span>
+              <span className="text-label uppercase tracking-wider text-zinc-500 font-semibold">Sort By</span>
               <select
                 value={sortKey}
                 onChange={(e) => setSortKey(e.target.value)}
@@ -281,7 +281,7 @@ export default function ShopView({
           {loading ? (
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {Array.from({ length: 6 }).map((_, i) => (
-                <div key={i} className="animate-pulse rounded-3xl border border-white/8 bg-white/3 p-4 space-y-4">
+                <div key={i} className="animate-pulse rounded-modal border border-white/8 bg-white/3 p-4 space-y-4">
                   <div className="aspect-[4/5] w-full bg-white/5 rounded-2xl" />
                   <div className="h-4 w-2/3 bg-white/5 rounded" />
                   <div className="h-3 w-1/3 bg-white/5 rounded" />
@@ -290,7 +290,7 @@ export default function ShopView({
               ))}
             </div>
           ) : sortedProducts.length === 0 ? (
-            <div className="rounded-[2.5rem] border border-dashed border-white/12 bg-white/3 p-12 text-center">
+            <div className="rounded-panel border border-dashed border-white/10 bg-white/3 p-12 text-center">
               <h3 className="text-xl font-semibold text-white uppercase tracking-wider">No matching drops found</h3>
               <p className="mt-2 text-xs text-zinc-500 max-w-sm mx-auto">
                 No items match your selected parameters. Try widening your price filter or selecting another category.
@@ -298,7 +298,7 @@ export default function ShopView({
               <button
                 type="button"
                 onClick={clearFilters}
-                className="mt-6 rounded-full bg-red-600 px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.25em] text-white hover:bg-red-500"
+                className="mt-6 rounded-full bg-red-600 px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.3em] text-white hover:bg-red-500"
               >
                 Reset Filters
               </button>
@@ -308,25 +308,25 @@ export default function ShopView({
               {paginatedProducts.map((p) => {
                 const wishlisted = wishlistIds.includes(p.id);
                 return (
-                  <div key={p.id} className="group relative overflow-hidden rounded-3xl border border-white/8 bg-white/3 hover:border-red-500/30 transition hover:-translate-y-1 duration-300 flex flex-col justify-between shadow-md">
+                  <div key={p.id} className="group relative overflow-hidden rounded-modal border border-white/8 bg-white/3 hover:border-red-500/40 transition hover:-translate-y-1 duration-300 flex flex-col justify-between shadow-md">
                     <button type="button" onClick={() => onOpenProduct(p.id)} className="relative block w-full text-left">
                       <div className="relative aspect-[4/5] overflow-hidden">
                         <img src={p.image} alt={p.name} className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
                         <div className="absolute inset-0 bg-gradient-to-t from-black via-black/25 to-transparent" />
                         <div className="absolute top-4 left-4 flex flex-wrap gap-1.5">
-                          <span className="rounded-full border border-red-500/20 bg-red-500/10 px-3 py-1 text-[9px] uppercase tracking-widest text-red-200">
+                          <span className="rounded-full border border-red-500/40 bg-red-500/10 px-3 py-1 text-micro uppercase tracking-widest text-red-400">
                             {p.badge}
                           </span>
-                          <span className="rounded-full border border-white/10 bg-black/50 px-3 py-1 text-[9px] uppercase tracking-widest text-zinc-300">
+                          <span className="rounded-full border border-white/10 bg-black/80 px-3 py-1 text-micro uppercase tracking-widest text-zinc-300">
                             {p.collection}
                           </span>
                         </div>
                         <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-3">
                           <div>
-                            <p className="text-[10px] uppercase tracking-[0.25em] text-zinc-400">{p.category}</p>
+                            <p className="text-label uppercase tracking-[0.3em] text-zinc-400">{p.category}</p>
                             <h3 className="mt-0.5 text-sm sm:text-base font-semibold text-white">{p.name}</h3>
                           </div>
-                          <div className="rounded-full bg-black/60 border border-white/10 px-2.5 py-1 text-xs text-white">
+                          <div className="rounded-full bg-black/80 border border-white/10 px-2.5 py-1 text-xs text-white">
                             {formatPrice(p.price, currency)}
                           </div>
                         </div>
@@ -345,8 +345,8 @@ export default function ShopView({
                         onClick={() => onToggleWishlist(p.id)}
                         className={`inline-flex h-9 w-9 items-center justify-center rounded-full border transition ${
                           wishlisted
-                            ? 'border-red-500/40 bg-red-500/15 text-red-400'
-                            : 'border-white/10 bg-white/5 text-zinc-400 hover:text-white hover:border-red-500/30'
+                            ? 'border-red-500/40 bg-red-500/10 text-red-400'
+                            : 'border-white/10 bg-white/5 text-zinc-400 hover:text-white hover:border-red-500/40'
                         }`}
                       >
                         <Star className={`h-4 w-4 ${wishlisted ? 'fill-current' : ''}`} />

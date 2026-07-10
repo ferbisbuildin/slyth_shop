@@ -7,9 +7,12 @@
  * colour -- it marks something happening. Reach for `neutral` by default.
  */
 const VARIANTS = {
-  accent: 'border-red-500/20 bg-red-500/10 text-red-200',
+  // Outlined: marks a state ("New Arrival", "Limited").
+  accent: 'border-red-500/40 bg-red-500/10 text-red-400',
   neutral: 'border-white/10 bg-black/45 text-zinc-300',
-  sale: 'border-red-500/40 bg-red-500/10 text-red-300',
+  // Filled: the loudest thing on a product card, and the only badge that
+  // asserts rather than labels. Reserve it for an actual price reduction.
+  sale: 'border-red-600 bg-red-600 text-white',
 };
 
 export default function Badge({ variant = 'neutral', className = '', children }) {

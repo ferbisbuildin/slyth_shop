@@ -104,7 +104,7 @@ export default function ProductView({
       <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
         {/* Left Gallery Panel */}
         <div className="space-y-4">
-          <div className="relative overflow-hidden rounded-[2rem] border border-white/8 bg-black aspect-[4/5] flex items-center justify-center group">
+          <div className="relative overflow-hidden rounded-modal border border-white/8 bg-black aspect-[4/5] flex items-center justify-center group">
             {/* Main view with hover zoom simulation */}
             <img
               src={images[activeThumb]}
@@ -113,7 +113,7 @@ export default function ProductView({
             />
             {/* Interactive Badge Panel */}
             <div className="absolute top-4 left-4 flex gap-2">
-              <span className="rounded-full border border-red-500/20 bg-red-500/10 px-3 py-1 text-[9px] uppercase tracking-widest text-red-200">
+              <span className="rounded-full border border-red-500/40 bg-red-500/10 px-3 py-1 text-micro uppercase tracking-widest text-red-400">
                 {product.badge}
               </span>
             </div>
@@ -129,7 +129,7 @@ export default function ProductView({
                 type="button"
                 onClick={() => setActiveThumb(idx)}
                 className={`overflow-hidden rounded-2xl border aspect-[4/5] transition ${
-                  activeThumb === idx ? 'border-red-500/40 bg-red-500/10' : 'border-white/8 hover:border-white/20'
+                  activeThumb === idx ? 'border-red-500/40 bg-red-500/10' : 'border-white/8 hover:border-white/10'
                 }`}
               >
                 <img src={img} alt="thumbnail" className="h-full w-full object-cover object-center" />
@@ -139,9 +139,9 @@ export default function ProductView({
         </div>
 
         {/* Right Info Details Panel */}
-        <div className="space-y-6 rounded-[2rem] border border-white/8 bg-white/3 p-6 sm:p-8">
+        <div className="space-y-6 rounded-modal border border-white/8 bg-white/3 p-6 sm:p-8">
           <div>
-            <span className="font-cinzel text-[10px] tracking-[0.35em] text-red-400 uppercase font-bold block">
+            <span className="font-cinzel text-label tracking-[0.3em] text-red-400 uppercase font-bold block">
               {product.collection}
             </span>
             <div className="flex justify-between items-start gap-4 mt-2">
@@ -153,8 +153,8 @@ export default function ProductView({
                 onClick={() => onToggleWishlist(product.id)}
                 className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition ${
                   wishlistIds.includes(product.id)
-                    ? 'border-red-500/40 bg-red-500/15 text-red-400'
-                    : 'border-white/10 bg-white/5 text-zinc-400 hover:border-red-500/30'
+                    ? 'border-red-500/40 bg-red-500/10 text-red-400'
+                    : 'border-white/10 bg-white/5 text-zinc-400 hover:border-red-500/40'
                 }`}
               >
                 <Heart className={`h-4.5 w-4.5 ${wishlistIds.includes(product.id) ? 'fill-current' : ''}`} />
@@ -170,15 +170,15 @@ export default function ProductView({
           {/* Pricing Row */}
           <div className="flex items-baseline gap-4 border-t border-white/5 pt-4">
             <span className="text-3xl font-bold text-white">{formatPrice(product.price, currency)}</span>
-            <span className="text-sm text-zinc-500 line-through">{formatPrice(product.compareAt, currency)}</span>
-            <span className="rounded-full border border-red-500/20 bg-red-500/10 px-2.5 py-0.5 text-[9px] uppercase tracking-widest text-red-200">
+            <span className="text-sm text-zinc-400 line-through">{formatPrice(product.compareAt, currency)}</span>
+            <span className="rounded-full border border-red-500/40 bg-red-500/10 px-2.5 py-0.5 text-micro uppercase tracking-widest text-red-400">
               Save {Math.round(((product.compareAt - product.price) / product.compareAt) * 100)}%
             </span>
           </div>
 
           {/* Color Selector */}
           <div>
-            <span className="mb-2 block text-[10px] uppercase tracking-widest text-zinc-500 font-semibold">
+            <span className="mb-2 block text-label uppercase tracking-widest text-zinc-500 font-semibold">
               Select Color
             </span>
             <div className="flex gap-2">
@@ -190,7 +190,7 @@ export default function ProductView({
                   className={`rounded-full border px-4 py-1.5 text-xs uppercase tracking-wider transition ${
                     selectedColor === col
                       ? 'border-red-500/40 bg-red-500/10 text-white'
-                      : 'border-white/10 bg-white/3 text-zinc-400 hover:border-white/20'
+                      : 'border-white/10 bg-white/3 text-zinc-400 hover:border-white/10'
                   }`}
                 >
                   {col}
@@ -202,9 +202,9 @@ export default function ProductView({
           {/* Size Selector with AI Size / Guide */}
           <div>
             <div className="flex justify-between items-center mb-2">
-              <span className="text-[10px] uppercase tracking-widest text-zinc-500 font-semibold">Select Size</span>
+              <span className="text-label uppercase tracking-widest text-zinc-500 font-semibold">Select Size</span>
               <div className="flex gap-3">
-                <button type="button" onClick={onOpenAiSize} className="text-[10px] tracking-wider text-red-400 hover:text-white uppercase font-bold flex items-center gap-1">
+                <button type="button" onClick={onOpenAiSize} className="text-label tracking-wider text-red-400 hover:text-white uppercase font-bold flex items-center gap-1">
                   <Scale className="h-3 w-3" /> Size Advisor
                 </button>
               </div>
@@ -218,7 +218,7 @@ export default function ProductView({
                   className={`rounded-xl border h-11 min-w-[44px] px-3 font-semibold text-xs tracking-wider transition ${
                     selectedSize === s
                       ? 'border-red-500 bg-red-500/10 text-white shadow-[0_0_10px_rgba(239,68,68,0.2)]'
-                      : 'border-white/10 bg-white/3 text-zinc-400 hover:border-white/20 hover:text-white'
+                      : 'border-white/10 bg-white/3 text-zinc-400 hover:border-white/10 hover:text-white'
                   }`}
                 >
                   {s}
@@ -229,11 +229,11 @@ export default function ProductView({
 
           {/* Quantity and Action CTAs */}
           <div className="flex flex-col sm:flex-row gap-3 pt-2">
-            <div className="flex items-center justify-between rounded-full border border-white/10 bg-black/40 h-14 px-4 w-full sm:w-32 shrink-0">
+            <div className="flex items-center justify-between rounded-full border border-white/10 bg-black/45 h-14 px-4 w-full sm:w-32 shrink-0">
               <button
                 type="button"
                 onClick={() => setQty((q) => Math.max(1, q - 1))}
-                className="text-zinc-500 hover:text-white font-bold p-1 text-sm"
+                className="text-zinc-400 hover:text-white font-bold p-1 text-sm"
               >
                 -
               </button>
@@ -241,7 +241,7 @@ export default function ProductView({
               <button
                 type="button"
                 onClick={() => setQty((q) => q + 1)}
-                className="text-zinc-500 hover:text-white font-bold p-1 text-sm"
+                className="text-zinc-400 hover:text-white font-bold p-1 text-sm"
               >
                 +
               </button>
@@ -249,14 +249,14 @@ export default function ProductView({
             <button
               type="button"
               onClick={handleAddToCart}
-              className="flex-1 rounded-full bg-red-600 h-14 text-xs font-semibold uppercase tracking-[0.25em] text-white transition hover:bg-red-500 hover:shadow-[0_0_20px_rgba(239,68,68,0.3)] flex items-center justify-center gap-2"
+              className="flex-1 rounded-full bg-red-600 h-14 text-xs font-semibold uppercase tracking-[0.3em] text-white transition hover:bg-red-500 hover:shadow-[0_0_20px_rgba(239,68,68,0.3)] flex items-center justify-center gap-2"
             >
               <ShoppingBag className="h-4.5 w-4.5" /> Add to Cart
             </button>
             <button
               type="button"
               onClick={handleShare}
-              className="rounded-full border border-white/10 bg-white/3 h-14 px-5 text-xs font-semibold uppercase tracking-[0.2em] text-white hover:border-white/25 flex items-center justify-center gap-2"
+              className="rounded-full border border-white/10 bg-white/3 h-14 px-5 text-xs font-semibold uppercase tracking-[0.2em] text-white hover:border-white/10 flex items-center justify-center gap-2"
             >
               {copied ? 'Copied' : <><ExternalLink className="h-4 w-4 text-zinc-400" /> Share</>}
             </button>
@@ -268,14 +268,14 @@ export default function ProductView({
               <Truck className="h-5 w-5 text-red-400 shrink-0" />
               <div className="text-xs text-zinc-400 leading-snug">
                 <span>Free delivery over {formatPrice(4000, currency)}</span>
-                <span className="block text-[10px] text-zinc-500 mt-0.5">Arriving by <strong className="text-zinc-300">{deliveryDate}</strong></span>
+                <span className="block text-label text-zinc-500 mt-0.5">Arriving by <strong className="text-zinc-300">{deliveryDate}</strong></span>
               </div>
             </div>
             <div className="flex gap-3 items-center">
               <ShieldCheck className="h-5 w-5 text-red-400 shrink-0" />
               <div className="text-xs text-zinc-400 leading-snug">
                 <span>Safe checkout guarantee</span>
-                <span className="block text-[10px] text-zinc-500 mt-0.5">Returns within 7 days allowed</span>
+                <span className="block text-label text-zinc-500 mt-0.5">Returns within 7 days allowed</span>
               </div>
             </div>
           </div>
@@ -287,7 +287,7 @@ export default function ProductView({
               { title: 'Fabric specifications', copy: 'Constructed from combed heavyweight cotton. Pre-shrunk loops, double stitched neck ribbing. Ideal for training or street styling.' },
               { title: 'Shipping & Returns', copy: `Free shipping on orders above ${formatPrice(4000, currency)}. Flat rate ${formatPrice(149, currency)} shipping fee for orders below. Hassle-free exchanges.` },
             ].map((sec) => (
-              <details key={sec.title} className="group rounded-2xl border border-white/8 bg-black/30 p-4">
+              <details key={sec.title} className="group rounded-2xl border border-white/8 bg-black/45 p-4">
                 <summary className="flex cursor-pointer list-none items-center justify-between text-xs font-semibold uppercase tracking-wider text-white">
                   {sec.title}
                   <ChevronDown className="h-4 w-4 text-zinc-500 transition group-open:rotate-180" />
@@ -302,8 +302,8 @@ export default function ProductView({
       {/* Reviews, Ratings, and Q&A Section */}
       <div className="mt-12 grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
         {/* Reviews Lists */}
-        <div className="rounded-[2rem] border border-white/8 bg-white/3 p-6">
-          <h3 className="font-cinzel text-sm uppercase tracking-[0.25em] text-white font-bold mb-4">Verified Customer Reviews</h3>
+        <div className="rounded-modal border border-white/8 bg-white/3 p-6">
+          <h3 className="font-cinzel text-sm uppercase tracking-[0.3em] text-white font-bold mb-4">Verified Customer Reviews</h3>
           <div className="space-y-4">
             {reviews.map((rev, idx) => (
               <div key={idx} className="border-b border-white/5 pb-4 last:border-b-0 space-y-2">
@@ -316,7 +316,7 @@ export default function ProductView({
                       ))}
                     </div>
                   </div>
-                  <span className="text-[10px] text-zinc-500">{rev.date}</span>
+                  <span className="text-label text-zinc-500">{rev.date}</span>
                 </div>
                 <p className="text-xs text-zinc-400 leading-relaxed">{rev.comment}</p>
               </div>
@@ -325,8 +325,8 @@ export default function ProductView({
         </div>
 
         {/* Submit Review Form */}
-        <div className="rounded-[2rem] border border-white/8 bg-white/3 p-6 space-y-4">
-          <h3 className="font-cinzel text-sm uppercase tracking-[0.25em] text-white font-bold">Write a review</h3>
+        <div className="rounded-modal border border-white/8 bg-white/3 p-6 space-y-4">
+          <h3 className="font-cinzel text-sm uppercase tracking-[0.3em] text-white font-bold">Write a review</h3>
           {submittedReview ? (
             <div className="rounded-2xl border border-green-500/25 bg-green-500/10 px-4 py-3 text-xs text-green-200">
               Review submitted successfully! Thank you for sharing your experience.
@@ -334,7 +334,7 @@ export default function ProductView({
           ) : (
             <form onSubmit={handleReviewSubmit} className="space-y-3">
               <div>
-                <label className="block text-[10px] uppercase tracking-wider text-zinc-500 mb-1 font-semibold">Your Name</label>
+                <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">Your Name</label>
                 <input
                   type="text"
                   required
@@ -345,7 +345,7 @@ export default function ProductView({
                 />
               </div>
               <div>
-                <label className="block text-[10px] uppercase tracking-wider text-zinc-500 mb-1 font-semibold">Rating</label>
+                <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">Rating</label>
                 <select
                   value={newReviewRating}
                   onChange={(e) => setNewReviewRating(parseInt(e.target.value))}
@@ -359,7 +359,7 @@ export default function ProductView({
                 </select>
               </div>
               <div>
-                <label className="block text-[10px] uppercase tracking-wider text-zinc-500 mb-1 font-semibold">Your Review</label>
+                <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">Your Review</label>
                 <textarea
                   rows={4}
                   required
@@ -371,7 +371,7 @@ export default function ProductView({
               </div>
               <button
                 type="submit"
-                className="rounded-full bg-red-600 px-5 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-white hover:bg-red-500"
+                className="rounded-full bg-red-600 px-5 py-2.5 text-label font-semibold uppercase tracking-wider text-white hover:bg-red-500"
               >
                 Submit Review
               </button>
@@ -381,8 +381,8 @@ export default function ProductView({
       </div>
 
       {/* Recently Viewed Panel */}
-      <div className="mt-12 rounded-[2rem] border border-white/8 bg-white/3 p-6">
-        <span className="font-cinzel text-[10px] tracking-[0.3em] text-red-400 uppercase font-bold block mb-1">Browse history</span>
+      <div className="mt-12 rounded-modal border border-white/8 bg-white/3 p-6">
+        <span className="font-cinzel text-label tracking-[0.3em] text-red-400 uppercase font-bold block mb-1">Browse history</span>
         <h3 className="text-xl font-bold text-white uppercase tracking-wider mb-4">Recently viewed items</h3>
         <div className="grid gap-4 grid-cols-2 md:grid-cols-3">
           {recent.map((p) => (
@@ -390,12 +390,12 @@ export default function ProductView({
               key={p.id}
               type="button"
               onClick={() => onOpenProduct(p.id)}
-              className="rounded-2xl border border-white/8 bg-black/20 p-3 text-left hover:border-red-500/30 transition flex gap-3 items-center"
+              className="rounded-2xl border border-white/8 bg-black/45 p-3 text-left hover:border-red-500/40 transition flex gap-3 items-center"
             >
               <img src={p.image} alt={p.name} className="h-14 w-12 object-cover rounded-lg bg-black border border-white/5" />
               <div>
                 <p className="text-xs font-semibold text-white uppercase tracking-wide truncate max-w-[120px]">{p.name}</p>
-                <p className="text-[10px] text-zinc-500 mt-0.5">{formatPrice(p.price, currency)}</p>
+                <p className="text-label text-zinc-500 mt-0.5">{formatPrice(p.price, currency)}</p>
               </div>
             </button>
           ))}
@@ -406,21 +406,21 @@ export default function ProductView({
       {related.length > 0 && (
         <div className="mt-12">
           <div className="mb-6">
-            <span className="font-cinzel text-[10px] tracking-[0.3em] text-red-400 uppercase font-bold block mb-1">Recommendations</span>
+            <span className="font-cinzel text-label tracking-[0.3em] text-red-400 uppercase font-bold block mb-1">Recommendations</span>
             <h3 className="text-xl font-bold text-white uppercase tracking-wider">Related Products</h3>
           </div>
           <div className="grid gap-6 grid-cols-2 md:grid-cols-4">
             {related.map((p) => {
               const wishlisted = wishlistIds.includes(p.id);
               return (
-                <div key={p.id} className="group relative overflow-hidden rounded-2xl border border-white/8 bg-white/3 hover:border-red-500/30 transition flex flex-col justify-between">
+                <div key={p.id} className="group relative overflow-hidden rounded-2xl border border-white/8 bg-white/3 hover:border-red-500/40 transition flex flex-col justify-between">
                   <button type="button" onClick={() => onOpenProduct(p.id)} className="relative block w-full text-left">
                     <div className="relative aspect-[4/5] overflow-hidden">
                       <img src={p.image} alt={p.name} className="h-full w-full object-cover transition" />
                       <div className="absolute inset-0 bg-gradient-to-t from-black via-black/10 to-transparent" />
                       <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
-                        <p className="text-[10px] font-bold text-white truncate max-w-[120px]">{p.name}</p>
-                        <span className="text-[10px] text-zinc-400">{formatPrice(p.price, currency)}</span>
+                        <p className="text-label font-bold text-white truncate max-w-[120px]">{p.name}</p>
+                        <span className="text-label text-zinc-400">{formatPrice(p.price, currency)}</span>
                       </div>
                     </div>
                   </button>
@@ -432,10 +432,10 @@ export default function ProductView({
       )}
 
       {/* Mobile Sticky Add to Cart Footer Bar */}
-      <div className="fixed inset-x-0 bottom-0 z-35 border-t border-white/8 bg-black/90 px-4 py-3 backdrop-blur-md lg:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-35 border-t border-white/8 bg-black/80 px-4 py-3 backdrop-blur-md lg:hidden">
         <div className="mx-auto flex max-w-7xl items-center gap-3">
           <div className="flex-1">
-            <span className="text-[9px] uppercase tracking-widest text-zinc-500 block">Selected Product</span>
+            <span className="text-micro uppercase tracking-widest text-zinc-500 block">Selected Product</span>
             <span className="text-xs font-semibold text-white block truncate max-w-[140px]">{product.name}</span>
           </div>
           <button

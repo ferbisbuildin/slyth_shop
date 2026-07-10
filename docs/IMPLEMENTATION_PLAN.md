@@ -273,12 +273,18 @@ See `DESIGN_SYSTEM.md` for the full extraction. Must land **before** Phase 1: th
 - [ ] Verify: every route loads directly by URL, back/forward work, catalog pages return HTML with product content in `view-source`
 
 ### Phase 2 — Database
-- [ ] Create Supabase project on the dedicated master email (spec §3.1)
-- [ ] Apply schema from §3 as a versioned migration in `supabase/migrations/`
-- [ ] RLS: `products`/`variants` public-readable; `orders`/`order_items`/`payments` deny-all to `anon` (Route Handlers reach them via service-role)
-- [ ] Seed `products` from the `initialProducts` literal, upload the 7 images to Cloudinary, store URLs
-- [ ] `lib/supabase/server.js` (service-role client) and `lib/supabase/client.js` (anon client)
-- [ ] Verify: `/shop` and `/product/[slug]` render from the database, `initialProducts` deleted
+Code complete and validated against Postgres 15. Remaining items need credentials only the account owner can issue — see `docs/SUPABASE_SETUP.md`.
+- [ ] **(you)** Create Supabase project on the dedicated master email (spec §3.1), region `ap-south-1`
+- [ ] **(you)** Apply the three migrations, fill `.env.local`
+- [x] Schema as versioned migrations in `supabase/migrations/` — money is `BIGINT` paise throughout, with CHECK constraints enforcing the total arithmetic
+- [x] RLS: `products`/`variants` public-readable (active only); `coupons`/`orders`/`order_items`/`payments` deny-all to `anon`
+- [x] Seed `products` from the `initialProducts` literal — 9 products, 23 variants, 2 coupons; idempotent
+- [x] `lib/supabase/server.js` (service-role, `server-only`-guarded) and `lib/supabase/client.js` (anon)
+- [x] `lib/money.js` — paise-only arithmetic, 43 unit tests
+- [x] `lib/products.js` — catalog reads for Server Components, via the anon key
+- [ ] Verify: `/shop` and `/product/[slug]` render from the database, `initialProducts` deleted — **blocked on Phase 1**, since components still call `formatPrice(product.price)` and the query layer now returns `pricePaise`
+
+Images stay in `public/images/` for now. Cloudinary is a Phase 6 optimisation, not a prerequisite.
 
 ### Phase 3 — Auth
 - [ ] Google OAuth: GCP project → consent screen → credentials → paste into Supabase Auth
@@ -333,6 +339,12 @@ Append-only. One entry per work session: what changed, what was verified, what b
 | 2026-07-09 | 0 | Root `.gitignore` hard-excluding `.env*`, allowing `.env.local.example`. | `git check-ignore` confirms `.env.local` ignored, template not |
 | 2026-07-09 | 0 | `GET /api/health` — public liveness plus an authenticated `?db=1` DB ping to defeat Supabase's 7-day idle pause. Bearer token, constant-time compare, fails closed. | 8-case matrix against `next start` in both env states: 200 liveness / 401 wrong token / 401 no token / 401 token-in-query / 200 correct token / 200 lowercase scheme / 503 when `CRON_SECRET` unset |
 | 2026-07-09 | 0 | **Bug found and fixed.** `await import('@supabase/supabase-js')` on an uninstalled package made webpack emit a module that threw `MODULE_NOT_FOUND` at route load, *before* the env guard could skip it. Every authenticated request 500'd — but only in a production build, not `next dev`. Fixed via `serverExternalPackages` in `next.config.mjs`. | Reproduced the 500, applied fix, re-ran the full matrix: correct token now 200 |
+| 2026-07-10 | 2 | Schema, RLS, and seed as three idempotent migrations. Money is `BIGINT` paise everywhere; `orders` carries a CHECK that `total = subtotal - discount + shipping`, so an inconsistent total cannot be persisted. | Applied all three to a throwaway Postgres 15 in Docker. Attempted each violation and confirmed rejection: price < ₹1, `compare_at <= price`, rating > 5.0, negative stock, inconsistent total, discount > subtotal, illegal `merchant_order_id` charset, >63-char id |
+| 2026-07-10 | 2 | Unique index on `(provider, provider_txn_id)` where the txn id is non-null. This is what makes PhonePe's at-least-once webhook delivery safe: a replayed `checkout.order.completed` fails the insert rather than crediting twice. | Inserted the same `transactionId` twice — second insert raised `unique_violation`. Multiple NULL txn ids still permitted (partial index) |
+| 2026-07-10 | 2 | RLS verified by querying **as the `anon` role**, not by reading the policy text. | anon sees 1 active product, 1 variant, and **zero** rows from `coupons`, `orders`, `order_items`, `payments`. anon `INSERT` on `orders` and `UPDATE` on `products` both denied with `insufficient_privilege` |
+| 2026-07-10 | 2 | `lib/money.js` — integer paise, `assertPaise` at every trust boundary, percent discounts floor (favouring the merchant by <1 paisa), fixed discounts clamp to the subtotal. | 43 unit tests, `npm test`. Covers the `19.99 * 100 = 1998.9999999999998` truncation trap, en-IN lakh grouping (`₹1,23,456`), and a ₹500 coupon on a ₹300 cart clamping instead of going negative |
+| 2026-07-10 | 2 | `lib/supabase/server.js` guarded with `server-only` so the service-role key cannot reach a browser bundle. | Deliberately imported it from a `'use client'` component: build failed with *"You're importing a component that needs server-only"*. Guard is real, not decorative |
+| 2026-07-10 | 2 | **Latent bug found, not fixed.** `utils/format.js` exports `formatPrice(priceInINR)` — it takes a `currency` argument at all 11 call sites and **ignores it**, always rendering `₹`. The `currency` prop is threaded through 14 of 24 components and read by none. The Navbar currency switcher does nothing. | `grep` for `currency ===`/`USD`/`EUR` across `components/` returns no matches. Deferred to Phase 1, where `<Price>` replaces these call sites |
 
 ---
 

@@ -199,7 +199,9 @@ The identity. Do not touch.
 | `duration-500` | 15 | Drawers, modal enter/exit |
 | `duration-700` | 6 | Image zoom on hover |
 
-> **Bug.** `ProductCard.jsx:25` uses `duration-750`. **750 is not on Tailwind's duration scale, so no class is generated and the transition silently falls back to the browser default.** The product-card image zoom has never run at its intended speed. Fix to `duration-700`.
+> **Correction (2026-07-10).** An earlier draft of this document claimed `duration-750` in `ProductCard.jsx:25` was a dead class that generated no CSS. That was wrong, and it was written from a Tailwind v3 intuition. Tailwind v4 generates arbitrary numeric values on demand: `.duration-750` compiles to `transition-duration: .75s` and the image zoom runs correctly. Verified by reading the built stylesheet.
+>
+> It remains a **consistency** problem rather than a bug — 750ms is the only value outside the 300/500/700 set, for no reason anyone recorded. Fold it into `duration-700`.
 
 `duration-1000` (3 uses) is for ambient background effects only. Never for anything a user is waiting on.
 

@@ -8,6 +8,53 @@
   --font-sans: 'Outfit', sans-serif;
   --color-slyth-red: #ef4444; /* Tailwind Red 500 */
   --color-slyth-red-dark: #991b1b; /* Tailwind Red 800 */
+
+  /* Surfaces. --color-canvas is one step off pure black so the body reads as
+     black and the app shell reads as a surface sitting on it. */
+  --color-void: #000000;
+  --color-canvas: #050507;
+
+  /* Radius. Used 49 times as arbitrary values before being named here.
+     rounded-full on every control is the single most identity-carrying
+     decision in the codebase -- see docs/DESIGN_SYSTEM.md §4. */
+  --radius-panel: 2.5rem; /* page-level containers */
+  --radius-modal: 2rem; /* modals, product cards */
+
+  /* Type. 149 combined uses of text-[10px] and text-[9px] before naming.
+     The rule is: the smaller the text, the wider the tracking. */
+  --text-micro: 0.5625rem; /* 9px  — badges */
+  --text-label: 0.625rem; /* 10px — eyebrows, form labels */
+}
+
+/* Nothing in this codebase honoured prefers-reduced-motion before this block:
+   zero uses of motion-reduce: across 24 components, against 34 duration-300
+   transitions and several scale/zoom transforms. Those transforms are exactly
+   the trigger class for vestibular disorders. Kill animation globally rather
+   than relying on every future component to remember the variant. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* The focus ring, in one place.
+   47 elements set outline-none and none restored a focus indicator, so a
+   keyboard user could not see where they were while typing a shipping address
+   into checkout. That is a WCAG 2.1 Level A failure (2.4.7 Focus Visible).
+   border-red-500/40 was already the visual language for "this is focused", so
+   the ring is the same idea, louder. */
+@utility focus-ring {
+  &:focus-visible {
+    outline: none;
+    box-shadow:
+      0 0 0 2px var(--color-void),
+      0 0 0 4px color-mix(in srgb, var(--color-slyth-red) 70%, transparent);
+  }
 }
 
 /* Custom scrollbar */

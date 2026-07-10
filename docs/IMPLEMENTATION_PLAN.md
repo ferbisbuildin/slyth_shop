@@ -257,7 +257,7 @@ Sequential. Each phase ends in a working, verifiable state. No phase starts befo
 See `DESIGN_SYSTEM.md` for the full extraction. Must land **before** Phase 1: the routing split rewrites every view, and without primitives the same magic numbers get retyped across 12 new route files.
 - [ ] Extend `@theme` with named tokens (radius, micro/label text sizes)
 - [ ] Build `components/ui/` primitives — `Button`, `Panel`, `Card`, `Input`, `Badge`, `SectionHeading`, `PageTitle`, `Modal`, `Price`
-- [ ] Fix `duration-750` in `ProductCard.jsx:25` — off-scale, generates no class, transition is currently dead
+- [ ] Fold `duration-750` in `ProductCard.jsx:25` into `duration-700` — consistency, not a bug (see the correction in `DESIGN_SYSTEM.md` §5)
 - [ ] Repay the a11y debt: 47 × `outline-none` with 0 × `focus-visible` means keyboard users cannot see focus during checkout (WCAG 2.1 Level A failure). Bake the ring into the primitives.
 - [ ] Add `motion-reduce:` variants to every transition
 - [ ] Collapse the ~60 drift values into the 10 canonical tokens

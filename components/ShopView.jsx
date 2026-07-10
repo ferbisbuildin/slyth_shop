@@ -310,7 +310,7 @@ export default function ShopView({
                 const wishlisted = wishlistIds.includes(p.id);
                 return (
                   <div key={p.id} className="group relative overflow-hidden rounded-modal border border-white/8 bg-white/3 hover:border-red-500/40 transition hover:-translate-y-1 duration-300 flex flex-col justify-between shadow-md">
-                    <button type="button" onClick={() => onOpenProduct(p.id)} className="relative block w-full text-left">
+                    <button type="button" onClick={() => onOpenProduct(p.slug)} className="relative block w-full text-left">
                       <div className="relative aspect-[4/5] overflow-hidden">
                         <img src={p.image} alt={p.name} className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
                         <div className="absolute inset-0 bg-gradient-to-t from-black via-black/25 to-transparent" />

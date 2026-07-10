@@ -1,5 +1,6 @@
 'use client';
 import React, { useState, useMemo } from 'react';
+import Link from 'next/link';
 import { Heart, Star, ExternalLink, Truck, ShieldCheck, ChevronDown, ShoppingBag, Eye, Sparkles, Scale } from 'lucide-react';
 import ProductCard from './ProductCard'; // In case we need it, but let's draw inline list or use ProductCard if imported
 import { formatPrice } from '@/utils/format';
@@ -93,7 +94,11 @@ export default function ProductView({
     <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 bg-[#050507]">
       {/* Dynamic Navigation Help */}
       <div className="mb-6 flex gap-2 text-xs text-zinc-500 uppercase tracking-widest">
-        <button type="button" onClick={() => onOpenProduct(1)} className="hover:text-white">Shop</button>
+        {/* Was `onOpenProduct(1)`: a breadcrumb labelled "Shop" that opened
+            product #1. It belongs on the catalog. */}
+        <Link href="/shop" className="focus-ring rounded hover:text-white">
+          Shop
+        </Link>
         <span>/</span>
         <span className="text-zinc-300">{product.category}</span>
         <span>/</span>
@@ -388,7 +393,7 @@ export default function ProductView({
             <button
               key={p.id}
               type="button"
-              onClick={() => onOpenProduct(p.id)}
+              onClick={() => onOpenProduct(p.slug)}
               className="rounded-2xl border border-white/8 bg-black/45 p-3 text-left hover:border-red-500/40 transition flex gap-3 items-center"
             >
               <img src={p.image} alt={p.name} className="h-14 w-12 object-cover rounded-lg bg-black border border-white/5" />
@@ -413,7 +418,7 @@ export default function ProductView({
               const wishlisted = wishlistIds.includes(p.id);
               return (
                 <div key={p.id} className="group relative overflow-hidden rounded-2xl border border-white/8 bg-white/3 hover:border-red-500/40 transition flex flex-col justify-between">
-                  <button type="button" onClick={() => onOpenProduct(p.id)} className="relative block w-full text-left">
+                  <button type="button" onClick={() => onOpenProduct(p.slug)} className="relative block w-full text-left">
                     <div className="relative aspect-[4/5] overflow-hidden">
                       <img src={p.image} alt={p.name} className="h-full w-full object-cover transition" />
                       <div className="absolute inset-0 bg-gradient-to-t from-black via-black/10 to-transparent" />

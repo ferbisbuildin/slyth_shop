@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
+import { pageToPath } from '@/lib/navigate';
+
 import CheckoutView from './CheckoutView';
 import { useCart } from './providers';
 
@@ -19,7 +21,7 @@ export default function CheckoutClient() {
       giftWrap={false}
       orderNote=""
       onClearCart={cart.clear}
-      onNavigate={(path) => router.push(path)}
+      onNavigate={(page, params) => router.push(pageToPath(page, params))}
       onSimulateOrder={(num, details) => console.log('order', num, details)}
     />
   );

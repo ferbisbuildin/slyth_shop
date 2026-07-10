@@ -20,6 +20,7 @@ export default async function ShopPage({ searchParams }) {
     <ShopClient
       products={products}
       initialCategory={params?.category ?? ''}
+      initialCollection={params?.collection ?? ''}
       initialSearch={params?.search ?? ''}
     />
   );

@@ -2,6 +2,8 @@
 
 import { useRouter } from 'next/navigation';
 
+import { pageToPath } from '@/lib/navigate';
+
 import HomeView from './HomeView';
 import { useCart, useUI, useWishlist } from './providers';
 
@@ -15,7 +17,7 @@ export default function HomeClient({ products }) {
   return (
     <HomeView
       products={products}
-      onNavigate={(path) => router.push(path)}
+      onNavigate={(page, params) => router.push(pageToPath(page, params))}
       onOpenProduct={(slug) => router.push(`/product/${slug}`)}
       onAddToCart={cart.addItem}
       wishlistIds={wishlist.ids}

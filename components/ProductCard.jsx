@@ -14,7 +14,7 @@ export default function ProductCard({
     <article className="group overflow-hidden rounded-modal border border-white/8 bg-white/3 hover:border-red-500/40 transition hover:-translate-y-1 duration-300 flex flex-col justify-between shadow-md">
       <button
         type="button"
-        onClick={() => onOpenProduct(product.id)}
+        onClick={() => onOpenProduct(product.slug)}
         className="relative block w-full text-left"
       >
         <div className="relative aspect-[4/5] overflow-hidden">

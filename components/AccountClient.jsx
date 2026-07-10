@@ -2,6 +2,8 @@
 
 import { useRouter } from 'next/navigation';
 
+import { pageToPath } from '@/lib/navigate';
+
 import AccountView from './AccountView';
 import { useCart, useWishlist } from './providers';
 
@@ -12,7 +14,7 @@ export default function AccountClient() {
 
   return (
     <AccountView
-      onNavigate={(path) => router.push(path)}
+      onNavigate={(page, params) => router.push(pageToPath(page, params))}
       onReorderItems={(items) => items.forEach(cart.addItem)}
       wishlistCount={wishlist.count}
     />

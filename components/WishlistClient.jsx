@@ -3,6 +3,8 @@
 import { useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 
+import { pageToPath } from '@/lib/navigate';
+
 import WishlistView from './WishlistView';
 import { useCart, useWishlist } from './providers';
 
@@ -21,7 +23,7 @@ export default function WishlistClient({ allProducts }) {
       wishlistProducts={wishlistProducts}
       onAddToCart={cart.addItem}
       onRemoveFromWishlist={wishlist.remove}
-      onNavigate={(path) => router.push(path)}
+      onNavigate={(page, params) => router.push(pageToPath(page, params))}
       onOpenProduct={(slug) => router.push(`/product/${slug}`)}
     />
   );

@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "node lib/__tests__/money.test.mjs && node lib/__tests__/navigate.test.mjs"
+    "test": "node lib/__tests__/money.test.mjs && node lib/__tests__/navigate.test.mjs && node lib/__tests__/phonepe.test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.110.2",

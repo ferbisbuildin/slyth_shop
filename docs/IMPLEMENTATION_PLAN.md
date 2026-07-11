@@ -358,6 +358,11 @@ Append-only. One entry per work session: what changed, what was verified, what b
 
 ---
 
+## 8.5. Open Security Items
+
+- [ ] **ROTATE — `sb_secret_` service key.** Shared in a chat transcript on 2026-07-10. Grants full read/write to every table, bypassing RLS. Dashboard → Project Settings → API → roll the secret key, then update `SUPABASE_SERVICE_ROLE_KEY` in `.env.local`. Until rotated, anyone with the transcript has full database access.
+- [ ] **ROTATE — database password.** Also shared on 2026-07-10. Used only in-memory to run migrations (not stored in any file), but exposed. Dashboard → Settings → Database → Reset database password.
+
 ## 9. Open Questions
 
 1. **Client sign-off on dropping Python/Render.** The spec is a client-facing document. This plan contradicts it. Get it in writing before Phase 7.

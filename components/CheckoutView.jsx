@@ -18,10 +18,11 @@ export default function CheckoutView({
   orderNote,
   onClearCart,
   onNavigate,
-  onSimulateOrder,
+  onPlaceOrder,
 }) {
   // Address form states
   const [shippingName, setShippingName] = useState('');
+  const [shippingEmail, setShippingEmail] = useState('');
   const [shippingPhone, setShippingPhone] = useState('');
   const [shippingAddress, setShippingAddress] = useState('');
   const [shippingCity, setShippingCity] = useState('');
@@ -31,19 +32,19 @@ export default function CheckoutView({
   const [billingName, setBillingName] = useState('');
   const [billingAddress, setBillingAddress] = useState('');
 
-  // Payment/Shipping method states
-  const [deliveryMethod, setDeliveryMethod] = useState('standard'); // standard (₹0/₹149), express (₹249)
-  const [paymentSelection, setPaymentSelection] = useState('card'); // card, upi, cod
-  const [cardNo, setCardNo] = useState('');
-  const [cardExpiry, setCardExpiry] = useState('');
-  const [cardCvv, setCardCvv] = useState('');
+  // Payment/Shipping method states.
+  // Card and UPI both run through PhonePe's hosted page, so there are no raw
+  // card inputs here -- our origin must never see a PAN (PCI-DSS SAQ-A). Until
+  // PhonePe credentials are live, COD is the working default.
+  const [deliveryMethod, setDeliveryMethod] = useState('standard');
+  const [paymentSelection, setPaymentSelection] = useState('cod'); // phonepe | cod
 
-  // Simulation outcome states
   const [couponCode, setCouponCode] = useState('');
   const [couponError, setCouponError] = useState('');
   const [couponSuccess, setCouponSuccess] = useState('');
   const [checkoutStatus, setCheckoutStatus] = useState('form'); // form, processing, success, failed
   const [generatedTracking, setGeneratedTracking] = useState('');
+  const [placeError, setPlaceError] = useState('');
 
   const cartSubtotal = React.useMemo(() => {
     return cartItems.reduce((total, item) => total + item.pricePaise * item.qty, 0);
@@ -87,33 +88,40 @@ export default function CheckoutView({
     }
   };
 
-  const handlePlaceOrder = (simulateSuccess = true) => {
+  const handlePlaceOrder = async () => {
     if (!shippingName || !shippingPhone || !shippingAddress || !shippingCity || !shippingZip) {
       alert('Please fill in all shipping details first!');
       return;
     }
-    if (paymentSelection === 'card' && (!cardNo || !cardExpiry || !cardCvv)) {
-      alert('Please fill in your card details!');
-      return;
-    }
 
     setCheckoutStatus('processing');
+    setPlaceError('');
 
-    setTimeout(() => {
-      if (simulateSuccess) {
-        const trackingNum = `SLYTH-${Math.floor(10000 + Math.random() * 90000)}`;
-        setGeneratedTracking(trackingNum);
-        setCheckoutStatus('success');
-        onSimulateOrder(trackingNum, {
-          name: shippingName,
-          address: `${shippingAddress}, ${shippingCity} - ${shippingZip}`,
-          total: cartTotal,
-          items: cartItems,
-        });
-      } else {
-        setCheckoutStatus('failed');
-      }
-    }, 1800);
+    // onPlaceOrder is wired by CheckoutClient to POST /api/orders. It returns
+    // { ok, merchantOrderId } or { ok: false, error } — a real round-trip to
+    // the database, not a setTimeout. For PhonePe it will hand back a
+    // redirectUrl instead (payment routes, next).
+    const result = await onPlaceOrder({
+      contact: { email: shippingEmail || `${shippingPhone}@guest.slyth.fit`, phone: shippingPhone },
+      shippingAddress: {
+        name: shippingName,
+        line1: shippingAddress,
+        city: shippingCity,
+        pincode: shippingZip,
+      },
+      paymentMethod: paymentSelection === 'cod' ? 'COD' : 'PHONEPE',
+      couponCode: appliedDiscount.code || null,
+      giftWrap,
+      orderNote,
+    });
+
+    if (result?.ok) {
+      setGeneratedTracking(result.merchantOrderId);
+      setCheckoutStatus('success');
+    } else {
+      setPlaceError(result?.error ?? 'Something went wrong placing your order.');
+      setCheckoutStatus('failed');
+    }
   };
 
   const handleRetryPayment = () => {
@@ -393,18 +401,11 @@ export default function CheckoutView({
               </h3>
               <div className="space-y-3 text-xs sm:text-sm text-zinc-300">
                 <label className={`flex items-center gap-2 rounded-xl border p-3 cursor-pointer transition ${
-                  paymentSelection === 'card' ? 'border-red-500/40 bg-red-500/10 text-white' : 'border-white/10 bg-white/3'
+                  paymentSelection === 'PHONEPE' ? 'border-red-500/40 bg-red-500/10 text-white' : 'border-white/10 bg-white/3'
                 }`}>
-                  <input type="radio" name="payment" checked={paymentSelection === 'card'} onChange={() => setPaymentSelection('card')} className="text-red-400 focus:ring-0" />
-                  <CreditCard className="h-4 w-4 text-zinc-400" />
-                  <span>Credit / Debit Card</span>
-                </label>
-
-                <label className={`flex items-center gap-2 rounded-xl border p-3 cursor-pointer transition ${
-                  paymentSelection === 'upi' ? 'border-red-500/40 bg-red-500/10 text-white' : 'border-white/10 bg-white/3'
-                }`}>
-                  <input type="radio" name="payment" checked={paymentSelection === 'upi'} onChange={() => setPaymentSelection('upi')} className="text-red-400 focus:ring-0" />
-                  <span>UPI Payment / VPA</span>
+                  <input type="radio" name="payment" checked={paymentSelection === 'PHONEPE'} onChange={() => setPaymentSelection('PHONEPE')} className="text-red-400 focus:ring-0" />
+                  <CreditCard className="h-4 w-4 text-zinc-400" aria-hidden="true" />
+                  <span>Card / UPI / Net Banking <span className="text-zinc-500">(via PhonePe)</span></span>
                 </label>
 
                 <label className={`flex items-center gap-2 rounded-xl border p-3 cursor-pointer transition ${
@@ -413,76 +414,36 @@ export default function CheckoutView({
                   <input type="radio" name="payment" checked={paymentSelection === 'cod'} onChange={() => setPaymentSelection('cod')} className="text-red-400 focus:ring-0" />
                   <span>Cash On Delivery (COD)</span>
                 </label>
+
+                {paymentSelection === 'PHONEPE' && (
+                  <p className="rounded-xl border border-white/8 bg-black/45 p-3 text-micro text-zinc-400">
+                    You will be redirected to PhonePe to pay securely. We never see
+                    your card or UPI details.
+                  </p>
+                )}
               </div>
             </div>
           </div>
 
-          {/* Card Input Details conditional */}
-          {paymentSelection === 'card' && (
-            <div className="rounded-panel border border-white/8 bg-white/3 p-6 sm:p-8 space-y-4 animate-fade-in">
-              <h3 className="font-cinzel text-xs uppercase tracking-[0.2em] text-white font-bold pb-2 border-b border-white/5">
-                Card Credentials
-              </h3>
-              <div className="grid gap-4 sm:grid-cols-3">
-                <div className="sm:col-span-3">
-                  <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">Card Number</label>
-                  <input
-                    type="text"
-                    required
-                    value={cardNo}
-                    onChange={(e) => setCardNo(e.target.value)}
-                    placeholder="xxxx xxxx xxxx xxxx"
-                    className="w-full rounded-xl border border-white/10 bg-black/45 px-3.5 py-3 text-xs sm:text-sm text-white outline-none focus:border-red-500/40"
-                  />
-                </div>
-                <div>
-                  <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">Expiry Date</label>
-                  <input
-                    type="text"
-                    required
-                    value={cardExpiry}
-                    onChange={(e) => setCardExpiry(e.target.value)}
-                    placeholder="MM/YY"
-                    className="w-full rounded-xl border border-white/10 bg-black/45 px-3.5 py-3 text-xs sm:text-sm text-white outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">Secure CVV</label>
-                  <input
-                    type="password"
-                    required
-                    value={cardCvv}
-                    onChange={(e) => setCardCvv(e.target.value)}
-                    maxLength="3"
-                    placeholder="***"
-                    className="w-full rounded-xl border border-white/10 bg-black/45 px-3.5 py-3 text-xs sm:text-sm text-white outline-none"
-                  />
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Simulators Action triggers */}
+          {/* Place order */}
           <div className="rounded-panel border border-white/8 bg-white/3 p-6 sm:p-8 space-y-4">
-            <h3 className="font-cinzel text-xs uppercase tracking-[0.2em] text-white font-bold pb-2 border-b border-white/5">
-              5. Simulated Order Options
-            </h3>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <button
-                type="button"
-                onClick={() => handlePlaceOrder(true)}
-                className="rounded-full bg-green-600 py-3.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-green-500 hover:shadow-[0_0_15px_rgba(34,197,94,0.3)] flex items-center justify-center gap-1.5"
-              >
-                Place Successful Order <Check className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => handlePlaceOrder(false)}
-                className="rounded-full border border-red-500/40 bg-red-500/10 py-3.5 text-xs font-semibold uppercase tracking-wider text-red-400 hover:bg-red-500/10 flex items-center justify-center gap-1.5"
-              >
-                Simulate Gateway Fail <AlertTriangle className="h-4 w-4" />
-              </button>
-            </div>
+            {placeError && (
+              <p role="alert" className="rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-xs text-red-400">
+                {placeError}
+              </p>
+            )}
+            <button
+              type="button"
+              onClick={handlePlaceOrder}
+              disabled={checkoutStatus === 'processing' || cartItems.length === 0}
+              className="focus-ring flex w-full items-center justify-center gap-1.5 rounded-full bg-red-600 py-3.5 text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-red-500 disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none"
+            >
+              {checkoutStatus === 'processing'
+                ? 'Placing your order…'
+                : paymentSelection === 'cod'
+                  ? <>Place Order <Check className="h-4 w-4" aria-hidden="true" /></>
+                  : <>Pay {formatPrice(cartTotal)} <CreditCard className="h-4 w-4" aria-hidden="true" /></>}
+            </button>
           </div>
         </div>
 

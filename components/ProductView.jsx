@@ -49,13 +49,18 @@ export default function ProductView({
       alert('Please select a size first!');
       return;
     }
+    // Resolve the chosen size to its variant. The order API needs the
+    // variantId to price and decrement the right row; a cart line without one
+    // cannot be checked out.
+    const variant = (product.variants ?? []).find((v) => v.size === selectedSize);
     const cartItem = {
       ...product,
+      variantId: variant?.id ?? null,
+      sku: variant?.sku ?? null,
       selectedSize,
       selectedColor,
       qty,
     };
-    // Call the parent add-to-cart
     onAddToCart(cartItem);
   };
 

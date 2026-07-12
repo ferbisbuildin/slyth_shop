@@ -71,7 +71,13 @@ export async function cancelOrder(_prev, formData) {
   });
 
   if (error) {
-    return { error: error.message.replace(/^.*cannot cancel/i, 'Cannot cancel') };
+    console.error('[cancelOrder]', error.message);
+    // Surface only the expected "wrong state" case in plain words; anything
+    // else is a generic failure rather than a raw Postgres message.
+    if (/cannot cancel an order in state/i.test(error.message)) {
+      return { error: 'This order can no longer be cancelled.' };
+    }
+    return { error: 'Could not cancel the order.' };
   }
 
   await audit(admin, 'order.cancel', {

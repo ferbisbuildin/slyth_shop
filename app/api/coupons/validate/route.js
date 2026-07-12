@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 
 import { createServiceClient } from '@/lib/supabase/server';
+import { rateLimit } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -19,6 +20,11 @@ export const dynamic = 'force-dynamic';
  * client-supplied amount.
  */
 export async function POST(request) {
+  // Each call is a DB lookup; a coupon field firing per keystroke, or an
+  // attacker guessing codes, should not become unbounded queries.
+  const limited = rateLimit(request, { name: 'coupon', limit: 20, windowMs: 60_000 });
+  if (limited) return limited;
+
   let body;
   try {
     body = await request.json();

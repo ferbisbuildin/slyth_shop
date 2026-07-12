@@ -66,10 +66,15 @@ export async function updateProduct(_prev, formData) {
   if (!patch.image_url) return { error: 'Image URL is required.' };
 
   const { error } = await supabase.from('products').update(patch).eq('id', id);
-  if (error) return { error: error.message };
+  if (error) {
+    console.error('[updateProduct]', error.message);
+    return { error: 'Could not save the product.' };
+  }
 
-  // Per-variant stock. Each variant arrives as stock_<variantId>.
-  const stockUpdates = [];
+  // Per-variant stock. Each variant arrives as stock_<variantId>. Validate
+  // every quantity FIRST, so a bad value cannot leave some variants updated and
+  // others not (there is no transaction across these).
+  const stockChanges = [];
   for (const [key, value] of formData.entries()) {
     if (!key.startsWith('stock_')) continue;
     const variantId = key.slice('stock_'.length);
@@ -77,9 +82,18 @@ export async function updateProduct(_prev, formData) {
     if (!Number.isInteger(qty) || qty < 0) {
       return { error: 'Stock must be a whole number, zero or more.' };
     }
-    stockUpdates.push(supabase.from('variants').update({ stock_qty: qty }).eq('id', variantId));
+    stockChanges.push({ variantId, qty });
   }
-  await Promise.all(stockUpdates);
+
+  // Scope each update to BOTH the variant id and the product being edited. Form
+  // field names are attacker-controllable, so without the product_id filter a
+  // crafted POST could rewrite the stock of a variant belonging to a different
+  // product. The filter makes such an update match zero rows.
+  await Promise.all(
+    stockChanges.map(({ variantId, qty }) =>
+      supabase.from('variants').update({ stock_qty: qty }).eq('id', variantId).eq('product_id', id),
+    ),
+  );
 
   await audit(admin, 'product.update', {
     targetType: 'product',
@@ -106,7 +120,10 @@ export async function toggleProductActive(_prev, formData) {
 
   const supabase = createServiceClient();
   const { error } = await supabase.from('products').update({ active: next }).eq('id', id);
-  if (error) return { error: error.message };
+  if (error) {
+    console.error('[toggleProductActive]', error.message);
+    return { error: 'Could not update the product.' };
+  }
 
   await audit(admin, next ? 'product.activate' : 'product.deactivate', {
     targetType: 'product',

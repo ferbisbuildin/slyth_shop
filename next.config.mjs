@@ -1,3 +1,25 @@
+/**
+ * Security response headers, applied to every route.
+ *
+ * frame-ancestors 'none' is the clickjacking defence -- it stops the admin
+ * panel (or any page) being framed by an attacker's site to trick a logged-in
+ * admin into clicking through an invisible overlay. X-Frame-Options is the
+ * legacy equivalent for older browsers.
+ *
+ * A full script-src CSP is deliberately not set here: Next.js emits inline
+ * bootstrap scripts that need a per-request nonce to be CSP-safe, which is a
+ * larger change than this pass. These headers are the high-value, zero-risk
+ * subset.
+ */
+const securityHeaders = [
+  { key: 'X-Frame-Options', value: 'DENY' },
+  { key: 'Content-Security-Policy', value: "frame-ancestors 'none'" },
+  { key: 'X-Content-Type-Options', value: 'nosniff' },
+  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+  { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' },
+  { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   // Leave these as native runtime requires instead of bundling them. Without
@@ -6,6 +28,10 @@ const nextConfig = {
   // soon as the route file loads — before any env guard can skip the import.
   // Supabase is installed in Phase 2; until then /api/health must not 500.
   serverExternalPackages: ['@supabase/supabase-js'],
+
+  async headers() {
+    return [{ source: '/:path*', headers: securityHeaders }];
+  },
 };
 
 export default nextConfig;

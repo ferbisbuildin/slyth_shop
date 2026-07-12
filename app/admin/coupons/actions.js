@@ -58,7 +58,8 @@ export async function createCoupon(_prev, formData) {
 
   if (error) {
     if (error.code === '23505') return { error: `Coupon ${code} already exists.` };
-    return { error: error.message };
+    console.error('[createCoupon]', error.message);
+    return { error: 'Could not create the coupon.' };
   }
 
   await audit(admin, 'coupon.create', {
@@ -78,7 +79,10 @@ export async function toggleCoupon(_prev, formData) {
 
   const supabase = createServiceClient();
   const { error } = await supabase.from('coupons').update({ active }).eq('code', code);
-  if (error) return { error: error.message };
+  if (error) {
+    console.error('[toggleCoupon]', error.message);
+    return { error: 'Could not update the coupon.' };
+  }
 
   await audit(admin, active ? 'coupon.enable' : 'coupon.disable', {
     targetType: 'coupon',

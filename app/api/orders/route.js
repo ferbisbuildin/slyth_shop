@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 
 import { priceCart, createOrder } from '@/lib/orders';
+import { rateLimit } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -56,6 +57,11 @@ function validateAddress(input) {
 }
 
 export async function POST(request) {
+  // Order creation decrements real stock and (for COD) auto-confirms, so an
+  // unthrottled loop could zero out the catalog for free. Cap it hard.
+  const limited = rateLimit(request, { name: 'orders', limit: 5, windowMs: 60_000 });
+  if (limited) return limited;
+
   let body;
   try {
     body = await request.json();
@@ -103,7 +109,10 @@ export async function POST(request) {
   try {
     created = await createOrder({
       contact: { email: contact.email, phone: contact.phone },
-      shippingAddress,
+      // The validated, whitelisted address -- not the raw body. Validating the
+      // request but then storing the original object would defeat the point:
+      // the unbounded blob is what would reach the database.
+      shippingAddress: cleanAddress,
       paymentMethod,
       priced,
       giftWrap: Boolean(giftWrap),

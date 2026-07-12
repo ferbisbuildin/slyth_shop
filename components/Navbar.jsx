@@ -9,10 +9,9 @@ import CountdownTimer from './CountdownTimer';
 import Price from './ui/Price';
 import { useCart, useUI, useWishlist } from './providers';
 
-const logoImg = '/images/logo png.png';
+import { FREE_SHIPPING_THRESHOLD_PAISE } from '@/lib/shipping';
 
-/** Free shipping over ₹4,000. Held in paise; see lib/money.js. */
-const FREE_SHIPPING_THRESHOLD_PAISE = 400000;
+const logoImg = '/images/logo png.png';
 
 const SHOP_CATEGORIES = ['Tees', 'Hoodies', 'Oversized', 'Accessories'];
 

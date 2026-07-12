@@ -2,20 +2,11 @@
 import React, { useState } from 'react';
 import { ShoppingBag, Minus, Plus, Trash2, Gift, Info, Check, ShieldCheck } from 'lucide-react';
 import { formatPrice } from '@/utils/format';
-const slythOriginal = '/images/slyth_original.png';
-const rebelsClub = '/images/rebels_club.png';
+import { shippingPaise, taxPaise, FREE_SHIPPING_THRESHOLD_PAISE } from '@/lib/shipping';
 
-const crossSellProducts = [
-  { id: 4, name: 'Rebels Utility Cap', pricePaise: 89900, image: rebelsClub, category: 'Accessories' },
-  { id: 6, name: 'Training Tote Bag', pricePaise: 129900, image: slythOriginal, category: 'Accessories' },
-];
-
-/** All money below is integer paise. See lib/money.js. */
-const FREE_SHIPPING_THRESHOLD_PAISE = 400000; // ₹4,000
-const SHIPPING_FEE_PAISE = 14900; // ₹149
+/** Shipping and tax come from lib/shipping.js so the cart, the checkout, and
+ *  the server all price an order identically. Gift wrap is cart-local. */
 const GIFT_WRAP_PAISE = 9900; // ₹99
-const FLAT_COUPON_PAISE = 50000; // ₹500, code FREE500
-const GST_RATE = 0.05;
 
 export default function CartView({
   cartItems,
@@ -45,32 +36,40 @@ export default function CartView({
     return 0;
   }, [cartSubtotal, appliedDiscount]);
 
-  const shipping = React.useMemo(() => {
-    const activeSubtotal = cartSubtotal - discountAmount;
-    if (activeSubtotal === 0 || activeSubtotal > FREE_SHIPPING_THRESHOLD_PAISE) return 0;
-    return SHIPPING_FEE_PAISE;
-  }, [cartSubtotal, discountAmount]);
+  const shipping = React.useMemo(
+    () => shippingPaise(cartSubtotal - discountAmount),
+    [cartSubtotal, discountAmount],
+  );
 
   const giftWrapFee = giftWrap ? GIFT_WRAP_PAISE : 0;
-  const taxes = Math.round((cartSubtotal - discountAmount) * GST_RATE);
+  const taxes = taxPaise(cartSubtotal - discountAmount);
   const cartTotal = Math.max(0, cartSubtotal - discountAmount + shipping + taxes + giftWrapFee);
 
-  const handleApplyCouponSubmit = (e) => {
+  const handleApplyCouponSubmit = async (e) => {
     e.preventDefault();
     setCouponError('');
     setCouponSuccess('');
     const code = couponCode.trim().toUpperCase();
+    if (!code) return;
 
-    if (code === 'SLYTH20') {
-      onApplyCoupon({ code, type: 'percent', value: 20 });
-      setCouponSuccess('Promo code SLYTH20 applied successfully (20% off)!');
+    // Validate against the real coupons table (same rules priceCart uses), so
+    // the discount shown matches the discount charged. No hardcoded codes.
+    try {
+      const res = await fetch('/api/coupons/validate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code, subtotalPaise: cartSubtotal }),
+      });
+      const data = await res.json();
+      if (!data.valid) {
+        setCouponError(data.error ?? 'That coupon is not valid.');
+        return;
+      }
+      onApplyCoupon({ code: data.code, type: data.type, value: data.value });
+      setCouponSuccess('Coupon applied.');
       setCouponCode('');
-    } else if (code === 'FREE500') {
-      onApplyCoupon({ code, type: 'flat', value: FLAT_COUPON_PAISE });
-      setCouponSuccess(`Promo code FREE500 applied successfully (${formatPrice(FLAT_COUPON_PAISE)} off)!`);
-      setCouponCode('');
-    } else {
-      setCouponError('Invalid coupon code. Try SLYTH20 or FREE500.');
+    } catch {
+      setCouponError('Could not check that code. Try again.');
     }
   };
 
@@ -229,32 +228,6 @@ export default function CartView({
               </div>
             </div>
 
-            {/* Cross Sells / Upsells Carousel */}
-            <div className="rounded-modal border border-white/8 bg-white/3 p-6 space-y-4">
-              <h3 className="font-cinzel text-xs uppercase tracking-[0.2em] text-white font-bold pb-2 border-b border-white/5">
-                Complete Your Kit (Add Accessories)
-              </h3>
-              <div className="grid gap-4 sm:grid-cols-2">
-                {crossSellProducts.map((p) => (
-                  <div key={p.id} className="rounded-2xl border border-white/5 bg-black/45 p-3 flex items-center justify-between gap-3">
-                    <div className="flex gap-3 items-center">
-                      <img src={p.image} alt={p.name} className="h-14 w-12 object-cover rounded-lg bg-black border border-white/5" />
-                      <div>
-                        <p className="text-xs font-semibold text-white uppercase tracking-wide truncate max-w-[120px]">{p.name}</p>
-                        <p className="text-label text-red-400 mt-0.5">{formatPrice(p.pricePaise)}</p>
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => onAddToCart({ ...p, selectedSize: 'One size', selectedColor: 'Black', qty: 1 })}
-                      className="rounded-full bg-white px-3 py-1.5 text-micro font-bold uppercase tracking-wider text-black hover:bg-zinc-200"
-                    >
-                      + Add
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
           </div>
 
           {/* Right side: Pricing Summary breakdown */}

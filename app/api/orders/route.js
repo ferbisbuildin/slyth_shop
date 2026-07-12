@@ -28,6 +28,33 @@ function bad(message, status = 400) {
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_RE = /^[0-9+\-\s]{7,15}$/;
 
+// Only these fields, each capped. Returns a clean object, or null if the
+// address is unusable (missing a deliverable location).
+const ADDRESS_FIELDS = {
+  name: 80,
+  line1: 200,
+  line2: 200,
+  city: 80,
+  state: 80,
+  pincode: 12,
+};
+
+function validateAddress(input) {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) return null;
+  const out = {};
+  for (const [field, max] of Object.entries(ADDRESS_FIELDS)) {
+    const v = input[field];
+    if (v == null) continue;
+    if (typeof v !== 'string') return null;
+    const trimmed = v.trim();
+    if (trimmed.length > max) return null;
+    if (trimmed) out[field] = trimmed;
+  }
+  // Must have somewhere to ship to.
+  if (!out.line1 || !out.city || !out.pincode) return null;
+  return out;
+}
+
 export async function POST(request) {
   let body;
   try {
@@ -48,9 +75,20 @@ export async function POST(request) {
   }
   if (!contact || !EMAIL_RE.test(contact.email ?? '')) return bad('A valid email is required.');
   if (!PHONE_RE.test(contact.phone ?? '')) return bad('A valid phone number is required.');
-  if (!shippingAddress || typeof shippingAddress !== 'object') return bad('A shipping address is required.');
   if (paymentMethod !== 'COD' && paymentMethod !== 'PHONEPE') return bad('Unsupported payment method.');
   if (orderNote && String(orderNote).length > 500) return bad('Order note is too long.');
+
+  // Coupon code: same charset the admin uses to create one. Cheap to reject a
+  // malformed value here rather than send an unbounded string to the database.
+  if (couponCode != null && !/^[A-Za-z0-9_-]{3,20}$/.test(String(couponCode))) {
+    return bad('Invalid coupon code.');
+  }
+
+  // Shipping address: an explicit field whitelist with per-field length caps.
+  // Without this the field is an unbounded jsonb blob -- an attacker could store
+  // megabytes per order. Only these fields are kept; anything else is dropped.
+  const cleanAddress = validateAddress(shippingAddress);
+  if (!cleanAddress) return bad('A valid shipping address is required.');
 
   // --- price server-side; the client's numbers never enter this ---
   let priced;

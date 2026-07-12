@@ -61,7 +61,11 @@ export default async function ProductPage({ params }) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        // JSON.stringify escapes quotes but not `<`, so a product name or
+        // description containing `</script>` would close this tag and let the
+        // markup after it execute for every visitor. Escaping `<` to its
+        // unicode form neutralises the breakout while staying valid JSON.
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
       <ProductClient product={product} allProducts={products} />
     </>

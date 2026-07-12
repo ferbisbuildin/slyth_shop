@@ -2,13 +2,11 @@
 import React, { useState } from 'react';
 import { CreditCard, Truck, Check, AlertTriangle, RefreshCw, ShoppingBag, ArrowRight } from 'lucide-react';
 import { formatPrice } from '@/utils/format';
+import { shippingPaise, taxPaise } from '@/lib/shipping';
 
-/** All money below is integer paise. See lib/money.js. */
-const FREE_SHIPPING_THRESHOLD_PAISE = 400000; // ₹4,000
-const SHIPPING_STANDARD_PAISE = 14900; // ₹149
-const SHIPPING_EXPRESS_PAISE = 24900; // ₹249
+/** Gift wrap is the only checkout-local money value; shipping and tax come from
+ *  lib/shipping.js so the total shown here matches the total the server charges. */
 const GIFT_WRAP_PAISE = 9900; // ₹99
-const GST_RATE = 0.05;
 
 export default function CheckoutView({
   cartItems,
@@ -36,7 +34,6 @@ export default function CheckoutView({
   // Card and UPI both run through PhonePe's hosted page, so there are no raw
   // card inputs here -- our origin must never see a PAN (PCI-DSS SAQ-A). Until
   // PhonePe credentials are live, COD is the working default.
-  const [deliveryMethod, setDeliveryMethod] = useState('standard');
   const [paymentSelection, setPaymentSelection] = useState('cod'); // phonepe | cod
 
   const [couponCode, setCouponCode] = useState('');
@@ -59,32 +56,43 @@ export default function CheckoutView({
     return 0;
   }, [cartSubtotal, appliedDiscount]);
 
-  const shippingFee = React.useMemo(() => {
-    const activeSubtotal = cartSubtotal - discountAmount;
-    if (deliveryMethod === 'express') return SHIPPING_EXPRESS_PAISE;
-    if (activeSubtotal === 0 || activeSubtotal > FREE_SHIPPING_THRESHOLD_PAISE) return 0;
-    return SHIPPING_STANDARD_PAISE;
-  }, [cartSubtotal, discountAmount, deliveryMethod]);
+  // Same rule the server uses, from the same module. The displayed total and
+  // the charged total cannot drift apart.
+  const shippingFee = React.useMemo(
+    () => shippingPaise(cartSubtotal - discountAmount),
+    [cartSubtotal, discountAmount],
+  );
 
   const giftWrapFee = giftWrap ? GIFT_WRAP_PAISE : 0;
-  const taxes = Math.round((cartSubtotal - discountAmount) * GST_RATE);
+  const taxes = taxPaise(cartSubtotal - discountAmount);
   const cartTotal = Math.max(0, cartSubtotal - discountAmount + shippingFee + taxes + giftWrapFee);
 
-  const handleCouponApply = (e) => {
+  const handleCouponApply = async (e) => {
     e.preventDefault();
     setCouponError('');
     setCouponSuccess('');
     const code = couponCode.trim().toUpperCase();
-    if (code === 'SLYTH20') {
-      onApplyCoupon({ code, type: 'percent', value: 20 });
-      setCouponSuccess('Coupon applied (20% off)!');
+    if (!code) return;
+
+    // Validate against the real coupons table, with the same rules priceCart
+    // uses server-side, so the discount shown here is exactly the discount the
+    // order is charged. No hardcoded codes.
+    try {
+      const res = await fetch('/api/coupons/validate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code, subtotalPaise: cartSubtotal }),
+      });
+      const data = await res.json();
+      if (!data.valid) {
+        setCouponError(data.error ?? 'That coupon is not valid.');
+        return;
+      }
+      onApplyCoupon({ code: data.code, type: data.type, value: data.value });
+      setCouponSuccess('Coupon applied.');
       setCouponCode('');
-    } else if (code === 'FREE500') {
-      onApplyCoupon({ code, type: 'flat', value: 500 });
-      setCouponSuccess('Coupon applied (₹500 off)!');
-      setCouponCode('');
-    } else {
-      setCouponError('Invalid coupon. Try SLYTH20.');
+    } catch {
+      setCouponError('Could not check that code. Try again.');
     }
   };
 
@@ -372,25 +380,18 @@ export default function CheckoutView({
                 3. Delivery Method
               </h3>
               <div className="space-y-3 text-xs sm:text-sm text-zinc-300">
-                <label className={`flex items-center justify-between rounded-xl border p-3 cursor-pointer transition ${
-                  deliveryMethod === 'standard' ? 'border-red-500/40 bg-red-500/10 text-white' : 'border-white/10 bg-white/3 hover:border-white/10'
-                }`}>
+                {/* One shipping tier. An express option existed but was never
+                    sent to the server, so it was displayed and never charged —
+                    the total shown diverged from the total billed. */}
+                <div className="flex items-center justify-between rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-white">
                   <span className="flex items-center gap-2">
-                    <input type="radio" name="delivery" checked={deliveryMethod === 'standard'} onChange={() => setDeliveryMethod('standard')} className="text-red-400 focus:ring-0" />
+                    <Truck className="h-4 w-4 text-zinc-400" aria-hidden="true" />
                     <span>Standard Shipping</span>
                   </span>
-                  <span className="font-bold">{cartSubtotal - discountAmount > FREE_SHIPPING_THRESHOLD_PAISE ? 'FREE' : formatPrice(14900)}</span>
-                </label>
-
-                <label className={`flex items-center justify-between rounded-xl border p-3 cursor-pointer transition ${
-                  deliveryMethod === 'express' ? 'border-red-500/40 bg-red-500/10 text-white' : 'border-white/10 bg-white/3 hover:border-white/10'
-                }`}>
-                  <span className="flex items-center gap-2">
-                    <input type="radio" name="delivery" checked={deliveryMethod === 'express'} onChange={() => setDeliveryMethod('express')} className="text-red-400 focus:ring-0" />
-                    <span>Express Air Courier</span>
+                  <span className="font-bold">
+                    {shippingFee === 0 ? 'FREE' : formatPrice(shippingFee)}
                   </span>
-                  <span className="font-bold">{formatPrice(24900)}</span>
-                </label>
+                </div>
               </div>
             </div>
 
@@ -484,7 +485,7 @@ export default function CheckoutView({
                 </div>
               )}
               <div className="flex justify-between">
-                <span>Shipping Fee ({deliveryMethod})</span>
+                <span>Shipping Fee</span>
                 <span className="text-white">{shippingFee === 0 ? 'FREE' : formatVal(shippingFee)}</span>
               </div>
               <div className="flex justify-between">

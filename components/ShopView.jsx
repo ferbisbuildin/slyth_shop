@@ -336,7 +336,24 @@ export default function ShopView({
                     <div className="flex items-center justify-between gap-3 border-t border-white/8 px-4 py-3 bg-black/10">
                       <button
                         type="button"
-                        onClick={() => onAddToCart(p)}
+                        onClick={() => {
+                          // Quick Add: attach a real variant, or open the
+                          // product if nothing is in stock. A line with no
+                          // variantId is silently dropped at checkout.
+                          const variant = (p.variants ?? []).find((v) => v.stockQty > 0) ?? (p.variants ?? [])[0];
+                          if (!variant) {
+                            onOpenProduct(p.slug);
+                            return;
+                          }
+                          onAddToCart({
+                            ...p,
+                            variantId: variant.id,
+                            sku: variant.sku,
+                            selectedSize: variant.size,
+                            selectedColor: p.color ?? 'Black',
+                            qty: 1,
+                          });
+                        }}
                         className="inline-flex items-center gap-2 rounded-full bg-red-600 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-red-500"
                       >
                         Quick Add

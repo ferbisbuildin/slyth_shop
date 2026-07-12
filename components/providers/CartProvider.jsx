@@ -50,6 +50,22 @@ export function CartProvider({ children }) {
     const size = item.selectedSize ?? 'M';
     const color = item.selectedColor ?? 'Black';
     const qty = item.qty ?? 1;
+
+    // A line with no variantId is silently dropped at checkout (CheckoutClient
+    // filters them out), so the item vanishes from the order the customer
+    // thought they placed. Several add-to-cart call sites -- Quick Add, upsells,
+    // reorder -- do not pass one. Resolve it here, from the product's variants,
+    // as a last line of defence: match the chosen size, else the first in-stock
+    // variant, else the first. If the product carries no variants at all we
+    // still store the line, but it will be rejected server-side rather than
+    // charged wrong.
+    let variantId = item.variantId ?? null;
+    if (!variantId && Array.isArray(item.variants) && item.variants.length) {
+      const bySize = item.variants.find((v) => v.size === size);
+      const inStock = item.variants.find((v) => v.stockQty > 0);
+      variantId = (bySize ?? inStock ?? item.variants[0])?.id ?? null;
+    }
+
     const lineId = `${item.id}-${size}-${color}`;
 
     setItems((prev) => {
@@ -57,7 +73,7 @@ export function CartProvider({ children }) {
       if (existing) {
         return prev.map((l) => (l.lineId === lineId ? { ...l, qty: l.qty + qty } : l));
       }
-      return [...prev, { ...item, lineId, selectedSize: size, selectedColor: color, qty }];
+      return [...prev, { ...item, variantId, lineId, selectedSize: size, selectedColor: color, qty }];
     });
   }, []);
 

@@ -5,23 +5,15 @@ import Link from 'next/link';
 import { X, ShoppingBag, Trash2, CreditCard } from 'lucide-react';
 
 import Price from './ui/Price';
+import { taxPaise } from '@/lib/shipping';
 import { useCart, useUI } from './providers';
-
-/** GST, 5%. Applied to a paise subtotal, so the result is integer paise. */
-const GST_RATE = 0.05;
-
-const UPSELLS = [
-  { id: 'rebels-utility-cap', name: 'Rebels Utility Cap', pricePaise: 89900, image: '/images/rebels_club.png' },
-  { id: 'training-tote-bag', name: 'Training Tote Bag', pricePaise: 129900, image: '/images/slyth_original.png' },
-];
 
 export default function SlideCartDrawer() {
   const { cartDrawerOpen, closeCartDrawer } = useUI();
-  const { items, subtotalPaise, updateQty, removeItem, addItem } = useCart();
+  const { items, subtotalPaise, updateQty, removeItem } = useCart();
 
-  // Math.round keeps the result an integer number of paise. Never Math.floor:
-  // rounding down on every order silently under-collects tax.
-  const taxesPaise = useMemo(() => Math.round(subtotalPaise * GST_RATE), [subtotalPaise]);
+  // Shared with the cart, checkout, and server so every surface agrees.
+  const taxesPaise = useMemo(() => taxPaise(subtotalPaise), [subtotalPaise]);
   const totalPaise = subtotalPaise + taxesPaise;
 
   // Escape closes the drawer. It previously had no keyboard dismissal at all.
@@ -139,39 +131,6 @@ export default function SlideCartDrawer() {
             </div>
           )}
 
-          {items.length > 0 && (
-            <div className="space-y-3 border-t border-white/5 pt-4">
-              <span className="block text-micro font-bold uppercase tracking-widest text-zinc-400">
-                Add Accessories
-              </span>
-              <div className="grid gap-2">
-                {UPSELLS.map((up) => (
-                  <div
-                    key={up.id}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-white/5 bg-black/45 p-2 text-xs"
-                  >
-                    <div className="flex items-center gap-2">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={up.image} alt="" className="h-10 w-8 rounded bg-black object-cover" />
-                      <div>
-                        <p className="max-w-30 truncate font-semibold text-white">{up.name}</p>
-                        <Price paise={up.pricePaise} className="text-label text-red-400" />
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        addItem({ ...up, selectedSize: 'One size', selectedColor: 'Black', qty: 1 })
-                      }
-                      className="focus-ring rounded-full bg-white px-3 py-1 text-micro font-bold uppercase text-black hover:bg-zinc-200"
-                    >
-                      + Add
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
         </div>
 
         <div className="space-y-4 rounded-modal border border-white/8 bg-white/3 p-4">

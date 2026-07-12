@@ -10,6 +10,28 @@ export default function ProductCard({
   isWishlisted,
   onToggleWishlist,
 }) {
+  // Quick Add cannot ask for a size, so it takes the first in-stock variant.
+  // Without a real variantId the line is dropped at checkout (CheckoutClient
+  // filters variantId-less lines) and the customer's item silently vanishes
+  // from the order. If nothing is in stock, open the product instead of adding
+  // a phantom line.
+  const handleQuickAdd = () => {
+    const variants = product.variants ?? [];
+    const variant = variants.find((v) => v.stockQty > 0) ?? variants[0];
+    if (!variant) {
+      onOpenProduct(product.slug);
+      return;
+    }
+    onAddToCart({
+      ...product,
+      variantId: variant.id,
+      sku: variant.sku,
+      selectedSize: variant.size,
+      selectedColor: product.color ?? 'Black',
+      qty: 1,
+    });
+  };
+
   return (
     <article className="group overflow-hidden rounded-modal border border-white/8 bg-white/3 hover:border-red-500/40 transition hover:-translate-y-1 duration-300 flex flex-col justify-between shadow-md">
       <button
@@ -47,7 +69,7 @@ export default function ProductCard({
       <div className="flex items-center justify-between gap-3 border-t border-white/8 px-4 py-3 bg-black/10">
         <button
           type="button"
-          onClick={() => onAddToCart({ ...product, selectedSize: 'M', selectedColor: 'Black', qty: 1 })}
+          onClick={handleQuickAdd}
           className="inline-flex items-center gap-2 rounded-full bg-red-600 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-red-500"
         >
           Quick Add

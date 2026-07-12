@@ -176,13 +176,23 @@ export default function ProductView({
             </div>
           </div>
 
-          {/* Pricing Row */}
+          {/* Pricing Row. compareAtPaise is null for a product with no sale
+              price -- rendering it through formatPrice would throw (assertPaise
+              rejects null) and crash the whole page, so the strike-through and
+              "Save %" only appear when there is a genuine compare-at above the
+              price. */}
           <div className="flex items-baseline gap-4 border-t border-white/5 pt-4">
             <span className="text-3xl font-bold text-white">{formatPrice(product.pricePaise)}</span>
-            <span className="text-sm text-zinc-400 line-through">{formatPrice(product.compareAtPaise)}</span>
-            <span className="rounded-full border border-red-500/40 bg-red-500/10 px-2.5 py-0.5 text-micro uppercase tracking-widest text-red-400">
-              Save {Math.round(((product.compareAtPaise - product.pricePaise) / product.compareAtPaise) * 100)}%
-            </span>
+            {product.compareAtPaise > product.pricePaise && (
+              <>
+                <span className="text-sm text-zinc-400 line-through">
+                  {formatPrice(product.compareAtPaise)}
+                </span>
+                <span className="rounded-full border border-red-500/40 bg-red-500/10 px-2.5 py-0.5 text-micro uppercase tracking-widest text-red-400">
+                  Save {Math.round(((product.compareAtPaise - product.pricePaise) / product.compareAtPaise) * 100)}%
+                </span>
+              </>
+            )}
           </div>
 
           {/* Color Selector */}

@@ -1,17 +1,31 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { CreditCard, Truck, Check, AlertTriangle, RefreshCw, ShoppingBag, ArrowRight } from 'lucide-react';
 import { formatPrice } from '@/utils/format';
-import { shippingPaise, taxPaise } from '@/lib/shipping';
+import { shippingPaise, taxPaise, giftWrapPaise } from '@/lib/shipping';
+import { discountPaise } from '@/lib/money';
 
-/** Gift wrap is the only checkout-local money value; shipping and tax come from
- *  lib/shipping.js so the total shown here matches the total the server charges. */
-const GIFT_WRAP_PAISE = 9900; // ₹99
+/**
+ * Client-side mirrors of the rules in app/api/orders/route.js.
+ *
+ * These exist so the customer is told which field is wrong, inline, before the
+ * request. Previously the form validated only "is it non-empty" and the server
+ * rejected the result -- so a customer who typed the phone format the
+ * placeholder itself suggested ("+91 98765 43210", 16 chars) was told "A valid
+ * phone number is required" with no hint that 15 is the cap. These are a UX
+ * affordance, not a security boundary: the server re-validates everything.
+ */
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PHONE_RE = /^[0-9+\-\s]{7,15}$/;
+
+/** Matches ADDRESS_FIELDS in the order route. */
+const MAX_LEN = { name: 80, line1: 200, city: 80, pincode: 12 };
 
 export default function CheckoutView({
   cartItems,
   appliedDiscount,
   onApplyCoupon,
+  couponDropped = '',
   giftWrap,
   orderNote,
   onClearCart,
@@ -27,14 +41,12 @@ export default function CheckoutView({
   const [shippingZip, setShippingZip] = useState('');
 
   const [billingSame, setBillingSame] = useState(true);
-  const [billingName, setBillingName] = useState('');
-  const [billingAddress, setBillingAddress] = useState('');
 
   // Payment/Shipping method states.
   // Card and UPI both run through PhonePe's hosted page, so there are no raw
   // card inputs here -- our origin must never see a PAN (PCI-DSS SAQ-A). Until
   // PhonePe credentials are live, COD is the working default.
-  const [paymentSelection, setPaymentSelection] = useState('cod'); // phonepe | cod
+  const [paymentSelection, setPaymentSelection] = useState('COD'); // COD | PHONEPE
 
   const [couponCode, setCouponCode] = useState('');
   const [couponError, setCouponError] = useState('');
@@ -42,16 +54,27 @@ export default function CheckoutView({
   const [checkoutStatus, setCheckoutStatus] = useState('form'); // form, processing, success, failed
   const [generatedTracking, setGeneratedTracking] = useState('');
   const [placeError, setPlaceError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({});
+
+  // What the server actually charged, for the confirmation screen. The receipt
+  // used to show the client-computed total.
+  const [chargedPaise, setChargedPaise] = useState(null);
+
+  // Guards against a double-click creating two orders. See handlePlaceOrder.
+  const inFlight = useRef(false);
 
   const cartSubtotal = React.useMemo(() => {
     return cartItems.reduce((total, item) => total + item.pricePaise * item.qty, 0);
   }, [cartItems]);
 
+  // The server's own discount function, so the displayed discount and the
+  // charged discount round identically.
   const discountAmount = React.useMemo(() => {
     if (appliedDiscount.type === 'percent') {
-      return Math.round(cartSubtotal * (appliedDiscount.value / 100));
-    } else if (appliedDiscount.type === 'flat') {
-      return Math.min(cartSubtotal, appliedDiscount.value);
+      return discountPaise(cartSubtotal, { type: 'PERCENT', value: appliedDiscount.value });
+    }
+    if (appliedDiscount.type === 'flat') {
+      return discountPaise(cartSubtotal, { type: 'FIXED', value: appliedDiscount.value });
     }
     return 0;
   }, [cartSubtotal, appliedDiscount]);
@@ -63,7 +86,7 @@ export default function CheckoutView({
     [cartSubtotal, discountAmount],
   );
 
-  const giftWrapFee = giftWrap ? GIFT_WRAP_PAISE : 0;
+  const giftWrapFee = giftWrapPaise(giftWrap);
   const taxes = taxPaise(cartSubtotal - discountAmount);
   const cartTotal = Math.max(0, cartSubtotal - discountAmount + shippingFee + taxes + giftWrapFee);
 
@@ -96,43 +119,107 @@ export default function CheckoutView({
     }
   };
 
+  /**
+   * Validate every field the server will check, and return a per-field map.
+   *
+   * The server's rejections are generic by necessity ("A valid shipping address
+   * is required") because it cannot know which field the customer got wrong.
+   * Doing the same checks here is what turns a dead end into a fixable form.
+   */
+  const validateForm = () => {
+    const next = {};
+
+    if (!shippingName.trim()) next.name = 'Enter your full name.';
+    else if (shippingName.trim().length > MAX_LEN.name) next.name = `Keep this under ${MAX_LEN.name} characters.`;
+
+    // Email is required by the order endpoint and is the only way the customer
+    // receives confirmation. It used to have no input at all: the form
+    // synthesised `${phone}@guest.slyth.fit`, which for the placeholder's own
+    // "+91 98765 43210" contains spaces and fails the server's email regex --
+    // an unfixable dead end on a field that was never shown.
+    if (!shippingEmail.trim()) next.email = 'Enter your email so we can send your order confirmation.';
+    else if (!EMAIL_RE.test(shippingEmail.trim())) next.email = 'That does not look like a valid email address.';
+
+    const phone = shippingPhone.trim();
+    if (!phone) next.phone = 'Enter a phone number for delivery updates.';
+    else if (!PHONE_RE.test(phone)) {
+      next.phone = 'Use 7–15 characters: digits, spaces, + and - only.';
+    }
+
+    if (!shippingAddress.trim()) next.address = 'Enter your street address.';
+    else if (shippingAddress.trim().length > MAX_LEN.line1) next.address = `Keep this under ${MAX_LEN.line1} characters.`;
+
+    if (!shippingCity.trim()) next.city = 'Enter your city and state.';
+    else if (shippingCity.trim().length > MAX_LEN.city) next.city = `Keep this under ${MAX_LEN.city} characters.`;
+
+    if (!shippingZip.trim()) next.zip = 'Enter your postal code.';
+    else if (shippingZip.trim().length > MAX_LEN.pincode) next.zip = `Keep this under ${MAX_LEN.pincode} characters.`;
+
+    return next;
+  };
+
   const handlePlaceOrder = async () => {
-    if (!shippingName || !shippingPhone || !shippingAddress || !shippingCity || !shippingZip) {
-      alert('Please fill in all shipping details first!');
+    // Synchronous in-flight latch. `checkoutStatus` is React state, so it does
+    // not update until the next render -- a fast double-click fires two
+    // handlers before the disabled attribute or the status guard can take
+    // effect, creating two orders and decrementing stock twice. A ref changes
+    // immediately.
+    if (inFlight.current) return;
+
+    const errors = validateForm();
+    setFieldErrors(errors);
+    if (Object.keys(errors).length > 0) {
+      // Inline messages replace the native alert(), which named no field and
+      // was unreadable on mobile where the form is scrolled away.
+      setPlaceError('Please correct the highlighted fields.');
       return;
     }
 
+    inFlight.current = true;
     setCheckoutStatus('processing');
     setPlaceError('');
 
-    // onPlaceOrder is wired by CheckoutClient to POST /api/orders. It returns
-    // { ok, merchantOrderId } or { ok: false, error } — a real round-trip to
-    // the database, not a setTimeout. For PhonePe it will hand back a
-    // redirectUrl instead (payment routes, next).
-    const result = await onPlaceOrder({
-      contact: { email: shippingEmail || `${shippingPhone}@guest.slyth.fit`, phone: shippingPhone },
-      shippingAddress: {
-        name: shippingName,
-        line1: shippingAddress,
-        city: shippingCity,
-        pincode: shippingZip,
-      },
-      paymentMethod: paymentSelection === 'cod' ? 'COD' : 'PHONEPE',
-      couponCode: appliedDiscount.code || null,
-      giftWrap,
-      orderNote,
-    });
+    try {
+      // onPlaceOrder is wired by CheckoutClient to POST /api/orders. It returns
+      // { ok, merchantOrderId, totalPaise } or { ok: false, error } — a real
+      // round-trip. For PhonePe it redirects the browser to the hosted page.
+      const result = await onPlaceOrder({
+        contact: { email: shippingEmail.trim(), phone: shippingPhone.trim() },
+        shippingAddress: {
+          name: shippingName.trim(),
+          line1: shippingAddress.trim(),
+          city: shippingCity.trim(),
+          pincode: shippingZip.trim(),
+        },
+        paymentMethod: paymentSelection === 'COD' ? 'COD' : 'PHONEPE',
+        couponCode: appliedDiscount.code || null,
+        giftWrap,
+        orderNote,
+      });
 
-    if (result?.ok) {
-      setGeneratedTracking(result.merchantOrderId);
-      setCheckoutStatus('success');
-    } else {
-      setPlaceError(result?.error ?? 'Something went wrong placing your order.');
+      if (result?.ok) {
+        setGeneratedTracking(result.merchantOrderId);
+        // The server's total, not the locally computed one. The receipt must
+        // show what was actually charged.
+        setChargedPaise(
+          typeof result.totalPaise === 'number' ? result.totalPaise : cartTotal,
+        );
+        setCheckoutStatus('success');
+      } else {
+        setPlaceError(result?.error ?? 'Something went wrong placing your order.');
+        setCheckoutStatus('failed');
+      }
+    } catch {
+      setPlaceError('Network error. Please check your connection and try again.');
       setCheckoutStatus('failed');
+    } finally {
+      inFlight.current = false;
     }
   };
 
   const handleRetryPayment = () => {
+    // Back to the form with the error still visible, so the customer can see
+    // what to change rather than re-submitting the same thing blind.
     setCheckoutStatus('form');
   };
 
@@ -142,6 +229,18 @@ export default function CheckoutView({
   };
 
   const formatVal = (v) => formatPrice(v);
+
+  /** Inline error under a field. Nothing renders when the field is clean. */
+  const FieldError = ({ name }) =>
+    fieldErrors[name] ? (
+      <p className="mt-1 text-label text-red-400 font-semibold">{fieldErrors[name]}</p>
+    ) : null;
+
+  /** Red border on an invalid field, so the eye lands on it. */
+  const fieldClass = (name) =>
+    `w-full rounded-xl border bg-black/45 px-3.5 py-3 text-xs sm:text-sm text-white outline-none ${
+      fieldErrors[name] ? 'border-red-500/60' : 'border-white/10 focus:border-red-500/40'
+    }`;
 
   // RENDER: Processing State
   if (checkoutStatus === 'processing') {
@@ -184,15 +283,23 @@ export default function CheckoutView({
               <span className="text-white font-semibold">3-5 business days</span>
             </div>
             <div className="flex justify-between items-center text-xs text-zinc-400">
-              <span>Amount Paid:</span>
-              <span className="text-red-400 font-bold">{formatVal(cartTotal)}</span>
+              {/* COD is not paid yet -- calling it "Amount Paid" on a
+                  cash-on-delivery order is simply wrong. */}
+              <span>{paymentSelection === 'COD' ? 'Amount Due on Delivery:' : 'Amount Paid:'}</span>
+              {/* The server's total, which includes gift wrap and the coupon as
+                  actually applied -- not the figure this component computed. */}
+              <span className="text-red-400 font-bold">
+                {formatVal(chargedPaise ?? cartTotal)}
+              </span>
             </div>
           </div>
 
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <button
               type="button"
-              onClick={() => onNavigate('tracking')}
+              // Carry the order id, or the customer lands on an empty lookup
+              // form the moment after being shown their tracking number.
+              onClick={() => onNavigate('tracking', { trackingNum: generatedTracking })}
               className="rounded-full bg-white px-6 py-3.5 text-xs font-semibold uppercase tracking-wider text-black hover:bg-zinc-200"
             >
               Track Order Status
@@ -220,11 +327,18 @@ export default function CheckoutView({
           </div>
           <div>
             <span className="font-cinzel text-label tracking-[0.3em] text-red-400 uppercase font-bold block mb-1">
-              Transaction Declined
+              Order Not Placed
             </span>
-            <h2 className="font-gothic text-3xl uppercase tracking-wider text-white">Payment Failed</h2>
-            <p className="mt-2 text-xs text-zinc-400 max-w-md mx-auto">
-              Your banking gateway declined the secure transaction request. This may happen due to card restrictions or timeout errors.
+            <h2 className="font-gothic text-3xl uppercase tracking-wider text-white">Something Went Wrong</h2>
+            {/* The actual reason. This screen used to hardcode "your banking
+                gateway declined the transaction", so an out-of-stock item, a
+                validation failure, or a network error all told the customer to
+                call their bank. `placeError` was captured and never rendered. */}
+            <p className="mt-2 text-sm text-white max-w-md mx-auto font-semibold">
+              {placeError || 'We could not place your order. Please try again.'}
+            </p>
+            <p className="mt-2 text-xs text-zinc-500 max-w-md mx-auto">
+              Your cart has been kept. Nothing has been charged.
             </p>
           </div>
 
@@ -272,59 +386,104 @@ export default function CheckoutView({
             </h3>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="sm:col-span-2">
-                <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">Full Name</label>
+                <label htmlFor="ship-name" className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">Full Name</label>
                 <input
+                  id="ship-name"
                   type="text"
                   required
+                  maxLength={MAX_LEN.name}
+                  autoComplete="name"
                   value={shippingName}
                   onChange={(e) => setShippingName(e.target.value)}
-                  placeholder="e.g. Vardaan Agarwal"
-                  className="w-full rounded-xl border border-white/10 bg-black/45 px-3.5 py-3 text-xs sm:text-sm text-white outline-none focus:border-red-500/40"
+                  placeholder="Your full name"
+                  aria-invalid={Boolean(fieldErrors.name)}
+                  className={fieldClass('name')}
                 />
+                <FieldError name="name" />
               </div>
-              <div>
-                <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">Mobile Phone</label>
+
+              {/* Email. The order endpoint requires one, and it is where the
+                  confirmation goes. There was no input for this field at all. */}
+              <div className="sm:col-span-2">
+                <label htmlFor="ship-email" className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">Email Address</label>
                 <input
+                  id="ship-email"
+                  type="email"
+                  required
+                  autoComplete="email"
+                  value={shippingEmail}
+                  onChange={(e) => setShippingEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  aria-invalid={Boolean(fieldErrors.email)}
+                  className={fieldClass('email')}
+                />
+                <FieldError name="email" />
+                <p className="mt-1 text-micro text-zinc-600">Your order confirmation is sent here.</p>
+              </div>
+
+              <div>
+                <label htmlFor="ship-phone" className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">Mobile Phone</label>
+                <input
+                  id="ship-phone"
                   type="tel"
                   required
+                  maxLength={15}
+                  autoComplete="tel"
                   value={shippingPhone}
                   onChange={(e) => setShippingPhone(e.target.value)}
-                  placeholder="e.g. +91 98765 43210"
-                  className="w-full rounded-xl border border-white/10 bg-black/45 px-3.5 py-3 text-xs sm:text-sm text-white outline-none focus:border-red-500/40"
+                  placeholder="9876543210"
+                  aria-invalid={Boolean(fieldErrors.phone)}
+                  className={fieldClass('phone')}
                 />
+                <FieldError name="phone" />
               </div>
               <div>
-                <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">Postal Zip Code</label>
+                <label htmlFor="ship-zip" className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">Postal Zip Code</label>
                 <input
+                  id="ship-zip"
                   type="text"
                   required
+                  maxLength={MAX_LEN.pincode}
+                  autoComplete="postal-code"
                   value={shippingZip}
                   onChange={(e) => setShippingZip(e.target.value)}
                   placeholder="e.g. 110001"
-                  className="w-full rounded-xl border border-white/10 bg-black/45 px-3.5 py-3 text-xs sm:text-sm text-white outline-none focus:border-red-500/40"
+                  aria-invalid={Boolean(fieldErrors.zip)}
+                  className={fieldClass('zip')}
                 />
+                <FieldError name="zip" />
               </div>
               <div className="sm:col-span-2">
-                <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">Street Address</label>
+                <label htmlFor="ship-address" className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">Street Address</label>
                 <input
+                  id="ship-address"
                   type="text"
                   required
+                  maxLength={MAX_LEN.line1}
+                  autoComplete="address-line1"
                   value={shippingAddress}
                   onChange={(e) => setShippingAddress(e.target.value)}
                   placeholder="House, Flat no, Street name, Area details"
-                  className="w-full rounded-xl border border-white/10 bg-black/45 px-3.5 py-3 text-xs sm:text-sm text-white outline-none focus:border-red-500/40"
+                  aria-invalid={Boolean(fieldErrors.address)}
+                  className={fieldClass('address')}
                 />
+                <FieldError name="address" />
               </div>
               <div className="sm:col-span-2">
-                <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">City / State</label>
+                <label htmlFor="ship-city" className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">City / State</label>
                 <input
+                  id="ship-city"
                   type="text"
                   required
+                  maxLength={MAX_LEN.city}
+                  autoComplete="address-level2"
                   value={shippingCity}
                   onChange={(e) => setShippingCity(e.target.value)}
                   placeholder="e.g. New Delhi, Delhi"
-                  className="w-full rounded-xl border border-white/10 bg-black/45 px-3.5 py-3 text-xs sm:text-sm text-white outline-none focus:border-red-500/40"
+                  aria-invalid={Boolean(fieldErrors.city)}
+                  className={fieldClass('city')}
                 />
+                <FieldError name="city" />
               </div>
             </div>
           </div>
@@ -347,28 +506,16 @@ export default function CheckoutView({
             </div>
 
             {!billingSame && (
-              <div className="grid gap-4 sm:grid-cols-2 animate-fade-in">
-                <div className="sm:col-span-2">
-                  <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">Billing Name</label>
-                  <input
-                    type="text"
-                    value={billingName}
-                    onChange={(e) => setBillingName(e.target.value)}
-                    placeholder="Enter Billing Full Name"
-                    className="w-full rounded-xl border border-white/10 bg-black/45 px-3.5 py-3 text-xs sm:text-sm text-white outline-none"
-                  />
-                </div>
-                <div className="sm:col-span-2">
-                  <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">Billing Address</label>
-                  <input
-                    type="text"
-                    value={billingAddress}
-                    onChange={(e) => setBillingAddress(e.target.value)}
-                    placeholder="Enter Billing Street Address"
-                    className="w-full rounded-xl border border-white/10 bg-black/45 px-3.5 py-3 text-xs sm:text-sm text-white outline-none"
-                  />
-                </div>
-              </div>
+              // The separate-billing inputs were removed rather than left in
+              // place: they were captured into state and then never included in
+              // the order payload, and `orders` has no billing column. A form
+              // that discards what the customer types is worse than not
+              // offering it. Restore these together with a billing_address
+              // column and a payload field, not before.
+              <p className="text-xs text-zinc-400 animate-fade-in">
+                A separate billing address is not supported yet — your order will
+                be billed to the shipping address above.
+              </p>
             )}
           </div>
 
@@ -410,9 +557,9 @@ export default function CheckoutView({
                 </label>
 
                 <label className={`flex items-center gap-2 rounded-xl border p-3 cursor-pointer transition ${
-                  paymentSelection === 'cod' ? 'border-red-500/40 bg-red-500/10 text-white' : 'border-white/10 bg-white/3'
+                  paymentSelection === 'COD' ? 'border-red-500/40 bg-red-500/10 text-white' : 'border-white/10 bg-white/3'
                 }`}>
-                  <input type="radio" name="payment" checked={paymentSelection === 'cod'} onChange={() => setPaymentSelection('cod')} className="text-red-400 focus:ring-0" />
+                  <input type="radio" name="payment" checked={paymentSelection === 'COD'} onChange={() => setPaymentSelection('COD')} className="text-red-400 focus:ring-0" />
                   <span>Cash On Delivery (COD)</span>
                 </label>
 
@@ -441,7 +588,7 @@ export default function CheckoutView({
             >
               {checkoutStatus === 'processing'
                 ? 'Placing your order…'
-                : paymentSelection === 'cod'
+                : paymentSelection === 'COD'
                   ? <>Place Order <Check className="h-4 w-4" aria-hidden="true" /></>
                   : <>Pay {formatPrice(cartTotal)} <CreditCard className="h-4 w-4" aria-hidden="true" /></>}
             </button>
@@ -457,8 +604,8 @@ export default function CheckoutView({
 
             {/* List items */}
             <div className="space-y-3 overflow-y-auto max-h-48 pr-1">
-              {cartItems.map((item, idx) => (
-                <div key={idx} className="flex justify-between items-center text-xs text-zinc-400">
+              {cartItems.map((item) => (
+                <div key={item.lineId} className="flex justify-between items-center text-xs text-zinc-400">
                   <span>
                     {item.name} <strong className="text-zinc-500">× {item.qty}</strong>
                   </span>
@@ -511,7 +658,7 @@ export default function CheckoutView({
                   type="text"
                   value={couponCode}
                   onChange={(e) => setCouponCode(e.target.value)}
-                  placeholder="SLYTH20"
+                  placeholder="Enter code"
                   className="flex-1 rounded-xl border border-white/10 bg-black/45 px-3 py-2 text-xs text-white outline-none focus:border-red-500/40"
                 />
                 <button
@@ -522,6 +669,9 @@ export default function CheckoutView({
                 </button>
               </div>
               {couponError && <p className="mt-1 text-label text-red-400 font-semibold">{couponError}</p>}
+                {couponDropped && !couponError && (
+                  <p className="mt-1 text-label text-amber-400 font-semibold">{couponDropped}</p>
+                )}
               {couponSuccess && <p className="mt-1 text-label text-green-400 font-semibold">{couponSuccess}</p>}
               {appliedDiscount.code && (
                 <p className="mt-1 text-label text-zinc-400">

@@ -2,36 +2,55 @@
 import React, { useState } from 'react';
 import { ShoppingBag, Minus, Plus, Trash2, Gift, Info, Check, ShieldCheck } from 'lucide-react';
 import { formatPrice } from '@/utils/format';
-import { shippingPaise, taxPaise, FREE_SHIPPING_THRESHOLD_PAISE } from '@/lib/shipping';
+import {
+  shippingPaise,
+  taxPaise,
+  giftWrapPaise,
+  GIFT_WRAP_PAISE,
+  FREE_SHIPPING_THRESHOLD_PAISE,
+} from '@/lib/shipping';
+import { discountPaise } from '@/lib/money';
 
-/** Shipping and tax come from lib/shipping.js so the cart, the checkout, and
- *  the server all price an order identically. Gift wrap is cart-local. */
-const GIFT_WRAP_PAISE = 9900; // ₹99
+/** Every money rule -- shipping, tax, gift wrap, discount -- comes from the
+ *  same modules the server prices with, so the cart, the checkout, and the
+ *  order cannot disagree. Nothing monetary is computed locally here. */
+
+/** Mirrors the per-line cap in app/api/orders/route.js. Better to stop the
+ *  customer at the + button than to reject the whole order at submit. */
+const MAX_QTY_PER_LINE = 20;
 
 export default function CartView({
   cartItems,
+  hydrated = true,
   onUpdateQty,
   onRemoveItem,
   onNavigate,
-  onAddToCart,
   appliedDiscount,
   onApplyCoupon,
+  couponDropped = '',
+  giftWrap,
+  onGiftWrapChange,
+  orderNote,
+  onOrderNoteChange,
 }) {
   const [couponCode, setCouponCode] = useState('');
   const [couponError, setCouponError] = useState('');
   const [couponSuccess, setCouponSuccess] = useState('');
-  const [giftWrap, setGiftWrap] = useState(false);
-  const [orderNote, setOrderNote] = useState('');
 
   const cartSubtotal = React.useMemo(() => {
     return cartItems.reduce((total, item) => total + item.pricePaise * item.qty, 0);
   }, [cartItems]);
 
+  // The server's own discount function, not a re-implementation. The previous
+  // `Math.round(subtotal * (value / 100))` built a float multiplier and rounded
+  // the other way from the server's `Math.floor((subtotal * value) / 100)`,
+  // so the total shown could sit a paisa under the total charged.
   const discountAmount = React.useMemo(() => {
     if (appliedDiscount.type === 'percent') {
-      return Math.round(cartSubtotal * (appliedDiscount.value / 100));
-    } else if (appliedDiscount.type === 'flat') {
-      return Math.min(cartSubtotal, appliedDiscount.value);
+      return discountPaise(cartSubtotal, { type: 'PERCENT', value: appliedDiscount.value });
+    }
+    if (appliedDiscount.type === 'flat') {
+      return discountPaise(cartSubtotal, { type: 'FIXED', value: appliedDiscount.value });
     }
     return 0;
   }, [cartSubtotal, appliedDiscount]);
@@ -41,7 +60,7 @@ export default function CartView({
     [cartSubtotal, discountAmount],
   );
 
-  const giftWrapFee = giftWrap ? GIFT_WRAP_PAISE : 0;
+  const giftWrapFee = giftWrapPaise(giftWrap);
   const taxes = taxPaise(cartSubtotal - discountAmount);
   const cartTotal = Math.max(0, cartSubtotal - discountAmount + shipping + taxes + giftWrapFee);
 
@@ -74,8 +93,10 @@ export default function CartView({
   };
 
   const handleCheckoutClick = () => {
-    // Navigate to checkout
-    onNavigate('checkout', { giftWrap, orderNote });
+    // Gift wrap, the order note and the coupon live in the cart context, so
+    // checkout reads them directly. They used to be passed as route params
+    // that pageToPath silently dropped for /checkout.
+    onNavigate('checkout');
   };
 
   const formatVal = (v) => formatPrice(v);
@@ -95,7 +116,15 @@ export default function CartView({
         </p>
       </div>
 
-      {cartItems.length === 0 ? (
+      {!hydrated ? (
+        // The cart lives in localStorage, which is unreadable during the server
+        // render and for the first client frame. Without this a returning
+        // customer sees "Your bag is empty" flash before their items appear.
+        <div className="rounded-panel border border-dashed border-white/10 bg-white/3 p-12 text-center">
+          <ShoppingBag className="mx-auto h-12 w-12 text-zinc-700 animate-pulse" />
+          <p className="mt-4 text-xs uppercase tracking-widest text-zinc-600">Loading your bag…</p>
+        </div>
+      ) : cartItems.length === 0 ? (
         <div className="rounded-panel border border-dashed border-white/10 bg-white/3 p-12 text-center">
           <ShoppingBag className="mx-auto h-12 w-12 text-zinc-500 animate-pulse" />
           <h3 className="text-xl font-semibold text-white uppercase tracking-wider mt-4">Your bag is empty</h3>
@@ -133,9 +162,9 @@ export default function CartView({
             )}
 
             <div className="rounded-modal border border-white/8 bg-white/3 p-6 space-y-4">
-              {cartItems.map((item, idx) => (
+              {cartItems.map((item) => (
                 <div
-                  key={item.cartId || idx}
+                  key={item.lineId}
                   className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-white/5 pb-4 last:border-b-0 last:pb-0"
                 >
                   <div className="flex gap-4 items-center">
@@ -159,7 +188,8 @@ export default function CartView({
                     <div className="flex items-center justify-between rounded-full border border-white/10 bg-black/45 h-10 px-3 w-28">
                       <button
                         type="button"
-                        onClick={() => onUpdateQty(item.cartId || item.id, item.qty - 1)}
+                        onClick={() => onUpdateQty(item.lineId, item.qty - 1)}
+                        aria-label={`Decrease quantity of ${item.name}`}
                         className="text-zinc-500 hover:text-white"
                       >
                         <Minus className="h-3 w-3" />
@@ -167,8 +197,10 @@ export default function CartView({
                       <span className="text-xs font-semibold text-white">{item.qty}</span>
                       <button
                         type="button"
-                        onClick={() => onUpdateQty(item.cartId || item.id, item.qty + 1)}
-                        className="text-zinc-500 hover:text-white"
+                        onClick={() => onUpdateQty(item.lineId, item.qty + 1)}
+                        disabled={item.qty >= MAX_QTY_PER_LINE}
+                        aria-label={`Increase quantity of ${item.name}`}
+                        className="text-zinc-500 hover:text-white disabled:cursor-not-allowed disabled:opacity-30"
                       >
                         <Plus className="h-3 w-3" />
                       </button>
@@ -176,7 +208,8 @@ export default function CartView({
 
                     <button
                       type="button"
-                      onClick={() => onRemoveItem(item.cartId || item.id)}
+                      onClick={() => onRemoveItem(item.lineId)}
+                      aria-label={`Remove ${item.name} from cart`}
                       className="text-zinc-500 hover:text-red-400 transition"
                       title="Remove product"
                     >
@@ -197,10 +230,15 @@ export default function CartView({
                 <textarea
                   rows={4}
                   value={orderNote}
-                  onChange={(e) => setOrderNote(e.target.value)}
+                  maxLength={500}
+                  onChange={(e) => onOrderNoteChange(e.target.value)}
                   placeholder="e.g. Leave package by the door, pack inside double wraps..."
                   className="w-full rounded-2xl border border-white/10 bg-black/45 px-4 py-3 text-xs sm:text-sm text-white outline-none focus:border-red-500/40 resize-none"
                 />
+                {/* The order endpoint rejects a note over 500 characters. */}
+                <span className="block text-right text-micro text-zinc-600">
+                  {orderNote.length}/500
+                </span>
               </div>
 
               {/* Gift wrapping addon */}
@@ -210,7 +248,7 @@ export default function CartView({
                     Premium Gift Wrapping
                   </span>
                   <p className="text-xs text-zinc-500 leading-normal">
-                    Pack items inside a high-matte dark SLYTH logo box with customized greeting notes. Add {formatPrice(9900)}.
+                    Pack items inside a high-matte dark SLYTH logo box with customized greeting notes. Add {formatPrice(GIFT_WRAP_PAISE)}.
                   </p>
                 </div>
                 <div className="pt-4 flex items-center justify-between border-t border-white/5">
@@ -218,7 +256,7 @@ export default function CartView({
                     <input
                       type="checkbox"
                       checked={giftWrap}
-                      onChange={(e) => setGiftWrap(e.target.checked)}
+                      onChange={(e) => onGiftWrapChange(e.target.checked)}
                       className="rounded border-white/10 bg-black/45 text-red-400 focus:ring-0"
                     />
                     <span className="text-xs text-zinc-300 font-semibold uppercase">Add Gift Wrapping</span>
@@ -271,7 +309,9 @@ export default function CartView({
                 </div>
               </div>
 
-              {/* Coupon inputs */}
+              {/* Coupon inputs. The placeholder no longer suggests SLYTH20 /
+                  FREE500 -- those codes are not in the coupons table, so the
+                  store was recommending codes guaranteed to fail. */}
               <form onSubmit={handleApplyCouponSubmit} className="pt-2">
                 <label className="block text-micro uppercase tracking-wider text-zinc-400 mb-1.5 font-semibold">
                   Promo Coupon Code
@@ -281,7 +321,7 @@ export default function CartView({
                     type="text"
                     value={couponCode}
                     onChange={(e) => setCouponCode(e.target.value)}
-                    placeholder="Try SLYTH20 or FREE500"
+                    placeholder="Enter code"
                     className="flex-1 rounded-xl border border-white/10 bg-black/45 px-3 py-2 text-xs text-white outline-none focus:border-red-500/40"
                   />
                   <button
@@ -293,6 +333,11 @@ export default function CartView({
                 </div>
 
                 {couponError && <p className="mt-1 text-label text-red-400 font-semibold">{couponError}</p>}
+                {/* The coupon stopped applying because the cart changed --
+                    say so, rather than letting the discount vanish silently. */}
+                {couponDropped && !couponError && (
+                  <p className="mt-1 text-label text-amber-400 font-semibold">{couponDropped}</p>
+                )}
                 {couponSuccess && <p className="mt-1 text-label text-green-400 font-semibold">{couponSuccess}</p>}
                 {appliedDiscount.code && (
                   <p className="mt-1.5 text-label text-zinc-400">

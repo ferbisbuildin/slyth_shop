@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { pageToPath } from '@/lib/navigate';
@@ -11,28 +10,47 @@ import { useCart } from './providers';
 export default function CheckoutClient() {
   const router = useRouter();
   const cart = useCart();
-  const [appliedDiscount, setAppliedDiscount] = useState({ code: '', type: '', value: 0 });
 
   /**
    * The real place-order handler. Maps the cart to the { variantId, qty } shape
    * POST /api/orders expects -- what to buy, never how much -- and lets the
-   * server price it. Returns { ok, merchantOrderId } or { ok: false, error }.
+   * server price it. Returns { ok, merchantOrderId, totalPaise } or
+   * { ok: false, error }.
    *
-   * COD confirms server-side and we clear the cart. PhonePe will return a
-   * redirectUrl once the payment route exists; until then a PhonePe order is
-   * created but not payable, so we say so honestly rather than fake success.
+   * The coupon, gift wrap and order note come from the cart context rather than
+   * local state, so they survive the /cart -> /checkout navigation. They used
+   * to be re-declared here as `useState`, which meant a coupon applied on the
+   * cart page silently vanished and the customer was charged full price.
+   *
+   * COD confirms server-side and we clear the cart. PhonePe returns a
+   * redirectUrl to the hosted checkout page; the cart is deliberately NOT
+   * cleared then, because nothing is paid until PhonePe says so -- if the
+   * customer abandons that page, their cart must still be there.
    */
   const handlePlaceOrder = async (details) => {
-    const items = cart.items
-      .filter((l) => l.variantId)
-      .map((l) => ({ variantId: l.variantId, qty: l.qty }));
+    const purchasable = cart.items.filter((l) => l.variantId);
+    const dropped = cart.items.length - purchasable.length;
 
-    if (items.length === 0) {
+    if (purchasable.length === 0) {
       return {
         ok: false,
         error: 'Your cart has no purchasable items. Re-add them from a product page so a size is selected.',
       };
     }
+
+    // Refuse rather than quietly charge for a subset. This previously filtered
+    // unpurchasable lines out and placed the order anyway, so a customer could
+    // be charged for fewer items than their cart showed, with no warning.
+    if (dropped > 0) {
+      return {
+        ok: false,
+        error:
+          `${dropped} item${dropped > 1 ? 's are' : ' is'} missing a size and cannot be ordered. ` +
+          'Please remove and re-add them from the product page.',
+      };
+    }
+
+    const items = purchasable.map((l) => ({ variantId: l.variantId, qty: l.qty }));
 
     let res;
     try {
@@ -53,22 +71,27 @@ export default function CheckoutClient() {
     if (data.paymentMethod === 'PHONEPE') {
       if (data.redirectUrl) {
         window.location.href = data.redirectUrl;
-        return { ok: true, merchantOrderId: data.merchantOrderId };
+        return { ok: true, merchantOrderId: data.merchantOrderId, totalPaise: data.totalPaise };
       }
-      return { ok: false, error: 'Online payment is not enabled yet. Please choose Cash on Delivery.' };
+      return {
+        ok: false,
+        error:
+          data.error ?? 'Online payment is temporarily unavailable. Please choose Cash on Delivery.',
+      };
     }
 
     cart.clear();
-    return { ok: true, merchantOrderId: data.merchantOrderId };
+    return { ok: true, merchantOrderId: data.merchantOrderId, totalPaise: data.totalPaise };
   };
 
   return (
     <CheckoutView
       cartItems={cart.items}
-      appliedDiscount={appliedDiscount}
-      onApplyCoupon={setAppliedDiscount}
-      giftWrap={false}
-      orderNote=""
+      appliedDiscount={cart.appliedDiscount}
+      onApplyCoupon={cart.applyDiscount}
+      couponDropped={cart.couponDropped}
+      giftWrap={cart.giftWrap}
+      orderNote={cart.orderNote}
       onClearCart={cart.clear}
       onNavigate={(page, params) => router.push(pageToPath(page, params))}
       onPlaceOrder={handlePlaceOrder}

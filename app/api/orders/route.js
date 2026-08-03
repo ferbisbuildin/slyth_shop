@@ -99,7 +99,10 @@ export async function POST(request) {
   // --- price server-side; the client's numbers never enter this ---
   let priced;
   try {
-    priced = await priceCart(items, { couponCode: couponCode ?? null });
+    priced = await priceCart(items, {
+      couponCode: couponCode ?? null,
+      giftWrap: Boolean(giftWrap),
+    });
   } catch (err) {
     // priceCart throws customer-safe messages (empty cart, out of stock, …).
     return bad(err.message ?? 'Could not price your cart.', 409);

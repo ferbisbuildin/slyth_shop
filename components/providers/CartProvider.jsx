@@ -1,6 +1,14 @@
 'use client';
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 
 const CartContext = createContext(null);
 const STORAGE_KEY = 'slyth.cart.v1';
@@ -189,8 +197,22 @@ export function CartProvider({ children }) {
    */
   const [couponDropped, setCouponDropped] = useState('');
 
+  // The subtotal the applied coupon was last validated against. Re-checking is
+  // keyed on this rather than on the discount object, so the effect settles
+  // after one round-trip: writing a corrected discount would otherwise change
+  // the very values the dependency array watches.
+  const validatedAtRef = useRef(null);
+
   useEffect(() => {
-    if (!appliedDiscount.code) return;
+    if (!appliedDiscount.code) {
+      validatedAtRef.current = null;
+      return;
+    }
+    // Already checked at this exact subtotal. Without this the effect re-fires
+    // on every mount of a page that uses the cart, and again after it rewrites
+    // the discount, turning a coupon into a stream of requests.
+    if (validatedAtRef.current === subtotalPaise) return;
+
     let cancelled = false;
 
     (async () => {
@@ -203,29 +225,40 @@ export function CartProvider({ children }) {
         const data = await res.json();
         if (cancelled) return;
 
+        // Record what this answer applies to before writing state, so the
+        // rewrite below cannot trigger another round.
+        validatedAtRef.current = subtotalPaise;
+
         if (!data.valid) {
           setCouponDropped(data.error ?? 'Your coupon no longer applies to this cart.');
           setAppliedDiscount({ code: '', type: '', value: 0 });
-        } else if (data.value !== appliedDiscount.value || data.type !== appliedDiscount.type) {
-          setAppliedDiscount({ code: data.code, type: data.type, value: data.value });
+          return;
         }
+        setAppliedDiscount((prev) =>
+          prev.value === data.value && prev.type === data.type
+            ? prev // same object: no re-render, no further effect run
+            : { code: data.code, type: data.type, value: data.value },
+        );
       } catch {
-        // Network failure: leave the coupon applied. priceCart re-validates it
-        // server-side regardless, so the charged total stays correct either way.
+        // Network failure: leave the coupon applied and allow a later retry.
+        // priceCart re-validates server-side regardless, so the charged total
+        // stays correct either way.
       }
     })();
 
     return () => {
       cancelled = true;
     };
-    // Deliberately keyed on the subtotal and the code, not the whole object:
-    // this must re-run when the cart changes, not when we rewrite the discount.
-  }, [subtotalPaise, appliedDiscount.code, appliedDiscount.type, appliedDiscount.value]);
+    // Keyed on the subtotal and the code only. Including the discount's type
+    // and value would re-run this every time it writes a corrected discount.
+  }, [subtotalPaise, appliedDiscount.code]);
 
   const applyDiscount = useCallback((discount) => {
     setCouponDropped('');
+    // Applied against the current subtotal, so the effect need not re-check it.
+    validatedAtRef.current = subtotalPaise;
     setAppliedDiscount(discount);
-  }, []);
+  }, [subtotalPaise]);
 
   const value = useMemo(
     () => ({

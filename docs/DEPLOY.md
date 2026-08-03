@@ -108,15 +108,59 @@ and canonical URLs use it, and redeploy.
 
 ---
 
+## PhonePe setup (required before online payments work)
+
+The payment routes are built. They stay dormant until these are configured, and
+checkout falls back to telling the customer to use COD if the gateway call
+fails.
+
+1. **Credentials.** Set `PHONEPE_CLIENT_ID`, `PHONEPE_CLIENT_SECRET`,
+   `PHONEPE_CLIENT_VERSION`, and `PHONEPE_ENV` (`SANDBOX` until KYC clears,
+   then `PRODUCTION`).
+
+2. **Webhook.** In the PhonePe dashboard register:
+
+   ```
+   https://yourdomain.com/api/payments/webhook
+   ```
+
+   You invent the username and password there; set the same values as
+   `PHONEPE_WEBHOOK_USERNAME` / `PHONEPE_WEBHOOK_PASSWORD`. PhonePe sends
+   `SHA256("username:password")` in the Authorization header and we recompare in
+   constant time. If either variable is unset the handler fails closed and
+   rejects everything — it never degrades to "no auth required".
+
+3. **`NEXT_PUBLIC_SITE_URL` must be the real origin.** It builds the
+   `redirectUrl` PhonePe sends the customer back to. Pointing at localhost
+   strands a customer on a dead page *after* they have paid.
+
+Verify with a sandbox order: place one, confirm the redirect to PhonePe, pay,
+and check the order reaches `PAID` and its `payments` row exists. The webhook
+and the return page race deliberately — whichever lands first settles the order
+and the other is a no-op.
+
+### Recommended: stale-order sweep
+
+`expire_stale_orders()` (migration 0008) releases stock held by checkouts that
+were abandoned at the PhonePe page. Without it, an abandoned checkout keeps its
+stock reserved until someone notices. Add a cron calling it, or run it from a
+scheduled Supabase function.
+
+---
+
 ## What is NOT ready for production
 
 Be honest with the client about these:
 
-- **Online payments (card/UPI).** The PhonePe client and webhook verifier are
-  built and tested, but the payment *routes* and the `/order/[id]` page are not.
-  Checkout offers **COD only** until PhonePe merchant KYC is done and those
-  routes are built.
-- **Refunds.** No admin refund action — it depends on the payment routes above.
+- **Refunds.** No admin refund action. The webhook parses `pg.refund.completed`
+  and acknowledges it, but nothing initiates a refund — that is done by hand in
+  the PhonePe dashboard, and the order status must then be updated in the admin.
+- **Transactional email.** Nothing sends an order confirmation. The confirmation
+  screen and `/track` are the only places a customer sees their order
+  reference, and the copy says a confirmation was emailed. Wire an email
+  provider before launch or change that copy.
+- **Carrier tracking.** `/track` reports our own order status honestly; there is
+  no courier integration, so it shows no parcel scans.
 - **A full Content-Security-Policy.** The framing/clickjacking headers are set;
   a `script-src` CSP needs Next.js nonces, a later task.
 

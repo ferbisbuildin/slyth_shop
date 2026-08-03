@@ -114,7 +114,7 @@ export default function TrackingView({ initialTrackingNum = '' }) {
         </span>
         <h1 className="font-gothic text-3xl md:text-5xl uppercase tracking-wide text-white">Track Order</h1>
         <p className="mt-2 text-sm text-zinc-400 max-w-xl">
-          Enter the order reference from your confirmation email, along with the
+          Enter the order reference shown when you placed your order, along with the
           email address you ordered with.
         </p>
       </div>
@@ -296,7 +296,7 @@ export default function TrackingView({ initialTrackingNum = '' }) {
 
             <p className="flex items-start gap-2 border-t border-white/5 pt-4 text-micro text-zinc-500">
               <Truck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              Courier tracking is emailed once your parcel is dispatched.
+              This page reflects your order status. Courier scans are not shown.
             </p>
           </aside>
         )}
@@ -305,7 +305,7 @@ export default function TrackingView({ initialTrackingNum = '' }) {
       {!order && !loading && attempted && error && (
         <p className="mt-6 flex items-center gap-2 text-xs text-zinc-500">
           <AlertTriangle className="h-4 w-4" aria-hidden="true" />
-          Check the reference in your confirmation email, or contact support.
+          Check the reference from your order confirmation, or contact support.
         </p>
       )}
     </section>

@@ -269,7 +269,7 @@ export default function CheckoutView({
             </span>
             <h2 className="font-gothic text-3xl md:text-5xl uppercase tracking-wider text-white">Thank You For Your Order</h2>
             <p className="mt-2 text-xs text-zinc-400 max-w-md mx-auto">
-              Your order has been recorded inside our drops system. We have dispatched tracking alerts to your phone and email.
+              Your order is confirmed. Save the reference below — it is how you track this order.
             </p>
           </div>
 
@@ -418,7 +418,9 @@ export default function CheckoutView({
                   className={fieldClass('email')}
                 />
                 <FieldError name="email" />
-                <p className="mt-1 text-micro text-zinc-600">Your order confirmation is sent here.</p>
+                <p className="mt-1 text-micro text-zinc-600">
+                  Used to identify your order when you track it.
+                </p>
               </div>
 
               <div>

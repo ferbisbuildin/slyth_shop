@@ -72,7 +72,7 @@ export default function PaymentReturnClient({
               Thank You For Your Order
             </h1>
             <p className="mt-2 text-xs text-zinc-400">
-              We have emailed your confirmation. Your order is now being prepared.
+              Your payment is confirmed and your order is being prepared. Save the reference below — it is how you track this order.
             </p>
           </div>
 
@@ -115,9 +115,9 @@ export default function PaymentReturnClient({
 
         {polls >= 5 && (
           <p className="mt-6 text-xs text-amber-400">
-            Still pending. We will email you the moment it settles. If money left
-            your account and you hear nothing within an hour, contact support
-            with the reference above.
+            Still pending. Check this order on the tracking page shortly. If
+            money left your account and the order has not confirmed within an
+            hour, contact support with the reference above.
           </p>
         )}
       </section>

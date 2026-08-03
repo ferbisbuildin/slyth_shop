@@ -1,0 +1,128 @@
+# Deploying Slyth to Vercel
+
+**Host:** Vercel. Chosen because every API route runs on the Node runtime
+(`runtime = 'nodejs'`) and uses `node:crypto`; Cloudflare Pages is edge-only and
+would require rewriting them. Vercel runs Node natively and auto-redeploys on
+every push to `main`.
+
+**Before you start, do the one thing only you can do:**
+[Rotate the leaked credentials](#0-rotate-credentials-first). The Supabase
+service key and DB password were shared in a chat transcript. Deploying with a
+compromised key ships the hole to production.
+
+---
+
+## 0. Rotate credentials first
+
+1. Supabase dashboard → **Project Settings → API** → roll the **secret key**
+   (`sb_secret_…`). Copy the new value; you'll paste it into Vercel below.
+2. Supabase → **Settings → Database** → **Reset database password**. (Only used
+   for migrations, not stored in the app, but it was exposed.)
+
+Do this before step 3 so the value you put in Vercel is the *new* key.
+
+---
+
+## 1. Change the admin password
+
+The seeded admin is `admin@slyth.fit`. Its password was set in a transcript, so
+it is not secret. Change it before the site is public:
+
+- Sign in to the deployed site at `/login` as `admin@slyth.fit`, or
+- Supabase dashboard → **Authentication → Users** → reset the password.
+
+There is exactly one admin, promoted by hand. No UI grants admin — that is by
+design (`is_admin` has no client-writable path).
+
+---
+
+## 2. Import the project into Vercel
+
+1. [vercel.com/new](https://vercel.com/new) → **Import Git Repository**.
+2. Pick `JTiscodin/slyth_shop` (or whatever the repo is named).
+3. Vercel auto-detects **Next.js**. Leave the defaults:
+   - Framework preset: **Next.js**
+   - Build command: `next build` (default)
+   - Root directory: **`.`** — the app is at the repo root, not in a subfolder.
+   - Output: default. Do **not** override.
+4. Do **not** deploy yet — set the environment variables first (next step), or
+   the first build will succeed but the site will show "Catalog Unavailable".
+
+`vercel.json` already sets the region to `sin1` (Singapore, nearest to the
+Supabase DB) and the daily cron. You don't configure those in the dashboard.
+
+---
+
+## 3. Environment variables
+
+Vercel dashboard → the project → **Settings → Environment Variables**. Add each
+of these for **Production** (and Preview, if you want preview deploys to work).
+Copy the values from your `.env.local`, using the **rotated** secret key.
+
+| Variable | Notes |
+| :--- | :--- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | The `sb_publishable_…` key. Public. |
+| `SUPABASE_SERVICE_ROLE_KEY` | The **rotated** `sb_secret_…` key. **Never** prefix `NEXT_PUBLIC_`. |
+| `CRON_SECRET` | Any 32-byte hex. Generate: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`. Vercel Cron sends this automatically to the health ping. |
+| `NEXT_PUBLIC_SITE_URL` | Optional. Leave unset and Vercel's own URL is used; set it once you have a custom domain. |
+| `PHONEPE_*` | Leave unset until you have merchant credentials. COD works without them; online payment is not wired yet. |
+
+The two `NEXT_PUBLIC_` values are inlined into the browser bundle by design.
+`SUPABASE_SERVICE_ROLE_KEY` and `CRON_SECRET` are server-only — the
+`server-only` import guard fails the build if the service key ever reaches a
+client component.
+
+---
+
+## 4. Deploy
+
+Click **Deploy**. First build takes ~1–2 minutes. When it's up:
+
+- `/` and `/shop` should render the catalog from Supabase (not "Catalog
+  Unavailable" — if you see that, an env var is missing or wrong).
+- `/admin` should redirect to `/login`; sign in as the admin to reach it.
+
+Every later push to `main` redeploys automatically.
+
+---
+
+## 5. Verify the deployment
+
+Against the live URL:
+
+- [ ] `/shop` shows 9 products with prices
+- [ ] A product page (`/product/snakeprint-oversized-tee`) loads
+- [ ] Place a **COD** order end-to-end; it appears in Supabase `orders` and in `/admin/orders`
+- [ ] `/admin` blocks a logged-out visitor, redirects to `/login`
+- [ ] Security headers present: `curl -I https://<your-url>/` shows `X-Frame-Options: DENY`
+- [ ] The cron is registered: Vercel dashboard → **Cron Jobs** lists the daily `/api/health?db=1`
+
+---
+
+## 6. Custom domain (optional)
+
+Vercel dashboard → **Settings → Domains** → add your domain, follow the DNS
+instructions. Then set `NEXT_PUBLIC_SITE_URL=https://yourdomain.com` so OG images
+and canonical URLs use it, and redeploy.
+
+---
+
+## What is NOT ready for production
+
+Be honest with the client about these:
+
+- **Online payments (card/UPI).** The PhonePe client and webhook verifier are
+  built and tested, but the payment *routes* and the `/order/[id]` page are not.
+  Checkout offers **COD only** until PhonePe merchant KYC is done and those
+  routes are built.
+- **Refunds.** No admin refund action — it depends on the payment routes above.
+- **A full Content-Security-Policy.** The framing/clickjacking headers are set;
+  a `script-src` CSP needs Next.js nonces, a later task.
+
+---
+
+## Rollback
+
+Vercel keeps every deployment. Dashboard → **Deployments** → pick a previous
+one → **Promote to Production**. Instant, no rebuild.

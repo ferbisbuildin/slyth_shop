@@ -2,19 +2,32 @@ import './globals.css';
 
 import Providers from '@/components/providers';
 
+/**
+ * The public origin, resolved for whatever environment this runs in. Hardcoding
+ * https://slyth.fit made every OG image and canonical URL point at a domain the
+ * project may not own yet, and broke on Vercel preview URLs. Order of
+ * preference: an explicit NEXT_PUBLIC_SITE_URL, then the URL Vercel injects at
+ * build time, then localhost for local dev.
+ */
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : 'http://localhost:3000');
+
 export const metadata = {
   title: 'Slyth | Built in Silence. Respected Forever.',
   description:
     'Slyth - Uncompromising premium apparel for riders, lifters, and rebels. Built in silence, respected forever. Explore our high-quality fitness and lifestyle gear.',
   keywords:
     'activewear, streetwear, fitness apparel, oversized hoodies, training tees, riders club, lifters club, slyth',
-  metadataBase: new URL('https://slyth.fit'),
+  metadataBase: new URL(siteUrl),
   alternates: {
     canonical: '/',
   },
   openGraph: {
     type: 'website',
-    url: 'https://slyth.fit',
+    url: siteUrl,
     title: 'Slyth | Built in Silence. Respected Forever.',
     description:
       'Slyth - Uncompromising premium apparel for riders, lifters, and rebels. Built in silence, respected forever.',
@@ -40,13 +53,15 @@ export default function RootLayout({ children }) {
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
+            // Escape `<` so a future dynamic value cannot break out of the
+            // script tag, same guard as the product page.
             __html: JSON.stringify({
               '@context': 'https://schema.org',
               '@type': 'Store',
               name: 'Slyth',
-              image: 'https://slyth.fit/images/hero_athlete.png',
-              '@id': 'https://slyth.fit/#store',
-              url: 'https://slyth.fit',
+              image: `${siteUrl}/images/hero_athlete.png`,
+              '@id': `${siteUrl}/#store`,
+              url: siteUrl,
               telephone: '+919876543210',
               priceRange: '$$',
               address: {
@@ -59,7 +74,7 @@ export default function RootLayout({ children }) {
               },
               description:
                 'Uncompromising premium activewear and streetwear drops.',
-            }),
+            }).replace(/</g, '\\u003c'),
           }}
         />
       </head>

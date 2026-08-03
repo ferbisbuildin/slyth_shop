@@ -2,8 +2,8 @@
 import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { Heart, Star, ExternalLink, Truck, ShieldCheck, ChevronDown, ShoppingBag, Eye, Sparkles, Scale } from 'lucide-react';
-import ProductCard from './ProductCard'; // In case we need it, but let's draw inline list or use ProductCard if imported
 import { formatPrice } from '@/utils/format';
+import { FREE_SHIPPING_THRESHOLD_PAISE, SHIPPING_FEE_PAISE } from '@/lib/shipping';
 
 export default function ProductView({
   productId,
@@ -15,28 +15,36 @@ export default function ProductView({
   onOpenComparison,
   onOpenProduct,
 }) {
+  // No `|| products[0]` fallback: rendering a different product than the URL
+  // asked for is worse than rendering nothing, and if `products` were empty the
+  // fallback was `undefined` and the next line threw on `product.color`.
   const product = useMemo(() => {
-    return products.find((p) => p.id === productId) || products[0];
+    return products.find((p) => p.id === productId) ?? null;
   }, [products, productId]);
 
-  const [activeThumb, setActiveThumb] = useState(0);
   const [selectedSize, setSelectedSize] = useState('');
-  const [selectedColor, setSelectedColor] = useState(product.color);
   const [qty, setQty] = useState(1);
   const [copied, setCopied] = useState(false);
   const [showSizeGuide, setShowSizeGuide] = useState(false);
+  const [addError, setAddError] = useState('');
 
-  // Review states
-  const [reviews, setReviews] = useState([
-    { author: 'DEVIN M.', rating: 5, comment: 'Insanely thick fabric. The fit is perfect.', date: '2 days ago' },
-    { author: 'KUNAL S.', rating: 5, comment: 'Exactly the vintage heavy drop I wanted.', date: '1 week ago' },
-  ]);
-  const [newReviewAuthor, setNewReviewAuthor] = useState('');
-  const [newReviewRating, setNewReviewRating] = useState(5);
-  const [newReviewText, setNewReviewText] = useState('');
-  const [submittedReview, setSubmittedReview] = useState(false);
+  // The product's actual colour, from the catalog row. There used to be a
+  // hardcoded ['Black','Charcoal','Stone','Olive'] selector that fed the cart
+  // line's colour and lineId while never resolving a variant -- so a customer
+  // could pick "Olive", see "Color: Olive" in their cart, and be shipped
+  // whatever colour the product really is. Two colours of the same size also
+  // produced two cart lines pointing at one variant.
+  const selectedColor = product?.color ?? '';
 
-  const images = [product.image, product.image, product.image]; // Mock thumbnails
+  /** Stock for the chosen size, from the variant rows. */
+  const variantBySize = useMemo(() => {
+    const map = new Map();
+    for (const v of product?.variants ?? []) map.set(v.size, v);
+    return map;
+  }, [product]);
+
+  const selectedVariant = selectedSize ? variantBySize.get(selectedSize) : null;
+  const soldOut = product ? (product.variants ?? []).every((v) => v.stockQty <= 0) : false;
 
   const handleShare = () => {
     navigator.clipboard.writeText(window.location.href);
@@ -45,46 +53,47 @@ export default function ProductView({
   };
 
   const handleAddToCart = () => {
+    // Inline error, not alert(): on mobile the sticky add-to-cart bar is
+    // visible while the size selector is scrolled far off-screen, so a native
+    // dialog referenced a control the customer could not see.
     if (!selectedSize) {
-      alert('Please select a size first!');
+      setAddError('Choose a size first.');
       return;
     }
-    // Resolve the chosen size to its variant. The order API needs the
-    // variantId to price and decrement the right row; a cart line without one
-    // cannot be checked out.
-    const variant = (product.variants ?? []).find((v) => v.size === selectedSize);
-    const cartItem = {
+
+    // Stock was only checked at checkout, so a customer could add a sold-out
+    // size, fill in the whole checkout form, and only then be told "Only 0
+    // left" -- which the failure screen then reported as a declined card.
+    const variant = variantBySize.get(selectedSize);
+    if (!variant || variant.stockQty <= 0) {
+      setAddError(`Size ${selectedSize} is sold out.`);
+      return;
+    }
+    if (variant.stockQty < qty) {
+      setAddError(`Only ${variant.stockQty} left in size ${selectedSize}.`);
+      return;
+    }
+    setAddError('');
+
+    // The order API needs the variantId to price and decrement the right row;
+    // a cart line without one cannot be checked out.
+    onAddToCart({
       ...product,
-      variantId: variant?.id ?? null,
-      sku: variant?.sku ?? null,
+      variantId: variant.id,
+      sku: variant.sku ?? null,
       selectedSize,
       selectedColor,
       qty,
-    };
-    onAddToCart(cartItem);
-  };
-
-  const handleReviewSubmit = (e) => {
-    e.preventDefault();
-    if (!newReviewAuthor || !newReviewText) return;
-    const newRev = {
-      author: newReviewAuthor.toUpperCase(),
-      rating: newReviewRating,
-      comment: newReviewText,
-      date: 'Just now',
-    };
-    setReviews((prev) => [newRev, ...prev]);
-    setNewReviewAuthor('');
-    setNewReviewText('');
-    setSubmittedReview(true);
-    setTimeout(() => setSubmittedReview(false), 4000);
+    });
   };
 
   const related = useMemo(() => {
+    if (!product) return [];
     return products.filter((p) => p.id !== product.id && p.category === product.category).slice(0, 4);
   }, [products, product]);
 
   const recent = useMemo(() => {
+    if (!product) return [];
     return products.filter((p) => p.id !== product.id).slice(0, 3);
   }, [products, product]);
 
@@ -94,6 +103,26 @@ export default function ProductView({
     d.setDate(d.getDate() + 3);
     return d.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'short' });
   }, []);
+
+  // The route calls notFound() for an unknown slug, so this is a guard against
+  // an empty catalog rather than a normal path. Previously the component fell
+  // back to products[0] and, when there was no [0], threw on product.color.
+  if (!product) {
+    return (
+      <section className="mx-auto max-w-2xl px-4 py-20 text-center">
+        <h1 className="font-gothic text-2xl uppercase tracking-wider text-white">Product unavailable</h1>
+        <p className="mt-3 text-sm text-zinc-400">
+          We could not load this product. Please try again shortly.
+        </p>
+        <Link
+          href="/shop"
+          className="mt-8 inline-block rounded-full bg-red-600 px-6 py-3 text-xs font-semibold uppercase tracking-[0.2em] text-white hover:bg-red-500"
+        >
+          Back to Shop
+        </Link>
+      </section>
+    );
+  }
 
   return (
     <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 bg-[#050507]">
@@ -111,39 +140,34 @@ export default function ProductView({
       </div>
 
       <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
-        {/* Left Gallery Panel */}
+        {/* Left Gallery Panel.
+
+            The thumbnail strip was `[product.image, product.image,
+            product.image]` -- the same photo three times, so clicking a
+            thumbnail appeared broken. The catalog stores one image per
+            product, so one image is shown. Restore the strip when products
+            carry a real image array. */}
         <div className="space-y-4">
           <div className="relative overflow-hidden rounded-modal border border-white/8 bg-black aspect-[4/5] flex items-center justify-center group">
-            {/* Main view with hover zoom simulation */}
             <img
-              src={images[activeThumb]}
+              src={product.image}
               alt={product.name}
               className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110 object-center"
             />
-            {/* Interactive Badge Panel */}
-            <div className="absolute top-4 left-4 flex gap-2">
-              <span className="rounded-full border border-red-500/40 bg-red-500/10 px-3 py-1 text-micro uppercase tracking-widest text-red-400">
-                {product.badge}
-              </span>
-            </div>
-
-            {/* 3D and VR features removed per user request */}
-          </div>
-
-          {/* Thumbnails */}
-          <div className="grid grid-cols-3 gap-4">
-            {images.map((img, idx) => (
-              <button
-                key={idx}
-                type="button"
-                onClick={() => setActiveThumb(idx)}
-                className={`overflow-hidden rounded-2xl border aspect-[4/5] transition ${
-                  activeThumb === idx ? 'border-red-500/40 bg-red-500/10' : 'border-white/8 hover:border-white/10'
-                }`}
-              >
-                <img src={img} alt="thumbnail" className="h-full w-full object-cover object-center" />
-              </button>
-            ))}
+            {product.badge && (
+              <div className="absolute top-4 left-4 flex gap-2">
+                <span className="rounded-full border border-red-500/40 bg-red-500/10 px-3 py-1 text-micro uppercase tracking-widest text-red-400">
+                  {product.badge}
+                </span>
+              </div>
+            )}
+            {soldOut && (
+              <div className="absolute inset-0 flex items-center justify-center bg-black/70">
+                <span className="rounded-full border border-white/20 px-5 py-2 text-xs font-bold uppercase tracking-[0.3em] text-white">
+                  Sold Out
+                </span>
+              </div>
+            )}
           </div>
         </div>
 
@@ -195,28 +219,24 @@ export default function ProductView({
             )}
           </div>
 
-          {/* Color Selector */}
-          <div>
-            <span className="mb-2 block text-label uppercase tracking-widest text-zinc-500 font-semibold">
-              Select Color
-            </span>
-            <div className="flex gap-2">
-              {['Black', 'Charcoal', 'Stone', 'Olive'].map((col) => (
-                <button
-                  key={col}
-                  type="button"
-                  onClick={() => setSelectedColor(col)}
-                  className={`rounded-full border px-4 py-1.5 text-xs uppercase tracking-wider transition ${
-                    selectedColor === col
-                      ? 'border-red-500/40 bg-red-500/10 text-white'
-                      : 'border-white/10 bg-white/3 text-zinc-400 hover:border-white/10'
-                  }`}
-                >
-                  {col}
-                </button>
-              ))}
+          {/* Colour, displayed rather than chosen.
+
+              This was a hardcoded four-option selector unrelated to the
+              catalog: picking "Olive" set the cart line's colour and its
+              lineId, but never resolved a different variant, so the customer
+              was shipped the product's real colour regardless -- and adding
+              two "colours" of one size created two lines pointing at the same
+              variant. A product row carries exactly one colour. */}
+          {product.color && (
+            <div>
+              <span className="mb-2 block text-label uppercase tracking-widest text-zinc-500 font-semibold">
+                Colour
+              </span>
+              <span className="inline-block rounded-full border border-white/10 bg-white/3 px-4 py-1.5 text-xs uppercase tracking-wider text-zinc-300">
+                {product.color}
+              </span>
             </div>
-          </div>
+          )}
 
           {/* Size Selector with AI Size / Guide */}
           <div>
@@ -224,26 +244,60 @@ export default function ProductView({
               <span className="text-label uppercase tracking-widest text-zinc-500 font-semibold">Select Size</span>
               <div className="flex gap-3">
                 <button type="button" onClick={onOpenAiSize} className="text-label tracking-wider text-red-400 hover:text-white uppercase font-bold flex items-center gap-1">
-                  <Scale className="h-3 w-3" /> Size Advisor
+                  <Scale className="h-3 w-3" aria-hidden="true" /> Size Advisor
                 </button>
+                {/* onOpenComparison was passed by ProductClient and destructured
+                    here, but no element ever called it -- the comparison modal
+                    was unreachable from the product page. */}
+                {onOpenComparison && (
+                  <button
+                    type="button"
+                    onClick={onOpenComparison}
+                    className="text-label tracking-wider text-zinc-400 hover:text-white uppercase font-bold flex items-center gap-1"
+                  >
+                    <Eye className="h-3 w-3" aria-hidden="true" /> Compare
+                  </button>
+                )}
               </div>
             </div>
+            {/* Sold-out sizes are disabled here rather than being rejected at
+                checkout. A customer could previously add a size with zero
+                stock, complete the whole form, and only then hit "Only 0 left"
+                -- which the failure screen reported as a declined card. */}
             <div className="flex flex-wrap gap-2">
-              {product.sizes.map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  onClick={() => setSelectedSize(s)}
-                  className={`rounded-xl border h-11 min-w-[44px] px-3 font-semibold text-xs tracking-wider transition ${
-                    selectedSize === s
-                      ? 'border-red-500 bg-red-500/10 text-white shadow-[0_0_10px_rgba(239,68,68,0.2)]'
-                      : 'border-white/10 bg-white/3 text-zinc-400 hover:border-white/10 hover:text-white'
-                  }`}
-                >
-                  {s}
-                </button>
-              ))}
+              {product.sizes.map((s) => {
+                const variant = variantBySize.get(s);
+                const outOfStock = !variant || variant.stockQty <= 0;
+                return (
+                  <button
+                    key={s}
+                    type="button"
+                    disabled={outOfStock}
+                    aria-label={outOfStock ? `Size ${s}, sold out` : `Size ${s}`}
+                    onClick={() => {
+                      setSelectedSize(s);
+                      setAddError('');
+                    }}
+                    className={`relative rounded-xl border h-11 min-w-[44px] px-3 font-semibold text-xs tracking-wider transition ${
+                      outOfStock
+                        ? 'border-white/5 bg-white/3 text-zinc-700 cursor-not-allowed line-through'
+                        : selectedSize === s
+                          ? 'border-red-500 bg-red-500/10 text-white shadow-[0_0_10px_rgba(239,68,68,0.2)]'
+                          : 'border-white/10 bg-white/3 text-zinc-400 hover:border-white/10 hover:text-white'
+                    }`}
+                  >
+                    {s}
+                  </button>
+                );
+              })}
             </div>
+
+            {/* Scarcity, from the real stock count rather than a static label. */}
+            {selectedVariant && selectedVariant.stockQty > 0 && selectedVariant.stockQty <= 5 && (
+              <p className="mt-2 text-label font-semibold text-amber-400">
+                Only {selectedVariant.stockQty} left in size {selectedSize}.
+              </p>
+            )}
           </div>
 
           {/* Quantity and Action CTAs */}
@@ -259,8 +313,13 @@ export default function ProductView({
               <span className="text-sm font-semibold text-white">{qty}</span>
               <button
                 type="button"
-                onClick={() => setQty((q) => q + 1)}
-                className="text-zinc-400 hover:text-white font-bold p-1 text-sm"
+                // Capped at 20 to match the per-line limit the order endpoint
+                // enforces, and at the variant's stock when a size is chosen.
+                onClick={() =>
+                  setQty((q) => Math.min(q + 1, selectedVariant ? Math.min(selectedVariant.stockQty, 20) : 20))
+                }
+                className="text-zinc-400 hover:text-white font-bold p-1 text-sm disabled:opacity-30 disabled:cursor-not-allowed"
+                disabled={selectedVariant ? qty >= Math.min(selectedVariant.stockQty, 20) : qty >= 20}
               >
                 +
               </button>
@@ -268,9 +327,10 @@ export default function ProductView({
             <button
               type="button"
               onClick={handleAddToCart}
-              className="flex-1 rounded-full bg-red-600 h-14 text-xs font-semibold uppercase tracking-[0.3em] text-white transition hover:bg-red-500 hover:shadow-[0_0_20px_rgba(239,68,68,0.3)] flex items-center justify-center gap-2"
+              disabled={soldOut}
+              className="flex-1 rounded-full bg-red-600 h-14 text-xs font-semibold uppercase tracking-[0.3em] text-white transition hover:bg-red-500 hover:shadow-[0_0_20px_rgba(239,68,68,0.3)] flex items-center justify-center gap-2 disabled:cursor-not-allowed disabled:bg-zinc-800 disabled:text-zinc-500 disabled:shadow-none"
             >
-              <ShoppingBag className="h-4.5 w-4.5" /> Add to Cart
+              <ShoppingBag className="h-4.5 w-4.5" /> {soldOut ? 'Sold Out' : 'Add to Cart'}
             </button>
             <button
               type="button"
@@ -281,12 +341,19 @@ export default function ProductView({
             </button>
           </div>
 
+          {/* Replaces the alert() that fired when no size was chosen. */}
+          {addError && (
+            <p role="alert" className="text-xs font-semibold text-red-400">
+              {addError}
+            </p>
+          )}
+
           {/* Shipping & Support badges */}
           <div className="grid gap-4 sm:grid-cols-2 pt-2 border-t border-white/5">
             <div className="flex gap-3 items-center">
               <Truck className="h-5 w-5 text-red-400 shrink-0" />
               <div className="text-xs text-zinc-400 leading-snug">
-                <span>Free delivery over {formatPrice(400000)}</span>
+                <span>Free delivery over {formatPrice(FREE_SHIPPING_THRESHOLD_PAISE)}</span>
                 <span className="block text-label text-zinc-500 mt-0.5">Arriving by <strong className="text-zinc-300">{deliveryDate}</strong></span>
               </div>
             </div>
@@ -304,7 +371,7 @@ export default function ProductView({
             {[
               { title: 'Product Details', copy: product.description },
               { title: 'Fabric specifications', copy: 'Constructed from combed heavyweight cotton. Pre-shrunk loops, double stitched neck ribbing. Ideal for training or street styling.' },
-              { title: 'Shipping & Returns', copy: `Free shipping on orders above ${formatPrice(400000)}. Flat rate ${formatPrice(14900)} shipping fee for orders below. Hassle-free exchanges.` },
+              { title: 'Shipping & Returns', copy: `Free shipping on orders above ${formatPrice(FREE_SHIPPING_THRESHOLD_PAISE)}. Flat rate ${formatPrice(SHIPPING_FEE_PAISE)} shipping fee for orders below. Hassle-free exchanges.` },
             ].map((sec) => (
               <details key={sec.title} className="group rounded-2xl border border-white/8 bg-black/45 p-4">
                 <summary className="flex cursor-pointer list-none items-center justify-between text-xs font-semibold uppercase tracking-wider text-white">
@@ -318,86 +385,18 @@ export default function ProductView({
         </div>
       </div>
 
-      {/* Reviews, Ratings, and Q&A Section */}
-      <div className="mt-12 grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
-        {/* Reviews Lists */}
-        <div className="rounded-modal border border-white/8 bg-white/3 p-6">
-          <h3 className="font-cinzel text-sm uppercase tracking-[0.3em] text-white font-bold mb-4">Verified Customer Reviews</h3>
-          <div className="space-y-4">
-            {reviews.map((rev, idx) => (
-              <div key={idx} className="border-b border-white/5 pb-4 last:border-b-0 space-y-2">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-white">{rev.author}</span>
-                    <div className="flex gap-0.5 text-red-500">
-                      {Array.from({ length: rev.rating }).map((_, i) => (
-                        <Star key={i} className="h-3 w-3 fill-current" />
-                      ))}
-                    </div>
-                  </div>
-                  <span className="text-label text-zinc-500">{rev.date}</span>
-                </div>
-                <p className="text-xs text-zinc-400 leading-relaxed">{rev.comment}</p>
-              </div>
-            ))}
-          </div>
-        </div>
+      {/* The review section was removed, not rebuilt.
 
-        {/* Submit Review Form */}
-        <div className="rounded-modal border border-white/8 bg-white/3 p-6 space-y-4">
-          <h3 className="font-cinzel text-sm uppercase tracking-[0.3em] text-white font-bold">Write a review</h3>
-          {submittedReview ? (
-            <div className="rounded-2xl border border-green-500/25 bg-green-500/10 px-4 py-3 text-xs text-green-200">
-              Review submitted successfully! Thank you for sharing your experience.
-            </div>
-          ) : (
-            <form onSubmit={handleReviewSubmit} className="space-y-3">
-              <div>
-                <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">Your Name</label>
-                <input
-                  type="text"
-                  required
-                  value={newReviewAuthor}
-                  onChange={(e) => setNewReviewAuthor(e.target.value)}
-                  placeholder="e.g. MARCUS A."
-                  className="w-full rounded-xl border border-white/10 bg-black/45 px-3 py-2 text-xs text-white outline-none focus:border-red-500/40"
-                />
-              </div>
-              <div>
-                <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">Rating</label>
-                <select
-                  value={newReviewRating}
-                  onChange={(e) => setNewReviewRating(parseInt(e.target.value))}
-                  className="rounded-xl border border-white/10 bg-black/45 px-3 py-2 text-xs text-white outline-none"
-                >
-                  <option value="5" className="bg-zinc-950">5 Stars (Excellent)</option>
-                  <option value="4" className="bg-zinc-950">4 Stars (Good)</option>
-                  <option value="3" className="bg-zinc-950">3 Stars (Average)</option>
-                  <option value="2" className="bg-zinc-950">2 Stars (Poor)</option>
-                  <option value="1" className="bg-zinc-950">1 Star (Terrible)</option>
-                </select>
-              </div>
-              <div>
-                <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">Your Review</label>
-                <textarea
-                  rows={4}
-                  required
-                  value={newReviewText}
-                  onChange={(e) => setNewReviewText(e.target.value)}
-                  placeholder="Tell us about the fabric weight, sizing fit, and overall quality..."
-                  className="w-full rounded-xl border border-white/10 bg-black/45 px-3 py-2 text-xs text-white outline-none focus:border-red-500/40"
-                />
-              </div>
-              <button
-                type="submit"
-                className="rounded-full bg-red-600 px-5 py-2.5 text-label font-semibold uppercase tracking-wider text-white hover:bg-red-500"
-              >
-                Submit Review
-              </button>
-            </form>
-          )}
-        </div>
-      </div>
+          It rendered two invented testimonials ("DEVIN M.", "KUNAL S.") under
+          the heading "Verified Customer Reviews", and its submit form pushed
+          into component state and told the customer "Review submitted
+          successfully!" while persisting nothing -- the review vanished on
+          refresh. Fabricated reviews presented as verified are a
+          consumer-protection problem, not merely dead code.
+
+          Restoring this needs a reviews table, a write path tied to a
+          verified purchase, and moderation. Until then the page shows no
+          reviews rather than false ones. */}
 
       {/* Recently Viewed Panel */}
       <div className="mt-12 rounded-modal border border-white/8 bg-white/3 p-6">

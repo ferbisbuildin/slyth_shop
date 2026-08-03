@@ -4,6 +4,20 @@ import { safeGetAllProducts, safeGetProductBySlug } from '@/lib/catalog';
 import CatalogUnavailable from '@/components/CatalogUnavailable';
 import ProductClient from '@/components/ProductClient';
 
+/**
+ * Prerendered for speed and crawlability, but revalidated.
+ *
+ * Without this the page is built once and never rebuilt: a price change, a
+ * product deactivation, or a sell-out would keep rendering the build-time
+ * values indefinitely, and the JSON-LD `availability` would advertise
+ * InStock for a sold-out product to search engines. Sixty seconds keeps the
+ * static benefit while bounding how stale the page can be.
+ *
+ * Stock shown here is still a snapshot, which is why priceCart re-reads it
+ * server-side at checkout -- the page is a hint, the order is the truth.
+ */
+export const revalidate = 60;
+
 export async function generateStaticParams() {
   const { products } = await safeGetAllProducts();
   return products.map((p) => ({ slug: p.slug }));
@@ -51,7 +65,7 @@ export default async function ProductPage({ params }) {
       priceCurrency: 'INR',
       price: (product.pricePaise / 100).toFixed(2),
       availability:
-        product.stock === 'Sold out'
+        (product.variants ?? []).every((v) => v.stockQty <= 0)
           ? 'https://schema.org/OutOfStock'
           : 'https://schema.org/InStock',
     },

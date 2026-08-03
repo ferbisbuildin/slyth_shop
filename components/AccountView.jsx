@@ -1,480 +1,332 @@
 'use client';
-import React, { useState } from 'react';
-import { PackageCheck, MapPin, CreditCard, Bell, ChevronRight, User, Award, ExternalLink, RefreshCw } from 'lucide-react';
-import { formatPrice } from '@/utils/format';
-const userAvatar = '/images/user_avatar.png';
-const slythOriginal = '/images/slyth_original.png';
-const liftersClub = '/images/lifters_club.png';
-const ridersClub = '/images/riders_club.png';
 
-const initialOrders = [
-  {
-    id: '1024',
-    date: '2026-06-15',
-    status: 'Delivered',
-    totalPaise: 349900,
-    items: [{ id: 2, name: 'Iron Club Heavy Hoodie', pricePaise: 349900, image: liftersClub, qty: 1 }],
-  },
-  {
-    id: '1021',
-    date: '2026-05-22',
-    status: 'Delivered',
-    totalPaise: 359800,
-    items: [
-      { id: 1, name: 'Snakeprint Oversized Tee', pricePaise: 189900, image: slythOriginal, qty: 1 },
-      { id: 3, name: 'Riders Club Relaxed Tee', pricePaise: 169900, image: ridersClub, qty: 1 },
-    ],
-  },
+import { useActionState, useState } from 'react';
+import { PackageCheck, User, Award, RefreshCw, ChevronRight, Heart } from 'lucide-react';
+
+import { formatPrice } from '@/utils/format';
+import { updateProfileName } from '@/app/(shop)/account/actions';
+
+/**
+ * The customer's account.
+ *
+ * Everything here used to be invented: `initialOrders` held two fabricated
+ * orders, the profile was hardcoded to "Vardaan Agarwal / vardaan@slyth.com",
+ * and there were mock saved addresses and a mock saved Visa. Every signed-in
+ * customer saw the same stranger's identity and order history.
+ *
+ * What remains is only what the database can actually answer: the real profile
+ * from `profiles`, and real orders read under the user's own session (so RLS,
+ * not this component, decides what they may see).
+ *
+ * Deliberately removed rather than re-implemented:
+ *   - Saved cards. We are PCI SAQ-A precisely because card details never touch
+ *     this origin; PhonePe's hosted page holds them. A "saved cards" screen
+ *     here would either be a lie or a compliance problem.
+ *   - Saved addresses. There is no addresses table; the form wrote to component
+ *     state and lost everything on refresh.
+ *   - Loyalty tier and points. There is no loyalty system, and showing someone
+ *     "1,420 pts" they cannot spend is worse than showing nothing.
+ */
+
+const TABS = [
+  { label: 'Overview', icon: <Award className="h-4 w-4" aria-hidden="true" /> },
+  { label: 'Orders', icon: <PackageCheck className="h-4 w-4" aria-hidden="true" /> },
+  { label: 'Profile', icon: <User className="h-4 w-4" aria-hidden="true" /> },
 ];
 
-export default function AccountView({ onNavigate, onReorderItems, wishlistCount }) {
-  const [activeSubTab, setActiveSubTab] = useState('Dashboard');
-  const [orders, setOrders] = useState(initialOrders);
+/** Customer-facing wording for an order status. */
+const STATUS_LABEL = {
+  CREATED: 'Awaiting payment',
+  PENDING_PAYMENT: 'Awaiting payment',
+  PAID: 'Confirmed',
+  COD_CONFIRMED: 'Confirmed (Cash on Delivery)',
+  FULFILLED: 'Dispatched',
+  FAILED: 'Payment failed',
+  EXPIRED: 'Expired',
+  CANCELLED: 'Cancelled',
+  REFUNDED: 'Refunded',
+};
 
-  // Profile forms
-  const [profName, setProfName] = useState('Vardaan Agarwal');
-  const [profEmail, setProfEmail] = useState('vardaan@slyth.com');
-  const [profMsg, setProfMsg] = useState('');
+const STATUS_TONE = {
+  PAID: 'text-green-400',
+  COD_CONFIRMED: 'text-green-400',
+  FULFILLED: 'text-green-400',
+  FAILED: 'text-red-400',
+  EXPIRED: 'text-red-400',
+  CANCELLED: 'text-red-400',
+  REFUNDED: 'text-amber-400',
+};
 
-  // Address forms
-  const [addresses, setAddresses] = useState([
-    { id: 1, primary: true, name: 'Vardaan Agarwal', text: 'C-24, Sector 62, Noida, Uttar Pradesh - 201301', phone: '+91 98765 43210' },
-  ]);
-  const [newAddrText, setNewAddrText] = useState('');
-  const [newAddrPhone, setNewAddrPhone] = useState('');
+export default function AccountView({ profile, orders = [], onNavigate, onReorderItems, wishlistCount }) {
+  const [activeTab, setActiveTab] = useState('Overview');
+  const [profileState, profileAction, profilePending] = useActionState(updateProfileName, null);
 
-  // Cards state
-  const [cards, setCards] = useState([
-    { id: 1, brand: 'Visa', last4: '4829', holder: 'VARDAAN AGARWAL' },
-  ]);
-  const [newCardNo, setNewCardNo] = useState('');
-  const [newCardHolder, setNewCardHolder] = useState('');
-
-  const handleProfileSubmit = (e) => {
-    e.preventDefault();
-    setProfMsg('Profile details updated successfully!');
-    setTimeout(() => setProfMsg(''), 4000);
-  };
-
-  const handleAddAddress = (e) => {
-    e.preventDefault();
-    if (!newAddrText) return;
-    setAddresses((prev) => [
-      ...prev,
-      { id: Date.now(), primary: false, name: profName, text: newAddrText, phone: newAddrPhone },
-    ]);
-    setNewAddrText('');
-    setNewAddrPhone('');
-  };
-
-  const handleAddCard = (e) => {
-    e.preventDefault();
-    if (newCardNo.length < 4) return;
-    setCards((prev) => [
-      ...prev,
-      { id: Date.now(), brand: 'Mastercard', last4: newCardNo.slice(-4), holder: newCardHolder.toUpperCase() },
-    ]);
-    setNewCardNo('');
-    setNewCardHolder('');
-  };
-
-  const handleReorder = (orderItems) => {
-    onReorderItems(orderItems);
-    alert('Items from this order have been added back to your cart!');
-    onNavigate('cart');
-  };
+  const displayName = profile?.fullName?.trim() || profile?.email?.split('@')[0] || 'Your account';
 
   return (
-    <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 bg-[#050507]">
-      {/* Header */}
+    <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <div className="mb-10 text-left">
         <span className="font-cinzel text-label tracking-[0.3em] text-red-400 uppercase font-bold block mb-1">
           Profile Hub
         </span>
-        <h2 className="font-gothic text-3xl md:text-5xl uppercase tracking-wide text-white">User Account</h2>
+        <h1 className="font-gothic text-3xl md:text-5xl uppercase tracking-wide text-white">Your Account</h1>
         <p className="mt-2 text-sm text-zinc-400 max-w-xl">
-          Manage shipping profiles, check loyalty tiers, view order tracking logs, and update credentials.
+          Review your orders and keep your details up to date.
         </p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
-        {/* Navigation Sidebar */}
         <aside className="rounded-modal border border-white/8 bg-white/3 p-5 h-fit space-y-5">
-          <div className="flex items-center gap-4 border-b border-white/5 pb-5">
-            <div className="relative">
-              <img src={userAvatar} alt="Avatar" className="h-14 w-14 rounded-full border border-white/10 object-cover" />
-              <span className="absolute bottom-0 right-0 h-4 w-4 rounded-full border-2 border-[#09090c] bg-red-500"></span>
-            </div>
-            <div>
-              <p className="font-semibold text-white truncate max-w-[140px]">{profName}</p>
-              <span className="text-label tracking-widest text-zinc-500 uppercase">Slyth VIP</span>
-            </div>
+          <div className="border-b border-white/5 pb-5">
+            <p className="font-semibold text-white break-words">{displayName}</p>
+            <span className="text-label tracking-widest text-zinc-500 break-all">{profile?.email}</span>
           </div>
 
-          <div className="space-y-1.5 text-xs sm:text-sm text-zinc-300">
-            {[
-              { label: 'Dashboard', icon: <Award className="h-4 w-4" /> },
-              { label: 'Profile Settings', icon: <User className="h-4 w-4" /> },
-              { label: 'Delivery Addresses', icon: <MapPin className="h-4 w-4" /> },
-              { label: 'Order History', icon: <PackageCheck className="h-4 w-4" /> },
-              { label: 'Saved Cards', icon: <CreditCard className="h-4 w-4" /> },
-              { label: 'Notifications', icon: <Bell className="h-4 w-4" /> },
-            ].map((sub) => (
+          <nav className="space-y-1.5 text-xs sm:text-sm text-zinc-300">
+            {TABS.map((tab) => (
               <button
-                key={sub.label}
+                key={tab.label}
                 type="button"
-                onClick={() => setActiveSubTab(sub.label)}
+                onClick={() => setActiveTab(tab.label)}
+                aria-current={activeTab === tab.label ? 'page' : undefined}
                 className={`flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left transition ${
-                  activeSubTab === sub.label
+                  activeTab === tab.label
                     ? 'border border-red-500/40 bg-red-500/10 text-white font-semibold'
                     : 'border border-transparent text-zinc-400 hover:bg-white/5 hover:text-white'
                 }`}
               >
-                {sub.icon}
-                <span className="flex-1">{sub.label}</span>
-                <ChevronRight className="h-3.5 w-3.5 text-zinc-500" />
+                {tab.icon}
+                <span className="flex-1">{tab.label}</span>
+                <ChevronRight className="h-3.5 w-3.5 text-zinc-500" aria-hidden="true" />
               </button>
             ))}
-          </div>
+          </nav>
         </aside>
 
-        {/* Dynamic Inner Tab View */}
         <div className="space-y-6">
-          {/* TAB: Dashboard */}
-          {activeSubTab === 'Dashboard' && (
+          {activeTab === 'Overview' && (
             <div className="space-y-6 animate-fade-in">
-              {/* Loyalty Tier widgets */}
-              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                <div className="rounded-modal border border-white/8 bg-white/3 p-6 flex flex-col justify-between h-40">
-                  <div>
-                    <span className="text-label uppercase tracking-wider text-zinc-500 block">Active Tier</span>
-                    <h4 className="text-2xl font-bold font-gothic text-red-500 filter drop-shadow-[0_0_10px_rgba(239,68,68,0.4)] uppercase mt-2">
-                      SILVER ATHLETE
-                    </h4>
-                  </div>
-                  <p className="text-label text-zinc-400">Unlock Bronze and Gold tiers by securing drop orders.</p>
-                </div>
+              <div className="grid gap-6 sm:grid-cols-2">
+                <StatCard label="Orders Placed" value={String(orders.length)}>
+                  {orders.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('Orders')}
+                      className="text-xs text-red-400 hover:text-white uppercase tracking-wider font-semibold self-start"
+                    >
+                      View orders
+                    </button>
+                  )}
+                </StatCard>
 
-                <div className="rounded-modal border border-white/8 bg-white/3 p-6 flex flex-col justify-between h-40">
-                  <div>
-                    <span className="text-label uppercase tracking-wider text-zinc-500 block">Loyalty Points</span>
-                    <h4 className="text-3xl font-bold text-white mt-2">1,420 <span className="text-xs text-zinc-500">pts</span></h4>
-                  </div>
-                  <div className="space-y-1">
-                    <div className="h-1 w-full bg-zinc-800 rounded-full overflow-hidden">
-                      <div className="h-full bg-red-500" style={{ width: '71%' }}></div>
-                    </div>
-                    <span className="text-label text-zinc-500 block text-right">580 pts to next level</span>
-                  </div>
-                </div>
-
-                <div className="rounded-modal border border-white/8 bg-white/3 p-6 flex flex-col justify-between h-40">
-                  <div>
-                    <span className="text-label uppercase tracking-wider text-zinc-500 block">Wishlist Items</span>
-                    <h4 className="text-3xl font-bold text-white mt-2">{wishlistCount} Saved</h4>
-                  </div>
+                <StatCard label="Wishlist Items" value={`${wishlistCount} Saved`}>
                   <button
                     type="button"
                     onClick={() => onNavigate('wishlist')}
-                    className="text-xs text-red-400 hover:text-white uppercase tracking-wider font-semibold self-start"
+                    className="flex items-center gap-1.5 text-xs text-red-400 hover:text-white uppercase tracking-wider font-semibold self-start"
                   >
-                    View wishlist
+                    <Heart className="h-3.5 w-3.5" aria-hidden="true" /> View wishlist
                   </button>
-                </div>
+                </StatCard>
               </div>
 
-              {/* Quick links & summary */}
               <div className="rounded-modal border border-white/8 bg-white/3 p-6 sm:p-8 space-y-4">
-                <h3 className="font-cinzel text-xs uppercase tracking-[0.2em] text-white font-bold pb-2 border-b border-white/5">
-                  Recent Activities & Rewards
-                </h3>
-                <div className="space-y-3 text-xs text-zinc-400 leading-relaxed">
-                  <div className="flex gap-2 items-start">
-                    <span className="h-1.5 w-1.5 rounded-full bg-red-500 mt-1.5"></span>
-                    <p>Verified Voucher Unlocked: Code <strong className="text-white">SLYTHVIP10</strong> ready. Use at checkout for 10% off.</p>
-                  </div>
-                  <div className="flex gap-2 items-start">
-                    <span className="h-1.5 w-1.5 rounded-full bg-zinc-700 mt-1.5"></span>
-                    <p>Order #1024 delivered successfully on June 18. Reorder drop pieces quickly in Order History tab.</p>
-                  </div>
-                </div>
+                <h2 className="font-cinzel text-xs uppercase tracking-[0.2em] text-white font-bold pb-2 border-b border-white/5">
+                  Most Recent Order
+                </h2>
+                {orders.length === 0 ? (
+                  <EmptyOrders onNavigate={onNavigate} />
+                ) : (
+                  <OrderRow order={orders[0]} onReorderItems={onReorderItems} onNavigate={onNavigate} />
+                )}
               </div>
             </div>
           )}
 
-          {/* TAB: Profile Settings */}
-          {activeSubTab === 'Profile Settings' && (
-            <div className="rounded-panel border border-white/8 bg-white/3 p-6 sm:p-8 space-y-5 animate-fade-in">
-              <h3 className="font-cinzel text-xs uppercase tracking-[0.2em] text-white font-bold pb-2 border-b border-white/5">
-                Profile Credentials
-              </h3>
-              {profMsg && (
-                <div className="rounded-2xl border border-green-500/25 bg-green-500/10 px-4 py-3 text-xs text-green-200">
-                  {profMsg}
+          {activeTab === 'Orders' && (
+            <div className="rounded-modal border border-white/8 bg-white/3 p-6 sm:p-8 space-y-5 animate-fade-in">
+              <h2 className="font-cinzel text-xs uppercase tracking-[0.2em] text-white font-bold pb-2 border-b border-white/5">
+                Order History
+              </h2>
+              {orders.length === 0 ? (
+                <EmptyOrders onNavigate={onNavigate} />
+              ) : (
+                <div className="space-y-5">
+                  {orders.map((order) => (
+                    <OrderRow
+                      key={order.merchantOrderId}
+                      order={order}
+                      onReorderItems={onReorderItems}
+                      onNavigate={onNavigate}
+                    />
+                  ))}
                 </div>
               )}
-              <form onSubmit={handleProfileSubmit} className="space-y-4">
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div>
-                    <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">User Name</label>
-                    <input
-                      type="text"
-                      required
-                      value={profName}
-                      onChange={(e) => setProfName(e.target.value)}
-                      className="w-full rounded-xl border border-white/10 bg-black/45 px-3.5 py-3 text-xs sm:text-sm text-white outline-none focus:border-red-500/40"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">Email Address</label>
-                    <input
-                      type="email"
-                      required
-                      value={profEmail}
-                      onChange={(e) => setProfEmail(e.target.value)}
-                      className="w-full rounded-xl border border-white/10 bg-black/45 px-3.5 py-3 text-xs sm:text-sm text-white outline-none focus:border-red-500/40"
-                    />
-                  </div>
-                  <div className="sm:col-span-2">
-                    <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">Change Password</label>
-                    <input
-                      type="password"
-                      placeholder="••••••••••••"
-                      className="w-full rounded-xl border border-white/10 bg-black/45 px-3.5 py-3 text-xs sm:text-sm text-white outline-none"
-                    />
-                  </div>
+            </div>
+          )}
+
+          {activeTab === 'Profile' && (
+            <div className="rounded-modal border border-white/8 bg-white/3 p-6 sm:p-8 space-y-5 animate-fade-in">
+              <h2 className="font-cinzel text-xs uppercase tracking-[0.2em] text-white font-bold pb-2 border-b border-white/5">
+                Profile Settings
+              </h2>
+
+              <form action={profileAction} className="space-y-4 max-w-md">
+                <div>
+                  <label
+                    htmlFor="acct-name"
+                    className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold"
+                  >
+                    Full Name
+                  </label>
+                  <input
+                    id="acct-name"
+                    name="fullName"
+                    type="text"
+                    required
+                    maxLength={80}
+                    defaultValue={profile?.fullName ?? ''}
+                    className="w-full rounded-xl border border-white/10 bg-black/45 px-3.5 py-3 text-xs sm:text-sm text-white outline-none focus:border-red-500/40"
+                  />
                 </div>
+
+                <div>
+                  <label
+                    htmlFor="acct-email"
+                    className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold"
+                  >
+                    Email
+                  </label>
+                  {/* Read-only: changing a sign-in address needs a
+                      re-verification flow, and a field that silently discards
+                      what you type is worse than one that says it cannot. */}
+                  <input
+                    id="acct-email"
+                    type="email"
+                    value={profile?.email ?? ''}
+                    readOnly
+                    className="w-full rounded-xl border border-white/10 bg-black/20 px-3.5 py-3 text-xs sm:text-sm text-zinc-500 outline-none cursor-not-allowed"
+                  />
+                  <p className="mt-1 text-micro text-zinc-600">
+                    Contact support to change the email on your account.
+                  </p>
+                </div>
+
                 <button
                   type="submit"
-                  className="rounded-full bg-red-600 px-6 py-3 text-xs font-semibold uppercase tracking-wider text-white hover:bg-red-500"
+                  disabled={profilePending}
+                  className="rounded-full bg-red-600 px-6 py-3 text-xs font-semibold uppercase tracking-wider text-white hover:bg-red-500 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  Save Settings
+                  {profilePending ? 'Saving…' : 'Save Changes'}
                 </button>
+
+                {profileState?.error && (
+                  <p role="alert" className="text-label text-red-400 font-semibold">
+                    {profileState.error}
+                  </p>
+                )}
+                {profileState?.success && (
+                  <p className="text-label text-green-400 font-semibold">{profileState.success}</p>
+                )}
               </form>
-            </div>
-          )}
-
-          {/* TAB: Delivery Addresses */}
-          {activeSubTab === 'Delivery Addresses' && (
-            <div className="space-y-6 animate-fade-in">
-              <div className="rounded-panel border border-white/8 bg-white/3 p-6 sm:p-8 space-y-4">
-                <h3 className="font-cinzel text-xs uppercase tracking-[0.2em] text-white font-bold pb-2 border-b border-white/5">
-                  Saved Address Profiles
-                </h3>
-                <div className="space-y-3">
-                  {addresses.map((addr) => (
-                    <div key={addr.id} className="rounded-2xl border border-white/8 bg-black/45 p-4 relative flex justify-between gap-4">
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <strong className="text-white text-xs">{addr.name}</strong>
-                          {addr.primary && (
-                            <span className="rounded bg-red-500/10 border border-red-500/40 text-micro uppercase tracking-wider text-red-400 px-1.5 py-0.5">
-                              Primary
-                            </span>
-                          )}
-                        </div>
-                        <p className="text-xs text-zinc-400 mt-2 leading-relaxed">{addr.text}</p>
-                        <p className="text-label text-zinc-500 mt-1">Phone: {addr.phone}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Add address form */}
-              <div className="rounded-panel border border-white/8 bg-white/3 p-6 sm:p-8 space-y-4">
-                <h3 className="font-cinzel text-xs uppercase tracking-[0.2em] text-white font-bold">Add Address Profile</h3>
-                <form onSubmit={handleAddAddress} className="space-y-4">
-                  <div>
-                    <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">Street Details</label>
-                    <input
-                      type="text"
-                      required
-                      value={newAddrText}
-                      onChange={(e) => setNewAddrText(e.target.value)}
-                      placeholder="e.g. C-24 Noida Uttar Pradesh"
-                      className="w-full rounded-xl border border-white/10 bg-black/45 px-3.5 py-3 text-xs sm:text-sm text-white outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">Contact Phone</label>
-                    <input
-                      type="tel"
-                      value={newAddrPhone}
-                      onChange={(e) => setNewAddrPhone(e.target.value)}
-                      placeholder="e.g. +91 98765 43210"
-                      className="w-full rounded-xl border border-white/10 bg-black/45 px-3.5 py-3 text-xs sm:text-sm text-white outline-none"
-                    />
-                  </div>
-                  <button
-                    type="submit"
-                    className="rounded-full bg-white px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-black hover:bg-zinc-200"
-                  >
-                    Add Address
-                  </button>
-                </form>
-              </div>
-            </div>
-          )}
-
-          {/* TAB: Order History */}
-          {activeSubTab === 'Order History' && (
-            <div className="rounded-panel border border-white/8 bg-white/3 p-6 sm:p-8 space-y-4 animate-fade-in">
-              <h3 className="font-cinzel text-xs uppercase tracking-[0.2em] text-white font-bold pb-2 border-b border-white/5">
-                Order History Records
-              </h3>
-
-              {orders.length === 0 ? (
-                <p className="text-xs text-zinc-500">No order history found.</p>
-              ) : (
-                <div className="space-y-4">
-                  {orders.map((ord) => (
-                    <div key={ord.id} className="rounded-2xl border border-white/8 bg-black/45 p-4 sm:p-5 space-y-4">
-                      {/* Top stats info */}
-                      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/5 pb-3 text-xs text-zinc-400">
-                        <div>
-                          <span>Order ID: </span>
-                          <strong className="text-white">#{ord.id}</strong>
-                        </div>
-                        <div>
-                          <span>Date: </span>
-                          <strong className="text-white">{ord.date}</strong>
-                        </div>
-                        <div>
-                          <span>Status: </span>
-                          <span className="rounded-full bg-green-500/10 border border-green-500/20 px-2 py-0.5 text-micro uppercase tracking-wider text-green-300">
-                            {ord.status}
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Items */}
-                      <div className="space-y-3">
-                        {ord.items.map((item, idx) => (
-                          <div key={idx} className="flex gap-4 items-center justify-between">
-                            <div className="flex gap-3 items-center">
-                              <img src={item.image} alt={item.name} className="h-12 w-10 rounded-lg object-cover bg-black border border-white/5" />
-                              <div>
-                                <p className="text-xs font-semibold text-white uppercase tracking-wider">{item.name}</p>
-                                <span className="text-label text-zinc-500">Qty: {item.qty} · Size: M</span>
-                              </div>
-                            </div>
-                            <span className="text-xs text-white font-semibold">{formatPrice(item.pricePaise * item.qty)}</span>
-                          </div>
-                        ))}
-                      </div>
-
-                      {/* Bottom Total / Reorder Action */}
-                      <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-white/5">
-                        <div className="text-xs text-zinc-400">
-                          <span>Total Amount Paid: </span>
-                          <strong className="text-red-400 font-bold">{formatPrice(ord.totalPaise)}</strong>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => handleReorder(ord.items)}
-                          className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-label font-semibold uppercase tracking-wider text-black hover:bg-zinc-200"
-                        >
-                          <RefreshCw className="h-3.5 w-3.5" /> Reorder Items
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* TAB: Saved Cards */}
-          {activeSubTab === 'Saved Cards' && (
-            <div className="space-y-6 animate-fade-in">
-              <div className="rounded-panel border border-white/8 bg-white/3 p-6 sm:p-8 space-y-4">
-                <h3 className="font-cinzel text-xs uppercase tracking-[0.2em] text-white font-bold pb-2 border-b border-white/5">
-                  Saved Credit / Debit Cards
-                </h3>
-                <div className="grid gap-4 sm:grid-cols-2">
-                  {cards.map((c) => (
-                    <div key={c.id} className="rounded-2xl border border-white/8 bg-[linear-gradient(135deg,_rgba(255,255,255,0.06),_rgba(255,255,255,0.01))] p-5 space-y-4 shadow-lg text-white">
-                      <div className="flex justify-between items-center text-xs tracking-widest text-zinc-400 font-semibold uppercase">
-                        <span>{c.brand} Card</span>
-                        <span>••••</span>
-                      </div>
-                      <h4 className="text-lg font-bold font-mono tracking-widest pt-2 text-zinc-300">
-                        •••• •••• •••• {c.last4}
-                      </h4>
-                      <div className="pt-2 flex justify-between items-center text-label text-zinc-500 uppercase tracking-wider">
-                        <span>Card Holder</span>
-                        <strong className="text-zinc-300 font-semibold">{c.holder}</strong>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Add Card Form */}
-              <div className="rounded-panel border border-white/8 bg-white/3 p-6 sm:p-8 space-y-4">
-                <h3 className="font-cinzel text-xs uppercase tracking-[0.2em] text-white font-bold">Register Saved Card</h3>
-                <form onSubmit={handleAddCard} className="space-y-4">
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <div>
-                      <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">Card Number</label>
-                      <input
-                        type="text"
-                        required
-                        value={newCardNo}
-                        onChange={(e) => setNewCardNo(e.target.value)}
-                        placeholder="xxxx xxxx xxxx xxxx"
-                        className="w-full rounded-xl border border-white/10 bg-black/45 px-3.5 py-3 text-xs sm:text-sm text-white outline-none"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">Holder Name</label>
-                      <input
-                        type="text"
-                        required
-                        value={newCardHolder}
-                        onChange={(e) => setNewCardHolder(e.target.value)}
-                        placeholder="e.g. Vardaan Agarwal"
-                        className="w-full rounded-xl border border-white/10 bg-black/45 px-3.5 py-3 text-xs sm:text-sm text-white outline-none"
-                      />
-                    </div>
-                  </div>
-                  <button
-                    type="submit"
-                    className="rounded-full bg-white px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-black hover:bg-zinc-200"
-                  >
-                    Save Card Credentials
-                  </button>
-                </form>
-              </div>
-            </div>
-          )}
-
-          {/* TAB: Notifications */}
-          {activeSubTab === 'Notifications' && (
-            <div className="rounded-panel border border-white/8 bg-white/3 p-6 sm:p-8 space-y-4 animate-fade-in">
-              <h3 className="font-cinzel text-xs uppercase tracking-[0.2em] text-white font-bold pb-2 border-b border-white/5">
-                Notification Subscriptions
-              </h3>
-              <div className="space-y-3">
-                {[
-                  { title: 'New Drop Alerts', desc: 'Receive priority access links to new collection drops 1 hour before general release.' },
-                  { title: 'Restock Warnings', desc: 'Get automated emails if items inside your wishlist or cart are back in stock.' },
-                  { title: 'Delivery Timeline updates', desc: 'SMS logs charting pack, dispatch, transit, and delivery updates.' },
-                ].map((not) => (
-                  <label key={not.title} className="flex gap-4 rounded-xl border border-white/5 bg-black/45 p-4 cursor-pointer hover:border-white/10 transition">
-                    <input type="checkbox" defaultChecked className="rounded border-white/10 bg-black/45 text-red-400 focus:ring-0 mt-0.5" />
-                    <div>
-                      <strong className="text-white text-xs block uppercase tracking-wider">{not.title}</strong>
-                      <span className="text-label text-zinc-400 leading-normal block mt-1">{not.desc}</span>
-                    </div>
-                  </label>
-                ))}
-              </div>
             </div>
           )}
         </div>
       </div>
     </section>
+  );
+}
+
+function StatCard({ label, value, children }) {
+  return (
+    <div className="rounded-modal border border-white/8 bg-white/3 p-6 flex flex-col justify-between h-40">
+      <div>
+        <span className="text-label uppercase tracking-wider text-zinc-500 block">{label}</span>
+        <p className="text-3xl font-bold text-white mt-2">{value}</p>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function EmptyOrders({ onNavigate }) {
+  return (
+    <div className="text-center py-8">
+      <PackageCheck className="mx-auto h-10 w-10 text-zinc-700" aria-hidden="true" />
+      <p className="mt-3 text-sm text-zinc-400">You have not placed any orders yet.</p>
+      <button
+        type="button"
+        onClick={() => onNavigate('shop')}
+        className="mt-5 rounded-full bg-red-600 px-6 py-3 text-xs font-semibold uppercase tracking-[0.2em] text-white hover:bg-red-500"
+      >
+        Start Shopping
+      </button>
+    </div>
+  );
+}
+
+function OrderRow({ order, onReorderItems, onNavigate }) {
+  const reorderable = order.items.filter((i) => i.variantId);
+
+  return (
+    <div className="rounded-2xl border border-white/8 bg-black/30 p-5 space-y-4">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-white/5 pb-3">
+        <div>
+          <p className="font-mono text-label tracking-widest text-zinc-500 break-all">
+            {order.merchantOrderId}
+          </p>
+          <p className="mt-1 text-xs text-zinc-400">
+            {new Date(order.placedAt).toLocaleDateString('en-IN', {
+              day: 'numeric',
+              month: 'long',
+              year: 'numeric',
+            })}
+          </p>
+        </div>
+        <div className="text-right">
+          <p className={`text-xs font-bold uppercase ${STATUS_TONE[order.status] ?? 'text-zinc-400'}`}>
+            {STATUS_LABEL[order.status] ?? order.status}
+          </p>
+          <p className="mt-1 text-sm font-bold text-white">{formatPrice(order.totalPaise)}</p>
+        </div>
+      </div>
+
+      <div className="space-y-2">
+        {order.items.map((item, idx) => (
+          <div
+            key={`${order.merchantOrderId}-${idx}`}
+            className="flex justify-between items-center text-xs text-zinc-400"
+          >
+            <span>
+              {item.name}
+              {item.size ? <span className="text-zinc-600"> · {item.size}</span> : null}
+              <strong className="text-zinc-500"> × {item.qty}</strong>
+            </span>
+            <span className="text-white font-semibold">
+              {formatPrice(item.pricePaise * item.qty)}
+            </span>
+          </div>
+        ))}
+      </div>
+
+      <div className="flex flex-wrap gap-2 pt-1">
+        <button
+          type="button"
+          onClick={() => onNavigate('tracking', { trackingNum: order.merchantOrderId })}
+          className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-label font-semibold uppercase tracking-wider text-zinc-300 hover:text-white"
+        >
+          Track
+        </button>
+        {reorderable.length > 0 && (
+          <button
+            type="button"
+            onClick={() => onReorderItems(reorderable)}
+            className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-label font-semibold uppercase tracking-wider text-zinc-300 hover:text-white"
+          >
+            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" /> Reorder
+          </button>
+        )}
+      </div>
+    </div>
   );
 }

@@ -5,16 +5,19 @@ import Link from 'next/link';
 import { X, ShoppingBag, Trash2, CreditCard } from 'lucide-react';
 
 import Price from './ui/Price';
-import { taxPaise } from '@/lib/shipping';
+import { taxPaise, shippingPaise } from '@/lib/shipping';
 import { useCart, useUI } from './providers';
 
 export default function SlideCartDrawer() {
   const { cartDrawerOpen, closeCartDrawer } = useUI();
-  const { items, subtotalPaise, updateQty, removeItem } = useCart();
+  const { items, count, subtotalPaise, updateQty, removeItem } = useCart();
 
-  // Shared with the cart, checkout, and server so every surface agrees.
+  // Shipping was missing from this total, so the drawer showed a figure up to
+  // ₹49 below what the cart page and checkout showed for the same basket --
+  // three surfaces, three answers. Both now come from lib/shipping.js.
   const taxesPaise = useMemo(() => taxPaise(subtotalPaise), [subtotalPaise]);
-  const totalPaise = subtotalPaise + taxesPaise;
+  const shippingFeePaise = useMemo(() => shippingPaise(subtotalPaise), [subtotalPaise]);
+  const totalPaise = subtotalPaise + taxesPaise + shippingFeePaise;
 
   // Escape closes the drawer. It previously had no keyboard dismissal at all.
   useEffect(() => {
@@ -53,7 +56,9 @@ export default function SlideCartDrawer() {
             <span className="font-cinzel text-micro font-bold uppercase tracking-[0.3em] text-red-400">
               Slyth Bag
             </span>
-            <h2 className="mt-1 text-xl font-bold uppercase text-white">Your Cart ({items.length})</h2>
+            {/* `count` sums quantities; `items.length` counted lines, so a
+                single line of qty 5 read "Your Cart (1)". */}
+            <h2 className="mt-1 text-xl font-bold uppercase text-white">Your Cart ({count})</h2>
           </div>
           <button
             type="button"
@@ -143,6 +148,14 @@ export default function SlideCartDrawer() {
               <span>Taxes (GST)</span>
               <Price paise={taxesPaise} className="text-white" />
             </div>
+            <div className="flex justify-between">
+              <span>Shipping</span>
+              {shippingFeePaise === 0 ? (
+                <span className="font-semibold text-green-400">FREE</span>
+              ) : (
+                <Price paise={shippingFeePaise} className="text-white" />
+              )}
+            </div>
             <div className="flex justify-between border-t border-white/5 pt-2 font-bold text-white">
               <span>Estimated Total</span>
               <Price paise={totalPaise} className="text-sm font-bold text-red-400" />
@@ -158,7 +171,10 @@ export default function SlideCartDrawer() {
                 items.length === 0 ? 'pointer-events-none opacity-40' : ''
               }`}
             >
-              <CreditCard className="h-4 w-4" aria-hidden="true" /> Place Order
+              {/* This is a link to the checkout form, not a purchase. Labelling
+                  it "Place Order" with a card icon promised a one-click buy and
+                  made cautious customers avoid mere navigation. */}
+              <CreditCard className="h-4 w-4" aria-hidden="true" /> Checkout
             </Link>
             <Link
               href="/cart"

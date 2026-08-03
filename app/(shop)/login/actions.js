@@ -6,6 +6,7 @@ import { headers } from 'next/headers';
 
 import { createSSRClient } from '@/lib/supabase/ssr';
 import { check } from '@/lib/rate-limit';
+import { absoluteUrl } from '@/lib/site-url';
 
 /**
  * Email/password auth as Server Actions.
@@ -83,10 +84,13 @@ export async function signUp(_prevState, formData) {
   }
 
   const supabase = await createSSRClient();
-  const { error } = await supabase.auth.signUp({
+  const { data, error } = await supabase.auth.signUp({
     email,
     password,
-    options: { data: { full_name: fullName } },
+    options: {
+      data: { full_name: fullName },
+      emailRedirectTo: absoluteUrl('/auth/callback?next=/account'),
+    },
   });
 
   if (error) {
@@ -97,10 +101,90 @@ export async function signUp(_prevState, formData) {
     return { error: 'Could not create your account. Check your details and try again.' };
   }
 
+  // With email confirmation enabled, signUp returns a user but no session.
+  // Redirecting to /account then sent the customer to a page they were not
+  // signed in to, with nothing telling them to check their inbox.
+  if (!data.session) {
+    return {
+      success:
+        'Check your email to confirm your account. The link expires in an hour.',
+    };
+  }
+
   // A profiles row is created by the on_auth_user_created trigger, with
   // is_admin = false. Nothing here can grant admin, by design.
   revalidatePath('/', 'layout');
   redirect('/account');
+}
+
+/**
+ * Send a password-reset email.
+ *
+ * There was no reset path at all: a customer who forgot their password was
+ * locked out permanently, with no way back into their account or order history.
+ *
+ * Always reports success, even for an address with no account. Saying "no such
+ * user" would turn this form into the account-enumeration oracle that signIn
+ * deliberately avoids being.
+ */
+export async function requestPasswordReset(_prevState, formData) {
+  const limit = check(await clientKey('reset'), { limit: 5, windowMs: 15 * 60_000 });
+  if (!limit.ok) {
+    return { error: 'Too many attempts. Please wait a few minutes and try again.' };
+  }
+
+  const email = String(formData.get('email') ?? '').trim();
+  if (!email) return { error: 'Enter your email address.' };
+
+  const supabase = await createSSRClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: absoluteUrl('/auth/callback?next=/account/password'),
+  });
+
+  if (error) {
+    // Logged, not surfaced: the response must not differ between a known and
+    // an unknown address.
+    console.error('[requestPasswordReset]', error.message);
+  }
+
+  return {
+    success: 'If that email has an account, a reset link is on its way.',
+  };
+}
+
+/**
+ * Set a new password for the user holding a valid recovery session.
+ *
+ * Reachable only after /auth/callback has exchanged the emailed code for a
+ * session, so possession of the email is what authorises the change. There is
+ * no "current password" field for that reason -- the recovery link is the
+ * proof, and requiring a password the user has by definition forgotten would
+ * make the flow useless.
+ */
+export async function updatePassword(_prevState, formData) {
+  const password = String(formData.get('password') ?? '');
+  const confirm = String(formData.get('confirmPassword') ?? '');
+
+  if (password.length < 8) return { error: 'Password must be at least 8 characters.' };
+  if (password !== confirm) return { error: 'Those passwords do not match.' };
+
+  const supabase = await createSSRClient();
+
+  // Fails when there is no session, which is exactly what should happen if
+  // someone opens this page without a valid recovery link.
+  const { data: userData } = await supabase.auth.getUser();
+  if (!userData?.user) {
+    return { error: 'This reset link has expired. Please request a new one.' };
+  }
+
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) {
+    console.error('[updatePassword]', error.message);
+    return { error: 'Could not update your password. Please request a new link.' };
+  }
+
+  revalidatePath('/', 'layout');
+  return { success: 'Your password has been updated.' };
 }
 
 export async function signOut() {

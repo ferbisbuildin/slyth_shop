@@ -53,6 +53,30 @@ Supabase DB) and the daily cron. You don't configure those in the dashboard.
 
 ---
 
+## 2b. Apply the database migrations FIRST
+
+**Do this before deploying the code.** Supabase dashboard → **SQL Editor** → run
+each file in `supabase/migrations/` in numerical order that has not been applied
+yet. They are ordinary SQL; paste and run.
+
+This is not optional housekeeping. `0008_restock_and_user_link.sql` redefines
+`create_order` to take `p_user_id`, and the application calls it with that
+argument. Deploying the code without running the migration means PostgREST
+cannot find a matching function signature and **every checkout returns a 500**:
+
+```
+Could not find the function public.create_order(..., p_user_id) in the schema cache
+```
+
+Nothing about that failure is subtle once you see the log, but the customer just
+sees "Could not place your order". 0008 also adds `restock_order` — without it,
+a failed or abandoned payment never returns its stock.
+
+To confirm the migration landed, place one COD order with gift wrap ticked. That
+exercises the new signature and the `total_is_consistent` constraint together.
+
+---
+
 ## 3. Environment variables
 
 Vercel dashboard → the project → **Settings → Environment Variables**. Add each

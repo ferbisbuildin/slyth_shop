@@ -141,11 +141,25 @@ export async function POST(request) {
       orderNote: orderNote ? String(orderNote) : '',
     });
   } catch (err) {
-    console.error('[api/orders] createOrder failed:', err?.message ?? err);
+    const detail = err?.message ?? String(err);
+    console.error('[api/orders] createOrder failed:', detail);
+
     // A stock error can surface here too if two orders raced for the last unit.
-    if (/insufficient stock/i.test(err?.message ?? '')) {
+    if (/insufficient stock/i.test(detail)) {
       return bad('An item just went out of stock. Please review your cart.', 409);
     }
+
+    // The signature mismatch you get by deploying this code without running
+    // migration 0008. It fails every checkout, and the generic message below
+    // gives whoever is on call nothing to go on -- so name it explicitly.
+    if (/Could not find the function public\.create_order/i.test(detail)) {
+      console.error(
+        '[api/orders] create_order signature mismatch: supabase/migrations/' +
+          '0008_restock_and_user_link.sql has not been applied to this database. ' +
+          'Run the pending migrations; every checkout fails until you do.',
+      );
+    }
+
     return bad('Could not place your order. Please try again.', 500);
   }
 

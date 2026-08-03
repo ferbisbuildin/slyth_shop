@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 
 import { verifyWebhookAuth, parseWebhook } from '@/lib/phonepe/webhook';
-import { settleOrder, reconcileOrder } from '@/lib/payments';
+import { reconcileOrder } from '@/lib/payments';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -70,23 +70,18 @@ export async function POST(request) {
   }
 
   try {
-    let result;
-
-    if (parsed.state === 'COMPLETED') {
-      // Confirm against the gateway rather than the body. This is the call that
-      // makes a forged webhook worthless: a fabricated COMPLETED for an order
-      // that was never paid finds PENDING at PhonePe and settles nothing.
-      result = await reconcileOrder(parsed.merchantOrderId);
-    } else {
-      result = await settleOrder({
-        merchantOrderId: parsed.merchantOrderId,
-        state: parsed.state,
-        amountPaise: parsed.amountPaise,
-        phonepeOrderId: parsed.phonepeOrderId,
-        transactionId: parsed.transactionId,
-        raw: parsed.raw,
-      });
-    }
+    // Every order event is confirmed against the Order Status API rather than
+    // believed from the body -- including FAILED.
+    //
+    // Verifying only COMPLETED would invert the risk. FAILED is the
+    // *destructive* outcome: it restocks the order. Anyone holding the webhook
+    // credentials could POST a fabricated `checkout.order.failed` for an order
+    // the customer genuinely paid and, while it sat in PENDING_PAYMENT, have it
+    // marked FAILED with its stock returned -- money taken, order dead.
+    //
+    // reconcileOrder ignores the body entirely and applies whatever PhonePe
+    // reports, so a forged event of either kind settles nothing.
+    const result = await reconcileOrder(parsed.merchantOrderId);
 
     // 200 regardless of `settled`: "already settled" and "unknown order" are
     // both final answers, and a retry cannot improve them.

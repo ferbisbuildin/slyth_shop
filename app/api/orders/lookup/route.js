@@ -48,9 +48,20 @@ export async function POST(request) {
     return NextResponse.json({ error: 'Enter a valid order reference.' }, { status: 400 });
   }
 
+  // Both lookups always run, and always before any branch.
+  //
+  // Resolving the session lazily -- only after finding an order -- made the
+  // 404 for a non-existent reference measurably faster than the 404 for a real
+  // reference with the wrong email, because the latter additionally paid for an
+  // auth.getUser() round-trip. That latency difference is an existence oracle,
+  // which defeats the point of returning one indistinguishable message.
   let order;
+  let user = null;
   try {
-    order = await getOrderByMerchantId(merchantOrderId);
+    [order, user] = await Promise.all([
+      getOrderByMerchantId(merchantOrderId),
+      getCurrentUser().catch(() => null),
+    ]);
   } catch (err) {
     console.error('[api/orders/lookup]', err?.message ?? err);
     return NextResponse.json({ error: 'Could not look up that order.' }, { status: 503 });
@@ -64,13 +75,6 @@ export async function POST(request) {
   );
 
   if (!order) return notFound;
-
-  let user = null;
-  try {
-    user = await getCurrentUser();
-  } catch {
-    // Signed out, or a broken session. Falls through to the email check.
-  }
 
   const isOwner = Boolean(user?.id) && order.user_id === user.id;
   const emailMatches = email.length > 0 && String(order.email ?? '').toLowerCase() === email;

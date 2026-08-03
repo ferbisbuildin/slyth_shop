@@ -26,7 +26,12 @@ security definer
 set search_path = public
 as $$
 declare
-  v_claimed boolean := false;
+  -- integer, not boolean: GET DIAGNOSTICS ... = ROW_COUNT yields a bigint, and
+  -- PostgreSQL has no bigint -> boolean cast. Declaring this boolean raises
+  -- "cannot cast type bigint to boolean" on every call, which would make the
+  -- restock silently dead -- lib/payments.js logs and swallows the error, so
+  -- every failed checkout would burn its stock forever.
+  v_claimed integer := 0;
 begin
   -- Claim the restock. A second concurrent caller finds restocked_at already
   -- set and updates zero rows, so it returns false and adds nothing.
@@ -36,14 +41,18 @@ begin
      and restocked_at is null;
 
   get diagnostics v_claimed = row_count;
-  if not v_claimed then
+  if v_claimed = 0 then
     return false;
   end if;
 
+  -- `variant_id is not null` because order_items.variant_id is ON DELETE SET
+  -- NULL: a line whose variant was deleted joins nothing, and without the
+  -- guard it would be silently skipped. Matches cancel_order in 0007.
   update variants v
      set stock_qty = v.stock_qty + oi.qty
     from order_items oi
    where oi.order_id = p_order_id
+     and oi.variant_id is not null
      and oi.variant_id = v.id;
 
   return true;

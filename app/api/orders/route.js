@@ -3,6 +3,9 @@ import { NextResponse } from 'next/server';
 import { priceCart, createOrder, transitionOrderStatus } from '@/lib/orders';
 import { rateLimit } from '@/lib/rate-limit';
 import { getCurrentUser } from '@/lib/supabase/ssr';
+// Static, not a dynamic import on the error path: a module-resolution failure
+// would otherwise surface only mid-incident, when the restock matters most.
+import { createServiceClient } from '@/lib/supabase/server';
 import { createPayment } from '@/lib/phonepe/client';
 import { absoluteUrl } from '@/lib/site-url';
 import { isChargeable } from '@/lib/money';
@@ -164,8 +167,7 @@ export async function POST(request) {
   // marked FAILED and its stock returned, and the customer is told to use COD
   // rather than shown a success screen for an order that cannot be paid.
   if (!isChargeable(created.totalPaise)) {
-    await transitionOrderStatus(created.merchantOrderId, 'CREATED', 'FAILED');
-    await restockOnFailure(created.merchantOrderId);
+    await failAndRestock(created.merchantOrderId);
     return bad('Order total is below the ₹1 minimum for online payment.', 409);
   }
 
@@ -197,8 +199,7 @@ export async function POST(request) {
     // internal codes. Log it, return something a customer can act on.
     console.error('[api/orders] PhonePe createPayment failed:', err?.message ?? err);
 
-    await transitionOrderStatus(created.merchantOrderId, 'CREATED', 'FAILED');
-    await restockOnFailure(created.merchantOrderId);
+    await failAndRestock(created.merchantOrderId);
 
     return NextResponse.json(
       {
@@ -212,15 +213,29 @@ export async function POST(request) {
 }
 
 /**
- * Give back the stock reserved by an order that will never be paid.
+ * Mark an unpayable order FAILED and give back the stock it reserved.
  *
- * Best-effort: a failure here is logged, not surfaced. The customer already has
- * an accurate error, and a stuck reservation is a smaller problem than a 500 on
- * a request that otherwise behaved correctly.
+ * The restock is gated on the transition actually winning. Firing it
+ * unconditionally would restock an order that something else had already moved
+ * on -- in the window between createPayment returning and the CREATED ->
+ * PENDING_PAYMENT transition below, a fast webhook can settle the order to
+ * PAID, and restocking a paid order hands its inventory to someone else.
+ * `restocked_at` inside the RPC is the second line of defence, not the first.
+ *
+ * Best-effort otherwise: a failure here is logged, not surfaced. The customer
+ * already has an accurate error, and a stuck reservation is a smaller problem
+ * than a 500 on a request that otherwise behaved correctly.
  */
-async function restockOnFailure(merchantOrderId) {
+async function failAndRestock(merchantOrderId) {
   try {
-    const { createServiceClient } = await import('@/lib/supabase/server');
+    const moved = await transitionOrderStatus(merchantOrderId, 'CREATED', 'FAILED');
+    if (!moved) {
+      console.warn(
+        `[api/orders] ${merchantOrderId} was no longer CREATED; not restocking.`,
+      );
+      return;
+    }
+
     const supabase = createServiceClient();
     const { data } = await supabase
       .from('orders')

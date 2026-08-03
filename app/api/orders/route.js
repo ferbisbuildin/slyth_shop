@@ -1,7 +1,11 @@
 import { NextResponse } from 'next/server';
 
-import { priceCart, createOrder } from '@/lib/orders';
+import { priceCart, createOrder, transitionOrderStatus } from '@/lib/orders';
 import { rateLimit } from '@/lib/rate-limit';
+import { getCurrentUser } from '@/lib/supabase/ssr';
+import { createPayment } from '@/lib/phonepe/client';
+import { absoluteUrl } from '@/lib/site-url';
+import { isChargeable } from '@/lib/money';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -108,9 +112,21 @@ export async function POST(request) {
     return bad(err.message ?? 'Could not price your cart.', 409);
   }
 
+  // Who is buying. Guests are allowed (user is null); a signed-in buyer gets
+  // the order linked to their account so it appears in their order history.
+  // This is read from the session cookie, never from the request body.
+  let userId = null;
+  try {
+    const user = await getCurrentUser();
+    userId = user?.id ?? null;
+  } catch {
+    // A broken session must not block a guest checkout.
+  }
+
   let created;
   try {
     created = await createOrder({
+      userId,
       contact: { email: contact.email, phone: contact.phone },
       // The validated, whitelisted address -- not the raw body. Validating the
       // request but then storing the original object would defeat the point:
@@ -130,16 +146,90 @@ export async function POST(request) {
     return bad('Could not place your order. Please try again.', 500);
   }
 
-  // For COD, confirm now — no gateway. PhonePe orders stay CREATED until the
-  // payment-create route runs, so the client branches on paymentMethod.
+  // COD confirms immediately -- no gateway involved.
   if (paymentMethod === 'COD') {
-    const { transitionOrderStatus } = await import('@/lib/orders');
     await transitionOrderStatus(created.merchantOrderId, 'CREATED', 'COD_CONFIRMED');
+
+    return NextResponse.json({
+      merchantOrderId: created.merchantOrderId,
+      totalPaise: created.totalPaise,
+      paymentMethod,
+    });
   }
 
-  return NextResponse.json({
-    merchantOrderId: created.merchantOrderId,
-    totalPaise: created.totalPaise,
-    paymentMethod,
-  });
+  // --- PhonePe: create the payment and hand back the hosted-checkout URL ---
+  //
+  // The order row already exists and its stock is reserved, so a failure here
+  // must not leave the customer with a silent orphan. On any error the order is
+  // marked FAILED and its stock returned, and the customer is told to use COD
+  // rather than shown a success screen for an order that cannot be paid.
+  if (!isChargeable(created.totalPaise)) {
+    await transitionOrderStatus(created.merchantOrderId, 'CREATED', 'FAILED');
+    await restockOnFailure(created.merchantOrderId);
+    return bad('Order total is below the ₹1 minimum for online payment.', 409);
+  }
+
+  try {
+    const payment = await createPayment({
+      merchantOrderId: created.merchantOrderId,
+      amountPaise: created.totalPaise,
+      // Where PhonePe sends the browser afterwards. It carries no outcome we
+      // trust: the return route re-asks PhonePe what actually happened.
+      redirectUrl: absoluteUrl(`/checkout/return?order=${encodeURIComponent(created.merchantOrderId)}`),
+      expireAfterSeconds: 900,
+    });
+
+    // Reserve the order against the gateway session before redirecting, so a
+    // webhook that arrives while the customer is still on PhonePe's page finds
+    // the order in the state it expects.
+    await transitionOrderStatus(created.merchantOrderId, 'CREATED', 'PENDING_PAYMENT', {
+      phonepe_order_id: payment.phonepeOrderId ?? null,
+    });
+
+    return NextResponse.json({
+      merchantOrderId: created.merchantOrderId,
+      totalPaise: created.totalPaise,
+      paymentMethod,
+      redirectUrl: payment.redirectUrl,
+    });
+  } catch (err) {
+    // Never echo the gateway error to the browser: it can carry credentials and
+    // internal codes. Log it, return something a customer can act on.
+    console.error('[api/orders] PhonePe createPayment failed:', err?.message ?? err);
+
+    await transitionOrderStatus(created.merchantOrderId, 'CREATED', 'FAILED');
+    await restockOnFailure(created.merchantOrderId);
+
+    return NextResponse.json(
+      {
+        error:
+          'Online payment is unavailable right now. Please try again or choose Cash on Delivery.',
+        paymentMethod,
+      },
+      { status: 502 },
+    );
+  }
+}
+
+/**
+ * Give back the stock reserved by an order that will never be paid.
+ *
+ * Best-effort: a failure here is logged, not surfaced. The customer already has
+ * an accurate error, and a stuck reservation is a smaller problem than a 500 on
+ * a request that otherwise behaved correctly.
+ */
+async function restockOnFailure(merchantOrderId) {
+  try {
+    const { createServiceClient } = await import('@/lib/supabase/server');
+    const supabase = createServiceClient();
+    const { data } = await supabase
+      .from('orders')
+      .select('id')
+      .eq('merchant_order_id', merchantOrderId)
+      .maybeSingle();
+
+    if (data?.id) await supabase.rpc('restock_order', { p_order_id: data.id });
+  } catch (err) {
+    console.error('[api/orders] restock after failure:', err?.message ?? err);
+  }
 }

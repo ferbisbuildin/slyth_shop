@@ -1,0 +1,105 @@
+import { NextResponse } from 'next/server';
+
+import { verifyWebhookAuth, parseWebhook } from '@/lib/phonepe/webhook';
+import { settleOrder, reconcileOrder } from '@/lib/payments';
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+/**
+ * POST /api/payments/webhook — PhonePe's server-to-server callback.
+ *
+ * PhonePe authenticates itself with `Authorization: sha256("user:pass")` using
+ * credentials registered in their dashboard. That header authenticates the
+ * *sender*, not the *message*: there is no signature over the body, so anyone
+ * who learns the credentials can forge any payload. Two consequences shape this
+ * handler:
+ *
+ *   1. The amount in the body is never trusted as authorisation. settleOrder
+ *      compares it against orders.total_paise and refuses to mark an order PAID
+ *      on a mismatch.
+ *   2. For a COMPLETED event we re-ask PhonePe directly (reconcileOrder) rather
+ *      than believing the body. The webhook tells us *when* to look; the Order
+ *      Status API tells us *what is true*.
+ *
+ * Delivery is at-least-once, so this must be idempotent. It is: settleOrder's
+ * status transitions carry a WHERE guard and the payments table has a unique
+ * index on (provider, provider_txn_id).
+ *
+ * Always returns 200 for a payload we understood, even when the order is
+ * unknown or already settled. A non-2xx makes PhonePe retry, and retrying will
+ * not fix either of those.
+ */
+export async function POST(request) {
+  // Read the body as text first: it is needed verbatim for logging a
+  // malformed payload, and json() would throw before we could.
+  const raw = await request.text();
+
+  if (!verifyWebhookAuth(request.headers.get('authorization'))) {
+    // Deliberately terse. An attacker probing the endpoint learns nothing about
+    // whether the credentials exist, are misconfigured, or merely mismatched.
+    console.warn('[webhook] rejected: bad or missing Authorization header');
+    return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+  }
+
+  let body;
+  try {
+    body = JSON.parse(raw);
+  } catch {
+    console.error('[webhook] body is not JSON:', raw.slice(0, 200));
+    return NextResponse.json({ error: 'invalid json' }, { status: 400 });
+  }
+
+  let parsed;
+  try {
+    parsed = parseWebhook(body);
+  } catch (err) {
+    console.error('[webhook] unparseable payload:', err?.message ?? err);
+    return NextResponse.json({ error: 'invalid payload' }, { status: 400 });
+  }
+
+  // Refunds are recorded by the admin flow that initiates them; a refund
+  // callback here is acknowledged and ignored rather than misapplied to the
+  // order's payment state.
+  if (!parsed.isOrderEvent) {
+    return NextResponse.json({ ok: true, ignored: parsed.event });
+  }
+
+  if (!parsed.merchantOrderId) {
+    return NextResponse.json({ error: 'missing merchantOrderId' }, { status: 400 });
+  }
+
+  try {
+    let result;
+
+    if (parsed.state === 'COMPLETED') {
+      // Confirm against the gateway rather than the body. This is the call that
+      // makes a forged webhook worthless: a fabricated COMPLETED for an order
+      // that was never paid finds PENDING at PhonePe and settles nothing.
+      result = await reconcileOrder(parsed.merchantOrderId);
+    } else {
+      result = await settleOrder({
+        merchantOrderId: parsed.merchantOrderId,
+        state: parsed.state,
+        amountPaise: parsed.amountPaise,
+        phonepeOrderId: parsed.phonepeOrderId,
+        transactionId: parsed.transactionId,
+        raw: parsed.raw,
+      });
+    }
+
+    // 200 regardless of `settled`: "already settled" and "unknown order" are
+    // both final answers, and a retry cannot improve them.
+    return NextResponse.json({ ok: true, ...result });
+  } catch (err) {
+    // A genuine server-side failure. Return 500 so PhonePe retries -- this is
+    // the one case where a retry is the right outcome.
+    console.error(`[webhook] settle failed for ${parsed.merchantOrderId}:`, err?.message ?? err);
+    return NextResponse.json({ error: 'settlement failed' }, { status: 500 });
+  }
+}
+
+/** PhonePe probes some endpoints with GET. Answer without doing anything. */
+export function GET() {
+  return NextResponse.json({ status: 'ok' });
+}

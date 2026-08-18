@@ -10,6 +10,10 @@ const userAvatar = '/images/user_avatar.png';
 const WhySlyth1 = '/images/Why_Slyth_1.png';
 const WhySlyth2 = '/images/Why_Slyth_2.png';
 const WhySlyth3 = '/images/Why_Slyth_3.png';
+const Unusuals1 = '/images/unusuals_1.png';
+const Unusuals2 = '/images/unusuals_2.png';
+const Unusuals3 = '/images/unusuals_3.png';
+const Unusuals4 = '/images/unusuals_4.png';
 
 export default function HomeView({
   onNavigate,
@@ -77,28 +81,28 @@ export default function HomeView({
       tag: 'RDC',
       title: 'RIDERS CLUB',
       subtitle: 'Engineered for high speed, wind, and open roads.',
-      image: ridersClub,
+      image: Unusuals1,
     },
     {
       id: 'lft',
       tag: 'LFT',
       title: 'LIFTERS CLUB',
       subtitle: 'Forged for heavy iron, chalk, and raw power.',
-      image: liftersClub,
+      image: Unusuals2,
     },
     {
       id: 'rbl',
       tag: 'RBL',
       title: 'REBELS CLUB',
       subtitle: 'Apparel for those who break rules and challenge limits.',
-      image: rebelsClub,
+      image: Unusuals3,
     },
     {
       id: 'slyth',
       tag: 'SLYTH',
       title: 'SLYTH ORIGINAL',
       subtitle: 'The signature lifestyle cuts for daily grind.',
-      image: slythOriginal,
+      image: Unusuals4,
     },
   ];
 

@@ -7,6 +7,9 @@ const liftersClub = '/images/lifters_club.png';
 const rebelsClub = '/images/rebels_club.png';
 const slythOriginal = '/images/slyth_original.png';
 const userAvatar = '/images/user_avatar.png';
+const WhySlyth1 = '/images/Why_Slyth_1.png';
+const WhySlyth2 = '/images/Why_Slyth_2.png';
+const WhySlyth3 = '/images/Why_Slyth_3.png';
 
 export default function HomeView({
   onNavigate,
@@ -582,7 +585,7 @@ export default function HomeView({
               {/* Large Top Image */}
               <div className="group col-span-2 h-[320px] rounded-lg overflow-hidden border border-zinc-900 shadow-md">
                 <img
-                  src={liftersClub}
+                  src={WhySlyth1}
                   alt="Gym session"
                   className="w-full h-full object-cover object-center filter grayscale brightness-75 contrast-125 group-hover:scale-105 group-hover:filter-none transition-all duration-700"
                 />
@@ -590,7 +593,7 @@ export default function HomeView({
               {/* Small Bottom Left */}
               <div className="group h-[180px] rounded-lg overflow-hidden border border-zinc-900 shadow-md">
                 <img
-                  src={slythOriginal}
+                  src={WhySlyth2}
                   alt="Product detail"
                   className="w-full h-full object-cover object-center filter grayscale brightness-75 contrast-125 group-hover:scale-105 group-hover:filter-none transition-all duration-700"
                 />
@@ -598,7 +601,7 @@ export default function HomeView({
               {/* Small Bottom Right */}
               <div className="group h-[180px] rounded-lg overflow-hidden border border-zinc-900 shadow-md">
                 <img
-                  src={ridersClub}
+                  src={WhySlyth3}
                   alt="Apparel on street"
                   className="w-full h-full object-cover object-center filter grayscale brightness-75 contrast-125 group-hover:scale-105 group-hover:filter-none transition-all duration-700"
                 />

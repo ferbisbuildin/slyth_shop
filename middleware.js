@@ -46,6 +46,15 @@ export async function middleware(request) {
 
   const { pathname } = request.nextUrl;
 
+  if (pathname.startsWith('/account')) {
+    if (!user) {
+      const url = request.nextUrl.clone();
+      url.pathname = '/login';
+      url.searchParams.set('next', pathname);
+      return NextResponse.redirect(url);
+    }
+  }
+
   if (pathname.startsWith('/admin')) {
     if (!user) {
       const url = request.nextUrl.clone();

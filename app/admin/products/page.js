@@ -15,11 +15,20 @@ export default async function AdminProductsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <span className="font-cinzel text-micro font-bold uppercase tracking-[0.3em] text-red-400">
-          {products.length} products
-        </span>
-        <PageTitle as="h1">Products</PageTitle>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <span className="font-cinzel text-micro font-bold uppercase tracking-[0.3em] text-red-400">
+            {products.length} products
+          </span>
+          <PageTitle as="h1">Products</PageTitle>
+        </div>
+
+        <Link
+          href="/admin/products/new"
+          className="focus-ring inline-flex items-center gap-2 rounded-full bg-red-600 px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-red-500 transition"
+        >
+          + Add Product
+        </Link>
       </div>
 
       <Panel className="overflow-hidden">

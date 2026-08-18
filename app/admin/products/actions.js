@@ -134,3 +134,129 @@ export async function toggleProductActive(_prev, formData) {
   revalidatePath('/admin/products');
   return { ok: true };
 }
+
+export async function createProduct(_prev, formData) {
+  const admin = await requireAdmin();
+
+  let pricePaise;
+  let compareAtPaise = null;
+  try {
+    pricePaise = parseRupees(formData.get('price'), 'Price');
+    const cmp = String(formData.get('compareAt') ?? '').trim();
+    if (cmp) compareAtPaise = parseRupees(cmp, 'Compare-at price');
+  } catch (err) {
+    return { error: err.message };
+  }
+
+  if (pricePaise < 100) return { error: 'Price must be at least ₹1 (PhonePe rejects less).' };
+  if (compareAtPaise !== null && compareAtPaise <= pricePaise) {
+    return { error: 'Compare-at price must be higher than the price, or left blank.' };
+  }
+
+  const name = String(formData.get('name') ?? '').trim();
+  const description = String(formData.get('description') ?? '').trim();
+  const category = String(formData.get('category') ?? '').trim();
+  const collection = String(formData.get('collection') ?? '').trim();
+  const badge = String(formData.get('badge') ?? '').trim() || null;
+  const imageUrl = String(formData.get('imageUrl') ?? '').trim();
+  const active = formData.get('active') === 'on';
+
+  if (!name) return { error: 'Name is required.' };
+  if (!category) return { error: 'Category is required.' };
+  if (!collection) return { error: 'Collection is required.' };
+  if (!imageUrl) return { error: 'Image URL is required.' };
+
+  const baseSlug = name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)+/g, '');
+  const slug = `${baseSlug}-${Math.random().toString(36).substring(2, 6)}`;
+
+  const supabase = createServiceClient();
+
+  const { data: product, error } = await supabase
+    .from('products')
+    .insert({
+      name,
+      slug,
+      description,
+      category,
+      collection,
+      badge,
+      image_url: imageUrl,
+      price_paise: pricePaise,
+      compare_at_paise: compareAtPaise,
+      active,
+    })
+    .select()
+    .single();
+
+  if (error || !product) {
+    console.error('[createProduct]', error?.message);
+    return { error: 'Could not create product: ' + (error?.message ?? '') };
+  }
+
+  // Size variants (default S, M, L, XL, XXL)
+  const sizes = ['S', 'M', 'L', 'XL', 'XXL'];
+  const variantsToInsert = [];
+
+  for (const size of sizes) {
+    const rawQty = formData.get(`stock_${size}`);
+    const qty = rawQty !== null && rawQty !== undefined && rawQty !== '' ? Number(rawQty) : 10;
+    if (Number.isInteger(qty) && qty >= 0) {
+      variantsToInsert.push({
+        product_id: product.id,
+        size,
+        sku: `${product.slug}-${size.toLowerCase()}`,
+        stock_qty: qty,
+      });
+    }
+  }
+
+  if (variantsToInsert.length > 0) {
+    const { error: vErr } = await supabase.from('variants').insert(variantsToInsert);
+    if (vErr) {
+      console.error('[createProduct variants]', vErr.message);
+    }
+  }
+
+  await audit(admin, 'product.create', {
+    targetType: 'product',
+    targetId: product.id,
+    detail: { name, price_paise: pricePaise, active },
+  });
+
+  revalidatePath('/shop');
+  revalidatePath('/');
+  revalidatePath('/admin/products');
+
+  return { ok: true, productId: product.id };
+}
+
+export async function deleteProduct(_prev, formData) {
+  const admin = await requireAdmin();
+  const id = String(formData.get('id') ?? '');
+  if (!id) return { error: 'Missing product id.' };
+
+  const supabase = createServiceClient();
+
+  // Delete variants first
+  await supabase.from('variants').delete().eq('product_id', id);
+
+  const { error } = await supabase.from('products').delete().eq('id', id);
+  if (error) {
+    console.error('[deleteProduct]', error.message);
+    return { error: 'Could not delete product.' };
+  }
+
+  await audit(admin, 'product.delete', {
+    targetType: 'product',
+    targetId: id,
+  });
+
+  revalidatePath('/shop');
+  revalidatePath('/');
+  revalidatePath('/admin/products');
+
+  return { ok: true, deleted: true };
+}

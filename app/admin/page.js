@@ -97,6 +97,12 @@ export default async function AdminDashboard() {
         <SectionHeading>Quick Actions</SectionHeading>
         <div className="mt-4 flex flex-wrap gap-3">
           <Link
+            href="/admin/products/new"
+            className="focus-ring rounded-full bg-red-600 px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-red-500 transition"
+          >
+            + Add New Product
+          </Link>
+          <Link
             href="/admin/orders"
             className="focus-ring rounded-full border border-white/10 bg-white/5 px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-zinc-200 hover:border-red-500/40 hover:text-white"
           >
@@ -107,6 +113,12 @@ export default async function AdminDashboard() {
             className="focus-ring rounded-full border border-white/10 bg-white/5 px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-zinc-200 hover:border-red-500/40 hover:text-white"
           >
             Manage Products
+          </Link>
+          <Link
+            href="/admin/coupons"
+            className="focus-ring rounded-full border border-white/10 bg-white/5 px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-zinc-200 hover:border-red-500/40 hover:text-white"
+          >
+            Manage Coupons
           </Link>
         </div>
       </Panel>

@@ -400,7 +400,7 @@ export default function HomeView({
                   <img
                     src={card.image}
                     alt={card.title}
-                    className="w-full h-full object-cover object-center transition-all duration-700 group-hover:scale-105 group-hover:rotate-1 filter grayscale contrast-125"
+                    className="w-full h-full object-cover object-center transition-all duration-700 group-hover:scale-105 group-hover:rotate-1 filter grayscale contrast-125 group-hover:filter-none"
                   />
                   {/* Overlay Gradients */}
                   <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent z-10"></div>
@@ -571,27 +571,27 @@ export default function HomeView({
             {/* Left Side: Images Collage */}
             <div className="grid grid-cols-2 gap-4">
               {/* Large Top Image */}
-              <div className="col-span-2 h-[320px] rounded-lg overflow-hidden border border-zinc-900 shadow-md">
+              <div className="group col-span-2 h-[320px] rounded-lg overflow-hidden border border-zinc-900 shadow-md">
                 <img
                   src={liftersClub}
                   alt="Gym session"
-                  className="w-full h-full object-cover object-center filter grayscale brightness-75 contrast-125 hover:scale-102 transition-transform duration-500"
+                  className="w-full h-full object-cover object-center filter grayscale brightness-75 contrast-125 group-hover:scale-105 group-hover:filter-none transition-all duration-700"
                 />
               </div>
               {/* Small Bottom Left */}
-              <div className="h-[180px] rounded-lg overflow-hidden border border-zinc-900 shadow-md">
+              <div className="group h-[180px] rounded-lg overflow-hidden border border-zinc-900 shadow-md">
                 <img
                   src={slythOriginal}
                   alt="Product detail"
-                  className="w-full h-full object-cover object-center filter grayscale brightness-75 contrast-125 hover:scale-102 transition-transform duration-500"
+                  className="w-full h-full object-cover object-center filter grayscale brightness-75 contrast-125 group-hover:scale-105 group-hover:filter-none transition-all duration-700"
                 />
               </div>
               {/* Small Bottom Right */}
-              <div className="h-[180px] rounded-lg overflow-hidden border border-zinc-900 shadow-md">
+              <div className="group h-[180px] rounded-lg overflow-hidden border border-zinc-900 shadow-md">
                 <img
                   src={ridersClub}
                   alt="Apparel on street"
-                  className="w-full h-full object-cover object-center filter grayscale brightness-75 contrast-125 hover:scale-102 transition-transform duration-500"
+                  className="w-full h-full object-cover object-center filter grayscale brightness-75 contrast-125 group-hover:scale-105 group-hover:filter-none transition-all duration-700"
                 />
               </div>
             </div>

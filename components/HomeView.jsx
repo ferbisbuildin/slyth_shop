@@ -45,6 +45,15 @@ export default function HomeView({
       description: "Dedicated to the chalk dust, heavy loads, and early mornings. Every rep is a statement of strength, every drop of sweat is an investment.",
       image: liftersClub,
       align: "left"
+    },
+    {
+      id: 3,
+      badge: "REBELS CLUB",
+      titleLine1: "Defy the Norm.",
+      titleLine2: "Rule the Shadows.",
+      description: "Apparel for those who break the mold, defy conventions, and wear their independence like armor. Unapologetic style for the fearless.",
+      image: rebelsClub,
+      align: "right"
     }
   ];
 
@@ -53,10 +62,10 @@ export default function HomeView({
 
   useEffect(() => {
     const timer = setInterval(() => {
-      setActiveSlide((prev) => (prev + 1) % 3);
+      setActiveSlide((prev) => (prev + 1) % slides.length);
     }, 6000);
     return () => clearInterval(timer);
-  }, []);
+  }, [slides.length]);
 
   // Categories card definitions
   const categoriesCards = [
@@ -309,7 +318,7 @@ export default function HomeView({
 
         {/* Slider Indicators / Progress Dots */}
         <div className="absolute bottom-10 left-1/2 transform -translate-x-1/2 z-10 flex items-center gap-4">
-          {[0, 1, 2].map((idx) => (
+          {slides.map((_, idx) => (
             <button
               key={idx}
               onClick={() => setActiveSlide(idx)}

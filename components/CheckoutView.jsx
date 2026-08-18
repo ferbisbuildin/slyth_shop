@@ -198,6 +198,11 @@ export default function CheckoutView({
       });
 
       if (result?.ok) {
+        if (result.isRedirect) {
+          // Stay in processing state ("Securing Payment...") while the browser
+          // redirects to PhonePe. Do not flash the success receipt.
+          return;
+        }
         setGeneratedTracking(result.merchantOrderId);
         // The server's total, not the locally computed one. The receipt must
         // show what was actually charged.

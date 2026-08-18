@@ -71,7 +71,7 @@ export default function CheckoutClient() {
     if (data.paymentMethod === 'PHONEPE') {
       if (data.redirectUrl) {
         window.location.href = data.redirectUrl;
-        return { ok: true, merchantOrderId: data.merchantOrderId, totalPaise: data.totalPaise };
+        return { ok: true, isRedirect: true, merchantOrderId: data.merchantOrderId, totalPaise: data.totalPaise };
       }
       return {
         ok: false,

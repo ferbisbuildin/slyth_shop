@@ -244,24 +244,29 @@ export default function HomeView({
               key={slide.id}
               className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
                 isActive ? 'opacity-100 z-0' : 'opacity-0 z-[-1] pointer-events-none'
-              }`}
+              } flex ${isLeft ? 'justify-end' : 'justify-start'}`}
             >
-              <img
-                src={slide.image}
-                alt={slide.badge}
-                className={`w-full h-full object-cover object-center transition-all duration-1000 ${
-                  isActive ? 'scale-105' : 'scale-100'
-                }`}
-              />
-              {/* Smooth cinematic dark overlay */}
-              <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-black/30" />
-              <div
-                className={`absolute inset-0 bg-gradient-to-r ${
-                  isLeft
-                    ? 'from-black/90 via-black/60 to-transparent'
-                    : 'from-transparent via-black/60 to-black/90'
-                }`}
-              />
+              <div className="w-full lg:w-2/3 h-full relative">
+                <img
+                  src={slide.image}
+                  alt={slide.badge}
+                  className={`w-full h-full object-cover opacity-60 lg:opacity-75 object-center transition-all duration-1000 ${
+                    isActive ? 'scale-105' : 'scale-100'
+                  }`}
+                />
+                {/* Gradients to fade the image into black background */}
+                {isLeft ? (
+                  <>
+                    <div className="absolute inset-0 bg-gradient-to-r from-black via-black/80 to-transparent"></div>
+                    <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black"></div>
+                  </>
+                ) : (
+                  <>
+                    <div className="absolute inset-0 bg-gradient-to-l from-black via-black/80 to-transparent"></div>
+                    <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black"></div>
+                  </>
+                )}
+              </div>
             </div>
           );
         })}

@@ -304,14 +304,14 @@ export default function HomeView({
                     <div className={`flex flex-wrap gap-4 items-center ${isLeft ? 'justify-start' : 'justify-start lg:justify-end'}`}>
                       <a
                         href="#collections"
-                        className="inline-flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white font-cinzel tracking-widest text-sm px-8 py-4 rounded-sm transition-all duration-300 transform hover:-translate-y-0.5 hover:shadow-[0_0_25px_rgba(239,68,68,0.5)] uppercase cursor-pointer"
+                        className="inline-flex items-center justify-center min-h-[44px] gap-2 bg-red-700 hover:bg-red-800 text-white font-semibold font-cinzel tracking-widest text-sm px-8 py-4 rounded-sm transition-all duration-300 transform hover:-translate-y-0.5 hover:shadow-[0_0_25px_rgba(239,68,68,0.5)] uppercase cursor-pointer focus-ring"
                       >
                         Shop Collection
-                        <ChevronRight className="w-4 h-4" />
+                        <ChevronRight className="w-4 h-4" aria-hidden="true" />
                       </a>
                       <a
                         href="#about"
-                        className="inline-flex items-center gap-2 border border-zinc-800 hover:border-zinc-500 hover:bg-zinc-955/50 text-zinc-300 font-cinzel tracking-widest text-sm px-8 py-4 rounded-sm transition-all duration-300 uppercase cursor-pointer"
+                        className="inline-flex items-center justify-center min-h-[44px] gap-2 border border-zinc-700 hover:border-white bg-black/60 hover:bg-zinc-900/80 text-white font-semibold font-cinzel tracking-widest text-sm px-8 py-4 rounded-sm transition-all duration-300 uppercase cursor-pointer focus-ring"
                       >
                         Our Philosophy
                       </a>

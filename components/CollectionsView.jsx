@@ -1,11 +1,11 @@
 'use client';
 import React from 'react';
 import { ArrowRight } from 'lucide-react';
-const heroAthlete = '/images/hero_athlete.png';
-const ridersClub = '/images/riders_club.png';
-const liftersClub = '/images/lifters_club.png';
-const rebelsClub = '/images/rebels_club.png';
-const slythOriginal = '/images/slyth_original.png';
+const heroAthlete = '/images/hero_athlete.webp';
+const ridersClub = '/images/riders_club.webp';
+const liftersClub = '/images/lifters_club.webp';
+const rebelsClub = '/images/rebels_club.webp';
+const slythOriginal = '/images/slyth_original.webp';
 
 const collections = [
   {

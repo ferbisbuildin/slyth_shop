@@ -106,16 +106,22 @@ export default function Footer() {
           {/* Column: Company desk */}
           <div>
             <h4 className="font-cinzel text-xs text-white tracking-widest uppercase mb-6 font-bold">
-              Company
+              Company & Support
             </h4>
             <ul className="space-y-3 text-xs sm:text-sm text-zinc-400">
-              {['About us', 'Careers', 'Press', 'FAQs'].map((item) => (
-                <li key={item}>
+              {[
+                { label: 'About us', href: '/pages/about-us' },
+                { label: 'FAQs', href: '/pages/faqs' },
+                { label: 'Size Guide', href: '/pages/size-guide' },
+                { label: 'Track Order', href: '/track' },
+                { label: 'Support Desk', href: '/support' },
+              ].map((item) => (
+                <li key={item.label}>
                   <Link
-                    href={`/pages/${slugify(item)}`}
+                    href={item.href}
                     className="focus-ring rounded transition duration-300 hover:text-white motion-reduce:transition-none"
                   >
-                    {item}
+                    {item.label}
                   </Link>
                 </li>
               ))}
@@ -145,7 +151,7 @@ export default function Footer() {
 
         {/* Bottom copyright details */}
         <div className="border-t border-white/5 pt-10 flex flex-col sm:flex-row items-center justify-between text-zinc-500 text-xs">
-          <p>© 2026 SLYTH. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} SLYTH. All rights reserved.</p>
           <p className="mt-4 sm:mt-0 flex items-center gap-1">
             Forged for the <span className="text-red-500 font-semibold uppercase tracking-widest flex items-center gap-1.5"><Sparkles className="h-3.5 w-3.5 inline animate-pulse" /> UNUSUALS</span>.
           </p>

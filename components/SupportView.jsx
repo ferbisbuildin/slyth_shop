@@ -1,6 +1,6 @@
 'use client';
 import React, { useState } from 'react';
-import { MessageCircle, Mail, HelpCircle, Check, ShieldCheck } from 'lucide-react';
+import { MessageCircle, Mail, Phone, HelpCircle, Check, ShieldCheck } from 'lucide-react';
 
 export default function SupportView() {
   // Contact Form state
@@ -197,6 +197,19 @@ export default function SupportView() {
                 <div>
                   <h4 className="text-xs font-bold text-white uppercase tracking-wide">WhatsApp Support</h4>
                   <p className="text-label text-zinc-500 mt-0.5">Average reply time: under 5 minutes.</p>
+                </div>
+              </a>
+
+              <a
+                href="tel:+919876543210"
+                className="rounded-2xl border border-white/5 bg-black/45 p-4 flex gap-3 items-center hover:border-red-500/40 transition text-left block w-full"
+              >
+                <div className="h-10 w-10 rounded-full bg-blue-500/10 text-blue-400 flex items-center justify-center shrink-0">
+                  <Phone className="h-5 w-5" />
+                </div>
+                <div>
+                  <h4 className="text-xs font-bold text-white uppercase tracking-wide">Phone Helpline</h4>
+                  <p className="text-label text-zinc-500 mt-0.5">+91 98765 43210 (Tap to call)</p>
                 </div>
               </a>
 

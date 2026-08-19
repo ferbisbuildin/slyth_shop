@@ -1,19 +1,19 @@
 'use client';
 import React, { useState, useEffect } from 'react';
 import { ChevronRight, ArrowDown, Plus, Heart, MessageCircle, Star, ChevronLeft, Droplets, Skull, RefreshCw, Shield } from 'lucide-react';
-const heroAthlete = '/images/hero_athlete.png';
-const ridersClub = '/images/riders_club.png';
-const liftersClub = '/images/lifters_club.png';
-const rebelsClub = '/images/rebels_club.png';
-const slythOriginal = '/images/slyth_original.png';
-const userAvatar = '/images/user_avatar.png';
-const WhySlyth1 = '/images/Why_Slyth_1.png';
-const WhySlyth2 = '/images/Why_Slyth_2.png';
-const WhySlyth3 = '/images/Why_Slyth_3.png';
-const Unusuals1 = '/images/unusuals_1.png';
-const Unusuals2 = '/images/unusuals_2.png';
-const Unusuals3 = '/images/unusuals_3.png';
-const Unusuals4 = '/images/unusuals_4.png';
+const heroAthlete = '/images/hero_athlete.webp';
+const ridersClub = '/images/riders_club.webp';
+const liftersClub = '/images/lifters_club.webp';
+const rebelsClub = '/images/rebels_club.webp';
+const slythOriginal = '/images/slyth_original.webp';
+const userAvatar = '/images/user_avatar.webp';
+const WhySlyth1 = '/images/Why_Slyth_1.webp';
+const WhySlyth2 = '/images/Why_Slyth_2.webp';
+const WhySlyth3 = '/images/Why_Slyth_3.webp';
+const Unusuals1 = '/images/unusuals_1.webp';
+const Unusuals2 = '/images/unusuals_2.webp';
+const Unusuals3 = '/images/unusuals_3.webp';
+const Unusuals4 = '/images/unusuals_4.webp';
 
 export default function HomeView({
   onNavigate,

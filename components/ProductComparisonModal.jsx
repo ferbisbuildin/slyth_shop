@@ -2,11 +2,11 @@
 import React from 'react';
 import { X, Scale, Info } from 'lucide-react';
 import { formatPrice } from '@/utils/format';
-const slythOriginal = '/images/slyth_original.png';
-const liftersClub = '/images/lifters_club.png';
-const ridersClub = '/images/riders_club.png';
-const rebelsClub = '/images/rebels_club.png';
-const heroAthlete = '/images/hero_athlete.png';
+const slythOriginal = '/images/slyth_original.webp';
+const liftersClub = '/images/lifters_club.webp';
+const ridersClub = '/images/riders_club.webp';
+const rebelsClub = '/images/rebels_club.webp';
+const heroAthlete = '/images/hero_athlete.webp';
 
 const products = [
   {

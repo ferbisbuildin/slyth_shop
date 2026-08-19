@@ -2,10 +2,10 @@
 import React, { useState } from 'react';
 import { X, Check, ShieldCheck, ShoppingBag } from 'lucide-react';
 import { formatPrice } from '@/utils/format';
-const slythOriginal = '/images/slyth_original.png';
-const liftersClub = '/images/lifters_club.png';
-const ridersClub = '/images/riders_club.png';
-const rebelsClub = '/images/rebels_club.png';
+const slythOriginal = '/images/slyth_original.webp';
+const liftersClub = '/images/lifters_club.webp';
+const ridersClub = '/images/riders_club.webp';
+const rebelsClub = '/images/rebels_club.webp';
 
 const tees = [
   { id: 1, name: 'Snakeprint Oversized Tee', pricePaise: 189900, img: slythOriginal },

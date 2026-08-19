@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ShoppingBag, Search, User, Menu, X, Heart, Sparkles, ChevronDown } from 'lucide-react';
+import { ShoppingBag, Search, User, Menu, X, Heart, Sparkles, ChevronDown, Home } from 'lucide-react';
 
 import CountdownTimer from './CountdownTimer';
 import Price from './ui/Price';
@@ -207,23 +207,29 @@ export default function Navbar() {
         </div>
 
         {mobileMenuOpen && (
-          <div className="space-y-3 border-b border-white/8 bg-[#09090c]/95 px-4 pb-6 pt-2 shadow-xl xl:hidden">
-            {MOBILE_LINKS.map(([href, label]) => (
-              <Link
-                key={href}
-                href={href}
-                onClick={() => setMobileMenuOpen(false)}
-                className="focus-ring block w-full rounded-2xl border border-white/5 bg-black/45 px-4 py-3 text-left text-xs uppercase tracking-wider text-zinc-300 hover:text-white"
-              >
-                {label}
-              </Link>
-            ))}
-          </div>
+          <>
+            <div
+              className="fixed inset-0 z-40 bg-black/60 backdrop-blur-xs xl:hidden"
+              onClick={() => setMobileMenuOpen(false)}
+            />
+            <div className="relative z-50 space-y-3 border-b border-white/8 bg-[#09090c]/98 px-4 pb-6 pt-3 shadow-2xl xl:hidden">
+              {MOBILE_LINKS.map(([href, label]) => (
+                <Link
+                  key={href}
+                  href={href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="focus-ring block w-full rounded-2xl border border-white/5 bg-black/60 px-4 py-3.5 text-left text-xs uppercase tracking-wider text-zinc-300 hover:border-red-500/40 hover:text-white"
+                >
+                  {label}
+                </Link>
+              ))}
+            </div>
+          </>
         )}
 
-        <div className="fixed bottom-0 left-0 right-0 z-40 flex items-center justify-around border-t border-white/8 bg-canvas/90 px-4 py-2 backdrop-blur-xl xl:hidden">
+        <div className="fixed bottom-0 left-0 right-0 z-40 flex items-center justify-around border-t border-white/8 bg-canvas/95 px-4 py-2 backdrop-blur-xl xl:hidden">
           {[
-            { Icon: Menu, label: 'Home', href: '/' },
+            { Icon: Home, label: 'Home', href: '/' },
             { Icon: Search, label: 'Browse', href: '/shop' },
             { Icon: Heart, label: 'Saved', href: '/wishlist' },
             { Icon: User, label: 'Account', href: '/account' },

@@ -11,6 +11,7 @@ const TABS = {
   'privacy-policy': 'Privacy Policy',
   'terms-of-service': 'Terms of Service',
   'care-instructions': 'Care Instructions',
+  'size-guide': 'Size Guide',
 };
 
 export function generateStaticParams() {
@@ -20,7 +21,10 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const tab = TABS[slug] ?? 'About us';
-  return { title: `${tab} | Slyth` };
+  return {
+    title: `${tab} | Slyth`,
+    description: `Read about ${tab} on Slyth. Information on apparel, policies, fitting guides, and store details.`,
+  };
 }
 
 export default async function StaticPage({ params }) {

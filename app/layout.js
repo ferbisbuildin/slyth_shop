@@ -31,17 +31,21 @@ export const metadata = {
     title: 'Slyth | Built in Silence. Respected Forever.',
     description:
       'Slyth - Uncompromising premium apparel for riders, lifters, and rebels. Built in silence, respected forever.',
-    images: ['/images/hero_athlete.png'],
+    images: ['/images/hero_athlete.webp'],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Slyth | Built in Silence. Respected Forever.',
     description:
       'Slyth - Uncompromising premium apparel for riders, lifters, and rebels. Built in silence, respected forever.',
-    images: ['/images/hero_athlete.png'],
+    images: ['/images/hero_athlete.webp'],
   },
   icons: {
-    icon: '/favicon.svg',
+    icon: [
+      { url: '/favicon.svg', type: 'image/svg+xml' },
+    ],
+    shortcut: '/favicon.svg',
+    apple: '/favicon.svg',
   },
 };
 
@@ -49,6 +53,8 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <head>
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+        <link rel="apple-touch-icon" href="/favicon.svg" />
         {/* Structured Data (JSON-LD) */}
         <script
           type="application/ld+json"

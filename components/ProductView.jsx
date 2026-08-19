@@ -229,7 +229,7 @@ export default function ProductView({
               variant. A product row carries exactly one colour. */}
           {product.color && (
             <div>
-              <span className="mb-2 block text-label uppercase tracking-widest text-zinc-500 font-semibold">
+              <span className="mb-2 block text-label uppercase tracking-widest text-zinc-400 font-semibold">
                 Colour
               </span>
               <span className="inline-block rounded-full border border-white/10 bg-white/3 px-4 py-1.5 text-xs uppercase tracking-wider text-zinc-300">

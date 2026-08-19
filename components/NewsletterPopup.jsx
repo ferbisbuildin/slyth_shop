@@ -76,7 +76,7 @@ export default function NewsletterPopup() {
               <h3 className="text-2xl font-gothic tracking-wider uppercase text-white leading-tight">
                 Unlock 10% Off
               </h3>
-              <p className="text-xs text-zinc-500 mt-2 leading-relaxed">
+              <p className="text-xs text-zinc-300 mt-2 leading-relaxed">
                 Join the Slyth drop newsletter list to unlock a 10% discount on your first order.
               </p>
             </div>
@@ -104,7 +104,7 @@ export default function NewsletterPopup() {
             <button
               type="button"
               onClick={handleClose}
-              className="text-label uppercase tracking-widest text-zinc-500 hover:text-white font-semibold block mx-auto pt-2"
+              className="text-label uppercase tracking-widest text-zinc-300 hover:text-white font-semibold block mx-auto pt-2 min-h-[44px]"
             >
               No thanks, I will pay full price
             </button>

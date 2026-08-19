@@ -651,7 +651,7 @@ export default function HomeView({
                       <h3 className="font-cinzel text-sm text-white font-semibold tracking-wider mb-1">
                         {benefit.title}
                       </h3>
-                      <p className="font-sans text-xs text-zinc-500 leading-relaxed">
+                      <p className="font-sans text-xs text-zinc-300 leading-relaxed">
                         {benefit.description}
                       </p>
                     </div>

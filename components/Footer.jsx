@@ -151,7 +151,7 @@ export default function Footer() {
         </div>
 
         {/* Bottom copyright details */}
-        <div className="border-t border-white/5 pt-10 flex flex-col sm:flex-row items-center justify-between text-zinc-500 text-xs">
+        <div className="border-t border-white/5 pt-10 flex flex-col sm:flex-row items-center justify-between text-zinc-400 text-xs">
           <p>© {new Date().getFullYear()} SLYTH. All rights reserved.</p>
           <p className="mt-4 sm:mt-0 flex items-center gap-1">
             Forged for the <span className="text-red-500 font-semibold uppercase tracking-widest flex items-center gap-1.5"><Sparkles className="h-3.5 w-3.5 inline animate-pulse" /> UNUSUALS</span>.

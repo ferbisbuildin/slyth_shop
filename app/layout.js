@@ -68,7 +68,7 @@ export default function RootLayout({ children }) {
               image: `${siteUrl}/images/hero_athlete.png`,
               '@id': `${siteUrl}/#store`,
               url: siteUrl,
-              telephone: '+919876543210',
+              telephone: '+918439252717',
               priceRange: '$$',
               address: {
                 '@type': 'PostalAddress',

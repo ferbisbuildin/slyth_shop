@@ -10,9 +10,7 @@ export default function SupportView() {
   const [contactSubmitted, setContactSubmitted] = useState(false);
 
   // Tickets state
-  const [tickets, setTickets] = useState([
-    { id: 'TKT-3829', subject: 'Exchange Size Request for Hoodie', status: 'Pending Review', date: 'June 22' },
-  ]);
+  const [tickets, setTickets] = useState([]);
   const [ticketSubject, setTicketSubject] = useState('');
   const [ticketMsg, setTicketMsg] = useState('');
   const [ticketSuccess, setTicketSuccess] = useState(false);
@@ -156,23 +154,29 @@ export default function SupportView() {
 
             {/* Ticket List */}
             <div className="space-y-3 pt-4 border-t border-white/5">
-              <span className="block text-micro uppercase tracking-widest text-zinc-500 font-bold mb-1">
+              <span className="block text-micro uppercase tracking-widest text-zinc-400 font-bold mb-1">
                 Your Support Tickets
               </span>
-              {tickets.map((t) => (
-                <div key={t.id} className="rounded-2xl border border-white/8 bg-black/45 p-4 flex justify-between items-center text-xs">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <strong className="text-white">#{t.id}</strong>
-                      <span className="text-label text-zinc-400 font-medium truncate max-w-[150px]">{t.subject}</span>
+              {tickets.length === 0 ? (
+                <p className="text-xs text-zinc-400 italic bg-black/20 p-3 rounded-xl border border-white/5">
+                  No active support tickets. Submit a ticket above if you need help with an order or product.
+                </p>
+              ) : (
+                tickets.map((t) => (
+                  <div key={t.id} className="rounded-2xl border border-white/8 bg-black/45 p-4 flex justify-between items-center text-xs">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <strong className="text-white">#{t.id}</strong>
+                        <span className="text-label text-zinc-400 font-medium truncate max-w-[150px]">{t.subject}</span>
+                      </div>
+                      <span className="block text-micro text-zinc-400 mt-1">Created: {t.date}</span>
                     </div>
-                    <span className="block text-micro text-zinc-400 mt-1">Created: {t.date}</span>
+                    <span className="rounded bg-yellow-500/10 border border-yellow-500/20 px-2 py-0.5 text-micro uppercase tracking-wider text-yellow-300">
+                      {t.status}
+                    </span>
                   </div>
-                  <span className="rounded bg-yellow-500/10 border border-yellow-500/20 px-2 py-0.5 text-micro uppercase tracking-wider text-yellow-300">
-                    {t.status}
-                  </span>
-                </div>
-              ))}
+                ))
+              )}
             </div>
           </div>
         </div>
@@ -186,43 +190,43 @@ export default function SupportView() {
 
             <div className="space-y-4">
               <a
-                href="https://wa.me/919876543210"
+                href="https://wa.me/918439252717"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-2xl border border-white/5 bg-black/45 p-4 flex gap-3 items-center hover:border-red-500/40 transition text-left block w-full"
+                className="rounded-2xl border border-white/5 bg-black/45 p-4 flex gap-3 items-center hover:border-red-500/40 transition text-left block w-full focus-ring"
               >
                 <div className="h-10 w-10 rounded-full bg-green-500/10 text-green-400 flex items-center justify-center shrink-0">
                   <MessageCircle className="h-5 w-5" />
                 </div>
                 <div>
                   <h4 className="text-xs font-bold text-white uppercase tracking-wide">WhatsApp Support</h4>
-                  <p className="text-label text-zinc-500 mt-0.5">Average reply time: under 5 minutes.</p>
+                  <p className="text-label text-zinc-400 mt-0.5">+91 84392 52717 (Instant response)</p>
                 </div>
               </a>
 
               <a
-                href="tel:+919876543210"
-                className="rounded-2xl border border-white/5 bg-black/45 p-4 flex gap-3 items-center hover:border-red-500/40 transition text-left block w-full"
+                href="tel:+918439252717"
+                className="rounded-2xl border border-white/5 bg-black/45 p-4 flex gap-3 items-center hover:border-red-500/40 transition text-left block w-full focus-ring"
               >
                 <div className="h-10 w-10 rounded-full bg-blue-500/10 text-blue-400 flex items-center justify-center shrink-0">
                   <Phone className="h-5 w-5" />
                 </div>
                 <div>
                   <h4 className="text-xs font-bold text-white uppercase tracking-wide">Phone Helpline</h4>
-                  <p className="text-label text-zinc-500 mt-0.5">+91 98765 43210 (Tap to call)</p>
+                  <p className="text-label text-zinc-400 mt-0.5">+91 84392 52717 (Tap to call)</p>
                 </div>
               </a>
 
               <a
-                href="mailto:support@slyth.com"
-                className="rounded-2xl border border-white/5 bg-black/45 p-4 flex gap-3 items-center hover:border-red-500/40 transition text-left block w-full"
+                href="mailto:slyth2024@gmail.com"
+                className="rounded-2xl border border-white/5 bg-black/45 p-4 flex gap-3 items-center hover:border-red-500/40 transition text-left block w-full focus-ring"
               >
                 <div className="h-10 w-10 rounded-full bg-red-500/10 text-red-400 flex items-center justify-center shrink-0">
                   <Mail className="h-5 w-5" />
                 </div>
                 <div>
                   <h4 className="text-xs font-bold text-white uppercase tracking-wide">Direct Email</h4>
-                  <p className="text-label text-zinc-500 mt-0.5">support@slyth.com</p>
+                  <p className="text-label text-zinc-400 mt-0.5">slyth2024@gmail.com</p>
                 </div>
               </a>
             </div>

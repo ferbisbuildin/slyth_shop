@@ -21,8 +21,6 @@ export default function StaticPagesView({ initialTab = 'About us' }) {
     'Refund Policy',
     'Privacy Policy',
     'Terms of Service',
-    'Careers',
-    'Press',
   ];
 
   return (

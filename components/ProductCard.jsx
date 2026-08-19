@@ -70,20 +70,21 @@ export default function ProductCard({
         <button
           type="button"
           onClick={handleQuickAdd}
-          className="inline-flex items-center gap-2 rounded-full bg-red-600 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-red-500"
+          className="inline-flex items-center justify-center min-h-[44px] gap-2 rounded-full bg-red-600 px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-red-500 focus-ring"
         >
           Quick Add
         </button>
         <button
           type="button"
           onClick={() => onToggleWishlist(product.id)}
-          className={`inline-flex h-9 w-9 items-center justify-center rounded-full border transition ${
+          aria-label={isWishlisted ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`}
+          className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border transition focus-ring ${
             isWishlisted
               ? 'border-red-500/40 bg-red-500/10 text-red-400'
-              : 'border-white/10 bg-white/5 text-zinc-400 hover:text-white hover:border-red-500/40'
+              : 'border-white/10 bg-white/5 text-zinc-300 hover:text-white hover:border-red-500/40'
           }`}
         >
-          <Star className={`h-4 w-4 ${isWishlisted ? 'fill-current' : ''}`} />
+          <Star className={`h-4 w-4 ${isWishlisted ? 'fill-current' : ''}`} aria-hidden="true" />
         </button>
       </div>
     </article>

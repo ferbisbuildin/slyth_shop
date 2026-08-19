@@ -3,8 +3,6 @@ import StaticPagesView from '@/components/StaticPagesView';
 /** Mirrors the slugify() in Footer.jsx. */
 const TABS = {
   'about-us': 'About us',
-  careers: 'Careers',
-  press: 'Press',
   faqs: 'FAQs',
   'shipping-policy': 'Shipping Policy',
   'refund-policy': 'Refund Policy',

@@ -38,14 +38,14 @@ export default function CookieBanner() {
           <button
             type="button"
             onClick={handleDecline}
-            className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-semibold text-zinc-300 transition hover:border-red-500/40 hover:text-white"
+            className="inline-flex items-center justify-center min-h-[44px] rounded-full border border-white/10 bg-white/5 px-5 py-2.5 text-xs font-semibold text-zinc-300 transition hover:border-red-500/40 hover:text-white focus-ring"
           >
             Decline
           </button>
           <button
             type="button"
             onClick={handleAccept}
-            className="rounded-full bg-red-600 px-5 py-2 text-xs font-semibold text-white transition hover:bg-red-500 hover:shadow-[0_0_15px_rgba(239,68,68,0.3)]"
+            className="inline-flex items-center justify-center min-h-[44px] rounded-full bg-red-600 px-6 py-2.5 text-xs font-semibold text-white transition hover:bg-red-500 hover:shadow-[0_0_15px_rgba(239,68,68,0.3)] focus-ring"
           >
             Accept All
           </button>

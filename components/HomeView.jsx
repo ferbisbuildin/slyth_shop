@@ -246,24 +246,24 @@ export default function HomeView({
                 isActive ? 'opacity-100 z-0' : 'opacity-0 z-[-1] pointer-events-none'
               } flex ${isLeft ? 'justify-end' : 'justify-start'}`}
             >
-              <div className="w-full lg:w-2/3 h-full relative">
+              <div className="w-full lg:w-2/3 h-full relative overflow-hidden">
                 <img
                   src={slide.image}
                   alt={slide.badge}
-                  className={`w-full h-full object-cover opacity-60 lg:opacity-75 object-center transition-all duration-1000 ${
+                  className={`w-full h-full object-cover opacity-75 lg:opacity-85 object-center transition-all duration-1000 ${
                     isActive ? 'scale-105' : 'scale-100'
                   }`}
                 />
-                {/* Gradients to fade the image into black background */}
+                {/* 15% darker gradient overlay for perfect contrast & legibility */}
                 {isLeft ? (
                   <>
-                    <div className="absolute inset-0 bg-gradient-to-r from-black via-black/80 to-transparent"></div>
-                    <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black"></div>
+                    <div className="absolute inset-0 bg-[linear-gradient(to_right,#000000_0%,rgba(0,0,0,0.80)_30%,rgba(0,0,0,0.15)_85%)] pointer-events-none"></div>
+                    <div className="absolute inset-0 bg-[linear-gradient(to_top,#000000_0%,transparent_35%,transparent_75%,rgba(0,0,0,0.65)_100%)] pointer-events-none"></div>
                   </>
                 ) : (
                   <>
-                    <div className="absolute inset-0 bg-gradient-to-l from-black via-black/80 to-transparent"></div>
-                    <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black"></div>
+                    <div className="absolute inset-0 bg-[linear-gradient(to_left,#000000_0%,rgba(0,0,0,0.80)_30%,rgba(0,0,0,0.15)_85%)] pointer-events-none"></div>
+                    <div className="absolute inset-0 bg-[linear-gradient(to_top,#000000_0%,transparent_35%,transparent_75%,rgba(0,0,0,0.65)_100%)] pointer-events-none"></div>
                   </>
                 )}
               </div>
@@ -324,25 +324,36 @@ export default function HomeView({
         </div>
 
         {/* Slider Indicators / Progress Dots */}
-        <div className="absolute bottom-10 left-1/2 transform -translate-x-1/2 z-10 flex items-center gap-4">
+        <div className="absolute bottom-10 left-1/2 transform -translate-x-1/2 z-10 flex items-center gap-3">
           {slides.map((_, idx) => (
             <button
               key={idx}
+              type="button"
               onClick={() => setActiveSlide(idx)}
-              className={`h-1.5 transition-all duration-500 rounded-full cursor-pointer ${
-                activeSlide === idx ? 'w-8 bg-red-500' : 'w-2 bg-zinc-800 hover:bg-zinc-600'
-              }`}
-            ></button>
+              aria-label={`Go to hero slide ${idx + 1}`}
+              className="p-2 min-h-[24px] min-w-[24px] flex items-center justify-center cursor-pointer focus-ring rounded-full"
+            >
+              <span
+                className={`h-1.5 transition-all duration-500 rounded-full ${
+                  activeSlide === idx ? 'w-8 bg-red-500' : 'w-2 bg-zinc-600 hover:bg-zinc-400'
+                }`}
+              />
+            </button>
           ))}
         </div>
 
         {/* Scroll Down Indicator */}
-        <div className="absolute bottom-10 right-10 z-10 hidden lg:flex flex-col items-center gap-2 text-zinc-500 hover:text-white transition-colors duration-300">
-          <span className="font-cinzel text-xs tracking-widest vertical-text transform rotate-90 mb-4 select-none">
+        <button
+          type="button"
+          onClick={() => window.scrollTo({ top: window.innerHeight * 0.85, behavior: 'smooth' })}
+          aria-label="Scroll down to explore page"
+          className="absolute bottom-10 right-10 z-20 hidden lg:flex flex-col items-center gap-3 text-zinc-400 hover:text-white transition-colors duration-300 cursor-pointer focus-ring rounded-lg p-2"
+        >
+          <span className="font-cinzel text-[10px] uppercase tracking-[0.3em] [writing-mode:vertical-rl] select-none">
             SCROLL DOWN
           </span>
-          <ArrowDown className="w-4 h-4 animate-bounce" />
-        </div>
+          <ArrowDown className="w-4 h-4 animate-bounce text-zinc-400" aria-hidden="true" />
+        </button>
       </section>
 
       {/* Interactive Categories Bar */}
@@ -719,31 +730,41 @@ export default function HomeView({
 
             {/* Left Arrow Button */}
             <button
+              type="button"
               onClick={prev}
-              className="absolute top-1/2 -left-4 md:-left-6 -translate-y-1/2 w-10 h-10 md:w-12 md:h-12 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 flex items-center justify-center text-zinc-400 hover:text-white transition-all duration-300 cursor-pointer animate-none"
+              aria-label="Previous review"
+              className="absolute top-1/2 -left-4 md:-left-6 -translate-y-1/2 min-h-[44px] min-w-[44px] w-11 h-11 md:w-12 md:h-12 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 flex items-center justify-center text-zinc-300 hover:text-white transition-all duration-300 cursor-pointer focus-ring"
             >
               <ChevronLeft className="w-5 h-5" />
             </button>
 
             {/* Right Arrow Button */}
             <button
+              type="button"
               onClick={next}
-              className="absolute top-1/2 -right-4 md:-right-6 -translate-y-1/2 w-10 h-10 md:w-12 md:h-12 rounded-full bg-red-600 hover:bg-red-700 border border-red-500 flex items-center justify-center text-white transition-all duration-300 shadow-[0_0_15px_rgba(239,68,68,0.4)] cursor-pointer"
+              aria-label="Next review"
+              className="absolute top-1/2 -right-4 md:-right-6 -translate-y-1/2 min-h-[44px] min-w-[44px] w-11 h-11 md:w-12 md:h-12 rounded-full bg-red-600 hover:bg-red-700 border border-red-500 flex items-center justify-center text-white transition-all duration-300 shadow-[0_0_15px_rgba(239,68,68,0.4)] cursor-pointer focus-ring"
             >
               <ChevronRight className="w-5 h-5" />
             </button>
           </div>
 
           {/* Carousel Indicators / dashes */}
-          <div className="flex justify-center items-center gap-3 mt-8">
+          <div className="flex justify-center items-center gap-2 mt-8">
             {testimonials.map((_, idx) => (
               <button
                 key={idx}
+                type="button"
                 onClick={() => setCurr(idx)}
-                className={`h-1 transition-all duration-500 rounded-full cursor-pointer ${
-                  curr === idx ? 'w-6 bg-red-500' : 'w-2 bg-zinc-800 hover:bg-zinc-600'
-                }`}
-              ></button>
+                aria-label={`Go to review ${idx + 1}`}
+                className="p-2 min-h-[24px] min-w-[24px] flex items-center justify-center cursor-pointer focus-ring rounded-full"
+              >
+                <span
+                  className={`h-1 transition-all duration-500 rounded-full ${
+                    curr === idx ? 'w-6 bg-red-500' : 'w-2 bg-zinc-600 hover:bg-zinc-400'
+                  }`}
+                />
+              </button>
             ))}
           </div>
         </div>

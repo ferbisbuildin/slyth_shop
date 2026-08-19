@@ -46,9 +46,10 @@ export default function NewsletterPopup() {
         <button
           type="button"
           onClick={handleClose}
-          className="absolute top-4 right-4 inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white transition hover:border-red-500/40"
+          aria-label="Close newsletter popup"
+          className="absolute top-4 right-4 inline-flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-white/10 bg-white/5 text-white transition hover:border-red-500/40 focus-ring"
         >
-          <X className="h-4 w-4" />
+          <X className="h-4 w-4" aria-hidden="true" />
         </button>
 
         {/* Coupon Icon */}

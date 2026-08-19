@@ -122,7 +122,7 @@ export default function SearchOverlay() {
                     key={item}
                     type="button"
                     onClick={() => setQuery(item)}
-                    className="focus-ring rounded-full border border-white/10 bg-white/3 px-3.5 py-1.5 text-xs text-zinc-300 hover:text-white"
+                    className="focus-ring inline-flex items-center min-h-[36px] rounded-full border border-white/10 bg-white/3 px-3.5 py-1.5 text-xs text-zinc-300 hover:text-white"
                   >
                     {item}
                   </button>
@@ -140,7 +140,7 @@ export default function SearchOverlay() {
                     key={item}
                     type="button"
                     onClick={() => submit(item)}
-                    className="focus-ring rounded-full border border-red-500/40 bg-red-500/10 px-3.5 py-1.5 text-xs text-red-400"
+                    className="focus-ring inline-flex items-center min-h-[36px] rounded-full border border-red-500/40 bg-red-500/10 px-3.5 py-1.5 text-xs text-red-400"
                   >
                     {item}
                   </button>

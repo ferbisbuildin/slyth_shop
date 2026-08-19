@@ -31,9 +31,10 @@ export default function Footer() {
       <button
         onClick={scrollToTop}
         type="button"
-        className="absolute top-8 right-8 p-3 rounded-full bg-white/3 border border-white/8 text-zinc-400 hover:text-white hover:border-red-500 transition-all duration-300 shadow-md group"
+        aria-label="Scroll to top of page"
+        className="absolute top-8 right-8 min-h-[44px] min-w-[44px] p-3 rounded-full bg-white/5 border border-white/10 text-zinc-300 hover:text-white hover:border-red-500 transition-all duration-300 shadow-md group flex items-center justify-center focus-ring"
       >
-        <ArrowUp className="w-4.5 h-4.5 group-hover:-translate-y-0.5 transition-transform" />
+        <ArrowUp className="w-4.5 h-4.5 group-hover:-translate-y-0.5 transition-transform" aria-hidden="true" />
       </button>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

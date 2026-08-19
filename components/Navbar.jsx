@@ -237,8 +237,8 @@ export default function Navbar() {
             <Link
               key={label}
               href={href}
-              className={`focus-ring flex flex-col items-center gap-1.5 rounded-xl px-2 py-1 transition motion-reduce:transition-none ${
-                isActive(href) ? 'text-red-500' : 'text-zinc-400 hover:text-zinc-300'
+              className={`focus-ring flex min-h-[44px] min-w-[44px] flex-col items-center justify-center gap-1 rounded-xl px-2 py-1 transition motion-reduce:transition-none ${
+                isActive(href) ? 'text-red-500 font-semibold' : 'text-zinc-400 hover:text-zinc-300'
               }`}
             >
               <Icon className="h-5.5 w-5.5" aria-hidden="true" />

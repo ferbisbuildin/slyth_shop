@@ -102,12 +102,12 @@ export default function SlideCartDrawer() {
                   </div>
 
                   <div className="flex items-center gap-3">
-                    <div className="flex h-8 w-20 items-center justify-between rounded-full border border-white/10 bg-black/45 px-2">
+                    <div className="flex h-8 w-22 items-center justify-between rounded-full border border-white/10 bg-black/45 px-1.5">
                       <button
                         type="button"
                         onClick={() => updateQty(item.lineId, item.qty - 1)}
                         aria-label={`Decrease quantity of ${item.name}`}
-                        className="focus-ring rounded-full px-1 text-xs text-zinc-400 hover:text-white"
+                        className="focus-ring flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold text-zinc-300 hover:text-white"
                       >
                         −
                       </button>
@@ -116,7 +116,7 @@ export default function SlideCartDrawer() {
                         type="button"
                         onClick={() => updateQty(item.lineId, item.qty + 1)}
                         aria-label={`Increase quantity of ${item.name}`}
-                        className="focus-ring rounded-full px-1 text-xs text-zinc-400 hover:text-white"
+                        className="focus-ring flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold text-zinc-300 hover:text-white"
                       >
                         +
                       </button>
@@ -126,7 +126,7 @@ export default function SlideCartDrawer() {
                       type="button"
                       onClick={() => removeItem(item.lineId)}
                       aria-label={`Remove ${item.name} from cart`}
-                      className="focus-ring rounded-full p-1 text-zinc-400 transition hover:text-red-400 motion-reduce:transition-none"
+                      className="focus-ring flex h-8 w-8 items-center justify-center rounded-full p-1 text-zinc-300 transition hover:text-red-400 motion-reduce:transition-none"
                     >
                       <Trash2 className="h-4 w-4" aria-hidden="true" />
                     </button>

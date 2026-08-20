@@ -1,5 +1,6 @@
 'use client';
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { ChevronRight, ArrowDown, Plus, Heart, MessageCircle, Star, ChevronLeft, Droplets, Skull, RefreshCw, Shield } from 'lucide-react';
 const heroAthlete = '/images/hero_athlete.webp';
 const ridersClub = '/images/riders_club.webp';
@@ -302,13 +303,14 @@ export default function HomeView({
 
                     {/* Action Button */}
                     <div className={`flex flex-wrap gap-4 items-center ${isLeft ? 'justify-start' : 'justify-start lg:justify-end'}`}>
-                      <a
-                        href="#collections"
+                      <Link
+                        href="/shop"
+                        prefetch={true}
                         className="inline-flex items-center justify-center min-h-[44px] gap-2 bg-red-700 hover:bg-red-800 text-white font-semibold font-cinzel tracking-widest text-sm px-8 py-4 rounded-sm transition-all duration-300 transform hover:-translate-y-0.5 hover:shadow-[0_0_25px_rgba(239,68,68,0.5)] uppercase cursor-pointer focus-ring"
                       >
                         Shop Collection
                         <ChevronRight className="w-4 h-4" aria-hidden="true" />
-                      </a>
+                      </Link>
                       <a
                         href="#about"
                         className="inline-flex items-center justify-center min-h-[44px] gap-2 border border-zinc-700 hover:border-white bg-black/60 hover:bg-zinc-900/80 text-white font-semibold font-cinzel tracking-widest text-sm px-8 py-4 rounded-sm transition-all duration-300 uppercase cursor-pointer focus-ring"
@@ -361,12 +363,13 @@ export default function HomeView({
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-center gap-6 sm:gap-12 md:gap-16 text-center">
             {/* RIDERS */}
-            <button
-              onClick={() => handleCategoryClick('rdc')}
+            <Link
+              href="/shop?category=Tees"
+              prefetch={true}
               className="font-gothic text-4xl sm:text-5xl md:text-6xl text-red-500 hover:text-white transition-all duration-300 tracking-wider hover:scale-105 filter drop-shadow-[0_0_8px_rgba(239,68,68,0.3)] hover:drop-shadow-[0_0_15px_rgba(255,255,255,0.6)] cursor-pointer"
             >
               RIDERS
-            </button>
+            </Link>
 
             {/* Glowing Divider */}
             <div className="h-10 sm:h-14 w-[1px] bg-gradient-to-b from-transparent via-white/20 to-transparent relative">
@@ -374,12 +377,13 @@ export default function HomeView({
             </div>
 
             {/* LIFTERS */}
-            <button
-              onClick={() => handleCategoryClick('lft')}
+            <Link
+              href="/shop?category=Hoodies"
+              prefetch={true}
               className="font-gothic text-4xl sm:text-5xl md:text-6xl text-red-500 hover:text-white transition-all duration-300 tracking-wider hover:scale-105 filter drop-shadow-[0_0_8px_rgba(239,68,68,0.3)] hover:drop-shadow-[0_0_15px_rgba(255,255,255,0.6)] cursor-pointer"
             >
               LIFTERS
-            </button>
+            </Link>
 
             {/* Glowing Divider */}
             <div className="h-10 sm:h-14 w-[1px] bg-gradient-to-b from-transparent via-white/20 to-transparent relative">
@@ -387,12 +391,13 @@ export default function HomeView({
             </div>
 
             {/* REBELS */}
-            <button
-              onClick={() => handleCategoryClick('rbl')}
+            <Link
+              href="/shop?category=Accessories"
+              prefetch={true}
               className="font-gothic text-4xl sm:text-5xl md:text-6xl text-red-500 hover:text-white transition-all duration-300 tracking-wider hover:scale-105 filter drop-shadow-[0_0_8px_rgba(239,68,68,0.3)] hover:drop-shadow-[0_0_15px_rgba(255,255,255,0.6)] cursor-pointer"
             >
               REBELS
-            </button>
+            </Link>
           </div>
         </div>
       </section>
@@ -416,49 +421,61 @@ export default function HomeView({
 
           {/* 2x2 Grid of Cards */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {categoriesCards.map((card) => (
-              <div
-                key={card.id}
-                onClick={() => handleCategoryClick(card.id)}
-                className="group relative h-[380px] lg:h-[420px] rounded-lg overflow-hidden border border-zinc-900 bg-zinc-950 cursor-pointer shadow-lg hover:border-red-950/50 transition-all duration-500"
-              >
-                {/* Card Image */}
-                <div className="absolute inset-0 z-0">
-                  <img
-                    src={card.image}
-                    alt={card.title}
-                    className="w-full h-full object-cover object-center transition-all duration-700 group-hover:scale-105 group-hover:rotate-1 filter grayscale contrast-125 group-hover:filter-none"
-                  />
-                  {/* Overlay Gradients */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent z-10"></div>
-                  <div className="absolute inset-0 bg-black/45 group-hover:bg-black/0 transition-colors duration-500 z-10"></div>
-                </div>
+            {categoriesCards.map((card) => {
+              const cardHref =
+                card.id === 'rdc'
+                  ? '/shop?category=Tees'
+                  : card.id === 'lft'
+                    ? '/shop?category=Hoodies'
+                    : card.id === 'rbl'
+                      ? '/shop?category=Accessories'
+                      : '/shop?collection=Drop+01';
 
-                {/* Tag (RDC, LFT, etc.) */}
-                <div className="absolute top-6 left-6 z-20">
-                  <span className="font-gothic text-lg text-white border-b border-red-500 pb-1 tracking-widest">
-                    {card.tag}
-                  </span>
-                </div>
-
-                {/* Card Contents */}
-                <div className="absolute bottom-0 left-0 w-full p-8 z-20 flex justify-between items-end">
-                  <div className="max-w-[75%] text-left">
-                    <h3 className="font-cinzel text-xl text-white tracking-wider font-bold mb-2 group-hover:text-red-500 transition-colors duration-300">
-                      {card.title}
-                    </h3>
-                    <p className="font-sans text-xs text-zinc-400 leading-relaxed group-hover:text-zinc-300 transition-colors duration-300">
-                      {card.subtitle}
-                    </p>
+              return (
+                <Link
+                  key={card.id}
+                  href={cardHref}
+                  prefetch={true}
+                  className="group relative h-[380px] lg:h-[420px] rounded-lg overflow-hidden border border-zinc-900 bg-zinc-950 cursor-pointer shadow-lg hover:border-red-950/50 transition-all duration-500"
+                >
+                  {/* Card Image */}
+                  <div className="absolute inset-0 z-0">
+                    <img
+                      src={card.image}
+                      alt={card.title}
+                      className="w-full h-full object-cover object-center transition-all duration-700 group-hover:scale-105 group-hover:rotate-1 filter grayscale contrast-125 group-hover:filter-none"
+                    />
+                    {/* Overlay Gradients */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent z-10"></div>
+                    <div className="absolute inset-0 bg-black/45 group-hover:bg-black/0 transition-colors duration-500 z-10"></div>
                   </div>
 
-                  {/* Circular Action Button */}
-                  <div className="w-12 h-12 rounded-full bg-zinc-900 group-hover:bg-red-600 border border-zinc-800 group-hover:border-red-500 flex items-center justify-center text-white transition-all duration-500 transform group-hover:rotate-90 shadow-[0_0_10px_rgba(0,0,0,0.5)]">
-                    <Plus className="w-5 h-5" />
+                  {/* Tag (RDC, LFT, etc.) */}
+                  <div className="absolute top-6 left-6 z-20">
+                    <span className="font-gothic text-lg text-white border-b border-red-500 pb-1 tracking-widest">
+                      {card.tag}
+                    </span>
                   </div>
-                </div>
-              </div>
-            ))}
+
+                  {/* Card Contents */}
+                  <div className="absolute bottom-0 left-0 w-full p-8 z-20 flex justify-between items-end">
+                    <div className="max-w-[75%] text-left">
+                      <h3 className="font-cinzel text-xl text-white tracking-wider font-bold mb-2 group-hover:text-red-500 transition-colors duration-300">
+                        {card.title}
+                      </h3>
+                      <p className="font-sans text-xs text-zinc-400 leading-relaxed group-hover:text-zinc-300 transition-colors duration-300">
+                        {card.subtitle}
+                      </p>
+                    </div>
+
+                    {/* Circular Action Button */}
+                    <div className="w-12 h-12 rounded-full bg-zinc-900 group-hover:bg-red-600 border border-zinc-800 group-hover:border-red-500 flex items-center justify-center text-white transition-all duration-500 transform group-hover:rotate-90 shadow-[0_0_10px_rgba(0,0,0,0.5)]">
+                      <Plus className="w-5 h-5" />
+                    </div>
+                  </div>
+                </Link>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -667,12 +684,13 @@ export default function HomeView({
               </div>
 
               {/* CTA Button */}
-              <button
-                onClick={() => onNavigate('shop')}
+              <Link
+                href="/shop"
+                prefetch={true}
                 className="inline-flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white font-cinzel tracking-widest text-sm px-10 py-4 rounded-sm transition-all duration-300 transform hover:-translate-y-0.5 hover:shadow-[0_0_20px_rgba(239,68,68,0.4)] uppercase cursor-pointer"
               >
                 Shop Slyth Apparel
-              </button>
+              </Link>
             </div>
           </div>
         </div>

@@ -1,5 +1,6 @@
 'use client';
 import React from 'react';
+import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 const heroAthlete = '/images/hero_athlete.webp';
 const ridersClub = '/images/riders_club.webp';
@@ -56,10 +57,10 @@ export default function CollectionsView({ onNavigate }) {
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {collections.map((coll) => (
-          <button
+          <Link
             key={coll.name}
-            type="button"
-            onClick={() => onNavigate('shop', { collection: coll.name })}
+            href={`/shop?collection=${encodeURIComponent(coll.name)}`}
+            prefetch={true}
             className="group relative overflow-hidden rounded-modal border border-white/8 bg-[#09090c] p-6 text-left hover:border-red-500/40 transition hover:-translate-y-1 duration-300 flex flex-col justify-between h-[380px] shadow-lg"
           >
             {/* Background Image Panel */}
@@ -92,7 +93,7 @@ export default function CollectionsView({ onNavigate }) {
                 Enter Collection <ArrowRight className="h-3.5 w-3.5" />
               </span>
             </div>
-          </button>
+          </Link>
         ))}
       </div>
     </section>

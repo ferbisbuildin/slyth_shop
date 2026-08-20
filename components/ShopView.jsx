@@ -1,6 +1,7 @@
 'use client';
 import React, { useState, useMemo, useEffect } from 'react';
-import { Filter, Star, ShoppingBag, X, ChevronLeft, ChevronRight } from 'lucide-react';
+import Link from 'next/link';
+import { Filter, Star, ShoppingBag, X, ChevronLeft, ChevronRight, ChevronDown, Search, RotateCcw, SlidersHorizontal, Sparkles, Check } from 'lucide-react';
 import { formatPrice } from '@/utils/format';
 
 const categoryOptions = ['All', 'Tees', 'Hoodies', 'Oversized', 'Accessories'];
@@ -31,6 +32,8 @@ export default function ShopView({
   const [maxPricePaise, setMaxPricePaise] = useState(500000);
   const [inStockOnly, setInStockOnly] = useState(false);
   const [sortKey, setSortKey] = useState('newest');
+  const [sortOpen, setSortOpen] = useState(false);
+  const [collectionOpen, setCollectionOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(false);
 
@@ -113,80 +116,63 @@ export default function ShopView({
 
       <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
         {/* Filters Sidebar */}
-        <aside className="h-fit rounded-modal border border-white/8 bg-white/3 p-5 space-y-6">
-          <div className="flex items-center justify-between border-b border-white/5 pb-3">
-            <h3 className="text-sm font-semibold uppercase tracking-wider text-white">Filters</h3>
+        <aside className="h-fit rounded-modal border border-white/10 bg-[#09090c]/90 backdrop-blur-xl p-6 space-y-6 shadow-xl">
+          <div className="flex items-center justify-between border-b border-white/8 pb-4">
+            <div className="flex items-center gap-2">
+              <SlidersHorizontal className="h-4 w-4 text-red-500" />
+              <h3 className="font-cinzel text-xs tracking-[0.2em] font-bold uppercase text-white">Filters</h3>
+            </div>
             <button
               type="button"
               onClick={clearFilters}
-              className="text-xs text-red-400 hover:text-white uppercase tracking-wider font-semibold"
+              className="flex items-center gap-1 font-cinzel text-micro text-red-400 hover:text-white uppercase tracking-widest font-semibold transition"
             >
-              Reset
+              <RotateCcw className="h-3 w-3" /> Reset
             </button>
           </div>
 
-          <div className="space-y-5">
+          <div className="space-y-6">
             {/* Search Query */}
             <div>
-              <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1.5 font-semibold">
-                Search Query
+              <label className="block font-cinzel text-micro uppercase tracking-[0.2em] text-zinc-400 mb-2 font-bold">
+                Search Catalog
               </label>
-              <input
-                type="text"
-                value={searchVal}
-                onChange={(e) => setSearchVal(e.target.value)}
-                placeholder="Tees, hoodies, caps..."
-                className="w-full rounded-2xl border border-white/10 bg-black/45 px-4 py-3 text-xs sm:text-sm text-white outline-none focus:border-red-500/40"
-              />
+              <div className="relative">
+                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-500" />
+                <input
+                  type="text"
+                  value={searchVal}
+                  onChange={(e) => setSearchVal(e.target.value)}
+                  placeholder="Search tees, hoodies..."
+                  className="w-full rounded-full border border-white/10 bg-black/60 pl-10 pr-8 py-2.5 text-xs text-white placeholder-zinc-500 outline-none focus:border-red-500/50 transition"
+                />
+                {searchVal && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchVal('')}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-white"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
             </div>
 
-            {/* Category Select */}
+            {/* Category Filter Pills */}
             <div>
-              <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1.5 font-semibold">
+              <label className="block font-cinzel text-micro uppercase tracking-[0.2em] text-zinc-400 mb-2 font-bold">
                 Category
               </label>
-              <select
-                value={category}
-                onChange={(e) => triggerFiltersUpdate(() => setCategory(e.target.value))}
-                className="w-full rounded-2xl border border-white/10 bg-black/45 px-4 py-3 text-xs sm:text-sm text-white outline-none focus:border-red-500/40"
-              >
-                {categoryOptions.map((opt) => (
-                  <option key={opt} value={opt} className="bg-zinc-950">{opt}</option>
-                ))}
-              </select>
-            </div>
-
-            {/* Collection Select */}
-            <div>
-              <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1.5 font-semibold">
-                Collection
-              </label>
-              <select
-                value={collection}
-                onChange={(e) => triggerFiltersUpdate(() => setCollection(e.target.value))}
-                className="w-full rounded-2xl border border-white/10 bg-black/45 px-4 py-3 text-xs sm:text-sm text-white outline-none focus:border-red-500/40"
-              >
-                {collectionOptions.map((opt) => (
-                  <option key={opt} value={opt} className="bg-zinc-950">{opt}</option>
-                ))}
-              </select>
-            </div>
-
-            {/* Color Selector */}
-            <div>
-              <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1.5 font-semibold">
-                Color
-              </label>
               <div className="flex flex-wrap gap-1.5">
-                {colorOptions.map((opt) => (
+                {categoryOptions.map((opt) => (
                   <button
                     key={opt}
                     type="button"
-                    onClick={() => triggerFiltersUpdate(() => setColor(opt))}
-                    className={`rounded-full border px-3 py-1.5 text-label font-semibold tracking-wider uppercase transition ${
-                      color === opt
-                        ? 'border-red-500/40 bg-red-500/10 text-white'
-                        : 'border-white/10 bg-white/3 text-zinc-400'
+                    onClick={() => triggerFiltersUpdate(() => setCategory(opt))}
+                    className={`rounded-full border px-3 py-1.5 font-cinzel text-micro font-bold tracking-widest uppercase transition ${
+                      category === opt
+                        ? 'border-red-500 bg-red-600/20 text-white shadow-[0_0_10px_rgba(239,68,68,0.3)]'
+                        : 'border-white/10 bg-black/40 text-zinc-400 hover:border-white/20 hover:text-white'
                     }`}
                   >
                     {opt}
@@ -195,10 +181,101 @@ export default function ShopView({
               </div>
             </div>
 
+            {/* Collection Select */}
+            <div>
+              <label className="block font-cinzel text-micro uppercase tracking-[0.2em] text-zinc-400 mb-2 font-bold">
+                Collection Drop
+              </label>
+              <div className="relative z-20">
+                <button
+                  type="button"
+                  onClick={() => setCollectionOpen((o) => !o)}
+                  className="w-full flex items-center justify-between rounded-full border border-white/10 bg-black/60 px-4 py-2 text-xs text-white focus-ring transition hover:border-red-500/50"
+                >
+                  <span>{collection}</span>
+                  <ChevronDown className={`h-4 w-4 text-red-500 transition-transform duration-200 ${collectionOpen ? 'rotate-180' : ''}`} />
+                </button>
+
+                {collectionOpen && (
+                  <>
+                    <div className="fixed inset-0 z-40" onClick={() => setCollectionOpen(false)} />
+                    <div className="absolute left-0 top-full mt-1.5 z-50 w-full rounded-xl border border-white/10 bg-[#09090c] p-1.5 shadow-2xl backdrop-blur-xl space-y-0.5">
+                      {collectionOptions.map((opt) => {
+                        const isSelected = collection === opt;
+                        return (
+                          <button
+                            key={opt}
+                            type="button"
+                            onClick={() => {
+                              triggerFiltersUpdate(() => setCollection(opt));
+                              setCollectionOpen(false);
+                            }}
+                            className={`w-full flex items-center justify-between gap-2 rounded-lg px-3 py-1.5 text-left text-xs font-semibold uppercase tracking-wider transition ${
+                              isSelected
+                                ? 'bg-red-600/20 text-white border border-red-500/30'
+                                : 'text-zinc-400 hover:bg-white/5 hover:text-white'
+                            }`}
+                          >
+                            <span>{opt}</span>
+                            {isSelected && <Check className="h-3.5 w-3.5 text-red-400 shrink-0" />}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
+
+            {/* Color Selector */}
+            <div>
+              <label className="block font-cinzel text-micro uppercase tracking-[0.2em] text-zinc-400 mb-2 font-bold">
+                Color Palette
+              </label>
+              <div className="flex flex-wrap gap-1.5">
+                {colorOptions.map((opt) => {
+                  const isSelected = color === opt;
+                  return (
+                    <button
+                      key={opt}
+                      type="button"
+                      onClick={() => triggerFiltersUpdate(() => setColor(opt))}
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 font-cinzel text-micro font-bold tracking-widest uppercase transition ${
+                        isSelected
+                          ? 'border-red-500 bg-red-600/20 text-white shadow-[0_0_10px_rgba(239,68,68,0.3)]'
+                          : 'border-white/10 bg-black/40 text-zinc-400 hover:border-white/20 hover:text-white'
+                      }`}
+                    >
+                      {opt !== 'All' && (
+                        <span
+                          className="h-2 w-2 rounded-full border border-white/20 shrink-0"
+                          style={{
+                            backgroundColor:
+                              opt === 'Black'
+                                ? '#18181b'
+                                : opt === 'Charcoal'
+                                  ? '#3f3f46'
+                                  : opt === 'Stone'
+                                    ? '#78716c'
+                                    : opt === 'Ash'
+                                      ? '#d4d4d8'
+                                      : opt === 'Olive'
+                                        ? '#3f6212'
+                                        : 'transparent',
+                          }}
+                        />
+                      )}
+                      {opt}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
             {/* Size Options */}
             <div>
-              <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1.5 font-semibold">
-                Sizes
+              <label className="block font-cinzel text-micro uppercase tracking-[0.2em] text-zinc-400 mb-2 font-bold">
+                Available Sizes
               </label>
               <div className="flex flex-wrap gap-1.5">
                 {sizeOptions.map((opt) => (
@@ -206,10 +283,10 @@ export default function ShopView({
                     key={opt}
                     type="button"
                     onClick={() => triggerFiltersUpdate(() => setSize(opt))}
-                    className={`rounded-full border px-3 py-1.5 text-label font-semibold tracking-wider uppercase transition ${
+                    className={`min-w-[36px] rounded-full border px-3 py-1.5 font-sans text-xs font-semibold uppercase tracking-wider transition ${
                       size === opt
-                        ? 'border-red-500/40 bg-red-500/10 text-white'
-                        : 'border-white/10 bg-white/3 text-zinc-400'
+                        ? 'border-red-500 bg-red-600/20 text-white shadow-[0_0_10px_rgba(239,68,68,0.3)]'
+                        : 'border-white/10 bg-black/40 text-zinc-400 hover:border-white/20 hover:text-white'
                     }`}
                   >
                     {opt}
@@ -220,9 +297,9 @@ export default function ShopView({
 
             {/* Price Range Slider */}
             <div>
-              <div className="flex justify-between text-label uppercase tracking-wider text-zinc-500 mb-1.5 font-semibold">
+              <div className="flex justify-between font-cinzel text-micro uppercase tracking-[0.2em] text-zinc-400 mb-2 font-bold">
                 <span>Max Price</span>
-                <span className="text-white">{formatPrice(maxPricePaise)}</span>
+                <span className="text-red-400 font-bold">{formatPrice(maxPricePaise)}</span>
               </div>
               <input
                 type="range"
@@ -232,21 +309,21 @@ export default function ShopView({
                 step="10000"
                 value={maxPricePaise}
                 onChange={(e) => setMaxPricePaise(parseInt(e.target.value, 10))}
-                className="focus-ring h-1 w-full rounded-lg bg-zinc-800 accent-red-500"
+                className="focus-ring h-1.5 w-full rounded-lg bg-zinc-900 accent-red-500 cursor-pointer"
               />
             </div>
 
             {/* Stock Toggle */}
-            <div className="pt-2">
-              <label className="flex items-center gap-2 cursor-pointer">
+            <div className="pt-1 border-t border-white/5">
+              <label className="flex items-center gap-2.5 cursor-pointer group pt-2">
                 <input
                   type="checkbox"
                   checked={inStockOnly}
                   onChange={(e) => triggerFiltersUpdate(() => setInStockOnly(e.target.checked))}
-                  className="rounded border-white/10 bg-black/45 text-red-400 focus:ring-0"
+                  className="h-4 w-4 rounded border-white/20 bg-black/60 text-red-600 focus:ring-0 cursor-pointer accent-red-600"
                 />
-                <span className="text-label sm:text-xs uppercase tracking-widest text-zinc-300">
-                  In Stock Only
+                <span className="font-cinzel text-micro uppercase tracking-widest text-zinc-300 group-hover:text-white font-semibold">
+                  In Stock Drops Only
                 </span>
               </label>
             </div>
@@ -256,25 +333,55 @@ export default function ShopView({
         {/* Product listing side */}
         <div className="space-y-6">
           {/* Top Sort / Stats Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-modal border border-white/8 bg-white/3 p-4">
-            <div className="flex items-center gap-2 text-xs text-zinc-400">
-              <Filter className="h-4 w-4 text-red-500" />
+          <div className="relative z-30 flex flex-wrap items-center justify-between gap-4 rounded-modal border border-white/10 bg-[#09090c]/90 backdrop-blur-xl p-4 shadow-lg">
+            <div className="flex items-center gap-2 font-cinzel text-xs text-zinc-400 uppercase tracking-wider">
+              <Sparkles className="h-4 w-4 text-red-500 animate-pulse" />
               <span>
-                Showing <strong>{sortedProducts.length}</strong> items
+                Showing <strong className="text-white font-bold">{sortedProducts.length}</strong> Drops
               </span>
             </div>
 
-            <div className="flex items-center gap-2">
-              <span className="text-label uppercase tracking-wider text-zinc-500 font-semibold">Sort By</span>
-              <select
-                value={sortKey}
-                onChange={(e) => setSortKey(e.target.value)}
-                className="rounded-2xl border border-white/10 bg-black/45 px-3 py-1.5 text-xs text-white outline-none focus:border-red-500/40"
-              >
-                {sortOptions.map((opt) => (
-                  <option key={opt.value} value={opt.value} className="bg-zinc-950">{opt.label}</option>
-                ))}
-              </select>
+            <div className="flex items-center gap-3">
+              <span className="font-cinzel text-micro uppercase tracking-[0.2em] text-zinc-400 font-bold">SORT BY</span>
+              <div className="relative w-48">
+                <button
+                  type="button"
+                  onClick={() => setSortOpen((o) => !o)}
+                  className="w-full flex items-center justify-between rounded-full border border-white/10 bg-black/60 px-4 py-2 text-xs font-medium text-white transition hover:border-red-500/50 focus-ring"
+                >
+                  <span className="truncate">{sortOptions.find((o) => o.value === sortKey)?.label}</span>
+                  <ChevronDown className={`h-3.5 w-3.5 text-red-500 shrink-0 transition-transform duration-200 ${sortOpen ? 'rotate-180' : ''}`} />
+                </button>
+
+                {sortOpen && (
+                  <>
+                    <div className="fixed inset-0 z-40" onClick={() => setSortOpen(false)} />
+                    <div className="absolute left-0 right-0 top-full mt-1.5 z-50 rounded-2xl border border-white/12 bg-[#0c0c0f] p-1.5 shadow-2xl backdrop-blur-2xl space-y-1 animate-fade-in">
+                      {sortOptions.map((opt) => {
+                        const isSelected = sortKey === opt.value;
+                        return (
+                          <button
+                            key={opt.value}
+                            type="button"
+                            onClick={() => {
+                              setSortKey(opt.value);
+                              setSortOpen(false);
+                            }}
+                            className={`w-full flex items-center justify-between rounded-xl px-3 py-2 text-left text-xs font-medium transition ${
+                              isSelected
+                                ? 'bg-red-950/40 border border-red-500/30 text-white font-semibold shadow-[0_0_10px_rgba(239,68,68,0.15)]'
+                                : 'text-zinc-400 hover:bg-white/5 hover:text-white'
+                            }`}
+                          >
+                            <span className="truncate">{opt.label}</span>
+                            {isSelected && <Check className="h-3.5 w-3.5 text-red-400 shrink-0 ml-1.5" />}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </>
+                )}
+              </div>
             </div>
           </div>
 
@@ -310,7 +417,7 @@ export default function ShopView({
                 const wishlisted = wishlistIds.includes(p.id);
                 return (
                   <div key={p.id} className="group relative overflow-hidden rounded-modal border border-white/8 bg-white/3 hover:border-red-500/40 transition hover:-translate-y-1 duration-300 flex flex-col justify-between shadow-md">
-                    <button type="button" onClick={() => onOpenProduct(p.slug)} className="relative block w-full text-left">
+                    <Link href={`/product/${p.slug}`} prefetch={true} className="relative block w-full text-left">
                       <div className="relative aspect-[4/5] overflow-hidden">
                         <img src={p.image} alt={p.name} className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
                         <div className="absolute inset-0 bg-gradient-to-t from-black via-black/25 to-transparent" />
@@ -332,7 +439,7 @@ export default function ShopView({
                           </div>
                         </div>
                       </div>
-                    </button>
+                    </Link>
                     <div className="flex items-center justify-between gap-3 border-t border-white/8 px-4 py-3 bg-black/10">
                       <button
                         type="button"

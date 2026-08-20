@@ -404,10 +404,10 @@ export default function ProductView({
         <h3 className="text-xl font-bold text-white uppercase tracking-wider mb-4">Recently viewed items</h3>
         <div className="grid gap-4 grid-cols-2 md:grid-cols-3">
           {recent.map((p) => (
-            <button
+            <Link
               key={p.id}
-              type="button"
-              onClick={() => onOpenProduct(p.slug)}
+              href={`/product/${p.slug}`}
+              prefetch={true}
               className="rounded-2xl border border-white/8 bg-black/45 p-3 text-left hover:border-red-500/40 transition flex gap-3 items-center"
             >
               <img src={p.image} alt={p.name} className="h-14 w-12 object-cover rounded-lg bg-black border border-white/5" />
@@ -415,7 +415,7 @@ export default function ProductView({
                 <p className="text-xs font-semibold text-white uppercase tracking-wide truncate max-w-[120px]">{p.name}</p>
                 <p className="text-label text-zinc-500 mt-0.5">{formatPrice(p.pricePaise)}</p>
               </div>
-            </button>
+            </Link>
           ))}
         </div>
       </div>
@@ -432,7 +432,7 @@ export default function ProductView({
               const wishlisted = wishlistIds.includes(p.id);
               return (
                 <div key={p.id} className="group relative overflow-hidden rounded-2xl border border-white/8 bg-white/3 hover:border-red-500/40 transition flex flex-col justify-between">
-                  <button type="button" onClick={() => onOpenProduct(p.slug)} className="relative block w-full text-left">
+                  <Link href={`/product/${p.slug}`} prefetch={true} className="relative block w-full text-left">
                     <div className="relative aspect-[4/5] overflow-hidden">
                       <img src={p.image} alt={p.name} className="h-full w-full object-cover transition" />
                       <div className="absolute inset-0 bg-gradient-to-t from-black via-black/10 to-transparent" />
@@ -441,7 +441,7 @@ export default function ProductView({
                         <span className="text-label text-zinc-400">{formatPrice(p.pricePaise)}</span>
                       </div>
                     </div>
-                  </button>
+                  </Link>
                 </div>
               );
             })}

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ShoppingBag, Search, User, Menu, X, Heart, Sparkles, ChevronDown, Home } from 'lucide-react';
@@ -41,6 +41,18 @@ export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [shopDropdownOpen, setShopDropdownOpen] = useState(false);
   const [showBanner, setShowBanner] = useState(true);
+  const dropdownTimeoutRef = useRef(null);
+
+  const handleMouseEnter = () => {
+    if (dropdownTimeoutRef.current) clearTimeout(dropdownTimeoutRef.current);
+    setShopDropdownOpen(true);
+  };
+
+  const handleMouseLeave = () => {
+    dropdownTimeoutRef.current = setTimeout(() => {
+      setShopDropdownOpen(false);
+    }, 150);
+  };
 
   const isActive = (href) => (href === '/' ? pathname === '/' : pathname.startsWith(href));
 
@@ -96,7 +108,7 @@ export default function Navbar() {
 
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex h-20 items-center justify-between">
-            <Link href="/" className="focus-ring group flex items-center gap-2 rounded-full" aria-label="Slyth home">
+            <Link href="/" prefetch={true} className="focus-ring group flex items-center gap-2 rounded-full" aria-label="Slyth home">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={logoImg}
@@ -106,14 +118,19 @@ export default function Navbar() {
             </Link>
 
             <div className="hidden items-center space-x-6 whitespace-nowrap xl:flex">
-              <Link href="/" className={linkClass('/')}>
+              <Link href="/" prefetch={true} className={linkClass('/')}>
                 Home
               </Link>
 
-              <div className="relative">
-                <button
-                  type="button"
-                  onClick={() => setShopDropdownOpen((o) => !o)}
+              <div
+                className="relative"
+                onMouseEnter={handleMouseEnter}
+                onMouseLeave={handleMouseLeave}
+              >
+                <Link
+                  href="/shop"
+                  prefetch={true}
+                  onClick={() => setShopDropdownOpen(false)}
                   aria-expanded={shopDropdownOpen}
                   aria-haspopup="true"
                   className={`${linkClass('/shop')} flex items-center gap-1.5`}
@@ -123,33 +140,49 @@ export default function Navbar() {
                     className={`h-3 w-3 transition motion-reduce:transition-none ${shopDropdownOpen ? 'rotate-180' : ''}`}
                     aria-hidden="true"
                   />
-                </button>
+                </Link>
                 {shopDropdownOpen && (
-                  <div className="absolute left-0 top-12 z-50 flex w-48 flex-col rounded-2xl border border-white/8 bg-[#09090c] p-2 shadow-xl">
-                    {SHOP_CATEGORIES.map((cat) => (
+                  <div
+                    className="absolute left-0 top-full pt-2 z-50 w-48"
+                    onMouseEnter={handleMouseEnter}
+                    onMouseLeave={handleMouseLeave}
+                  >
+                    <div className="flex flex-col rounded-2xl border border-white/8 bg-[#09090c] p-2 shadow-xl">
+                      {SHOP_CATEGORIES.map((cat) => (
+                        <Link
+                          key={cat}
+                          href={`/shop?category=${encodeURIComponent(cat)}`}
+                          prefetch={true}
+                          onClick={() => setShopDropdownOpen(false)}
+                          className="focus-ring w-full rounded-xl px-4 py-2 text-left text-xs font-semibold uppercase tracking-wider text-zinc-400 hover:bg-white/5 hover:text-white"
+                        >
+                          {cat}
+                        </Link>
+                      ))}
+                      <div className="my-1 border-t border-white/5" />
                       <Link
-                        key={cat}
-                        href={`/shop?category=${encodeURIComponent(cat)}`}
+                        href="/shop"
+                        prefetch={true}
                         onClick={() => setShopDropdownOpen(false)}
                         className="focus-ring w-full rounded-xl px-4 py-2 text-left text-xs font-semibold uppercase tracking-wider text-zinc-400 hover:bg-white/5 hover:text-white"
                       >
-                        {cat}
+                        All Uniforms
                       </Link>
-                    ))}
-                    <div className="my-1 border-t border-white/5" />
-                    <Link
-                      href="/collections"
-                      onClick={() => setShopDropdownOpen(false)}
-                      className="focus-ring w-full rounded-xl px-4 py-2 text-left text-xs font-semibold uppercase tracking-wider text-red-400 hover:bg-white/5 hover:text-white"
-                    >
-                      View Drops
-                    </Link>
+                      <Link
+                        href="/collections"
+                        prefetch={true}
+                        onClick={() => setShopDropdownOpen(false)}
+                        className="focus-ring w-full rounded-xl px-4 py-2 text-left text-xs font-semibold uppercase tracking-wider text-red-400 hover:bg-white/5 hover:text-white"
+                      >
+                        View Drops
+                      </Link>
+                    </div>
                   </div>
                 )}
               </div>
 
               {DESKTOP_LINKS.slice(1).map(([href, label]) => (
-                <Link key={href} href={href} className={linkClass(href)}>
+                <Link key={href} href={href} prefetch={true} className={linkClass(href)}>
                   {label}
                 </Link>
               ))}

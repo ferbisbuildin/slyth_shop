@@ -1,5 +1,6 @@
 'use client';
 import React from 'react';
+import Link from 'next/link';
 import { Star, ShoppingBag } from 'lucide-react';
 import { formatPrice } from '@/utils/format';
 
@@ -19,7 +20,7 @@ export default function ProductCard({
     const variants = product.variants ?? [];
     const variant = variants.find((v) => v.stockQty > 0) ?? variants[0];
     if (!variant) {
-      onOpenProduct(product.slug);
+      if (onOpenProduct) onOpenProduct(product.slug);
       return;
     }
     onAddToCart({
@@ -34,9 +35,9 @@ export default function ProductCard({
 
   return (
     <article className="group overflow-hidden rounded-modal border border-white/8 bg-white/3 hover:border-red-500/40 transition hover:-translate-y-1 duration-300 flex flex-col justify-between shadow-md">
-      <button
-        type="button"
-        onClick={() => onOpenProduct(product.slug)}
+      <Link
+        href={`/product/${product.slug}`}
+        prefetch={true}
         className="relative block w-full text-left"
       >
         <div className="relative aspect-[4/5] overflow-hidden">
@@ -64,7 +65,7 @@ export default function ProductCard({
             </div>
           </div>
         </div>
-      </button>
+      </Link>
 
       <div className="flex items-center justify-between gap-3 border-t border-white/8 px-4 py-3 bg-black/10">
         <button

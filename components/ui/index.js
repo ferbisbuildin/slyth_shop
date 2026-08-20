@@ -7,3 +7,5 @@ export { default as PageTitle } from './PageTitle';
 export { default as Panel } from './Panel';
 export { default as Price } from './Price';
 export { default as SectionHeading } from './SectionHeading';
+export { default as SnakeSkullLoader } from './SnakeSkullLoader';
+

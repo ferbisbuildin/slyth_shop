@@ -6,7 +6,7 @@ const faqList = [
   { q: 'How long do limited drops take to deliver?', a: 'Standard deliveries arrive in 3-5 business days. Express couriers arrive in 1-3 business days. You can track logistics timelines inside the Order Tracking tab.' },
   { q: 'What is your refund and return policy?', a: 'We accept unwashed, unworn merchandise with original tags intact for return or exchange within 7 days of delivery. Log your ticket inside Support -> Support Ticket.' },
   { q: 'How should I wash my heavy activewear?', a: 'Wash inside-out in cold water. Do not tumble dry or bleach. Wash black graphics separately. Full washing details are inside the Care Instructions tab.' },
-  { q: 'When will Drop 02 restock?', a: 'SLYTH drops are manufactured in limited numbers. Once sold out, they rarely restock. Join the Newsletter to receive notifications for next drop events.' },
+  { q: 'When will Drop 02 restock?', a: 'SLYTH drops are manufactured in limited numbers. Once sold out, they rarely restock. Follow our Collections page for notifications on next drop events.' },
 ];
 
 export default function StaticPagesView({ initialTab = 'About us' }) {

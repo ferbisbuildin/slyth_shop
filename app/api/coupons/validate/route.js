@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 
 import { createServiceClient } from '@/lib/supabase/server';
 import { rateLimit } from '@/lib/rate-limit';
+import { formatPaise } from '@/lib/money';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -60,8 +61,8 @@ export async function POST(request) {
     return NextResponse.json({ valid: false, error: 'That coupon has expired.' });
   }
   if (subtotalPaise < Number(coupon.min_order_paise)) {
-    const min = (Number(coupon.min_order_paise) / 100).toLocaleString('en-IN');
-    return NextResponse.json({ valid: false, error: `Spend ₹${min} to use this code.` });
+    const min = formatPaise(Number(coupon.min_order_paise));
+    return NextResponse.json({ valid: false, error: `Spend ${min} to use this code.` });
   }
 
   // Return the coupon as the UI's discount shape. type is normalised to the

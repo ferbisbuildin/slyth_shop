@@ -47,8 +47,11 @@ export function UIProvider({ children }) {
       openCartDrawer,
       closeCartDrawer,
       aiSizeOpen,
+      setAiSizeOpen,
       bundleBuilderOpen,
+      setBundleBuilderOpen,
       comparisonOpen,
+      setComparisonOpen,
     ],
   );
 

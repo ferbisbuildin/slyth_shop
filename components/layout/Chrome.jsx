@@ -7,7 +7,6 @@ import Footer from '@/components/Footer';
 import SearchOverlay from '@/components/SearchOverlay';
 import SlideCartDrawer from '@/components/SlideCartDrawer';
 import CookieBanner from '@/components/CookieBanner';
-import NewsletterPopup from '@/components/NewsletterPopup';
 import SnakeSkullLoader from '@/components/ui/SnakeSkullLoader';
 
 /**
@@ -79,7 +78,6 @@ export default function Chrome({ children }) {
       <SearchOverlay />
       <SlideCartDrawer />
       <CookieBanner />
-      <NewsletterPopup />
     </div>
   );
 }

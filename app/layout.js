@@ -1,19 +1,15 @@
 import './globals.css';
 
 import Providers from '@/components/providers';
+import { siteUrl as getSiteUrl } from '@/lib/site-url';
 
 /**
- * The public origin, resolved for whatever environment this runs in. Hardcoding
- * https://slyth.fit made every OG image and canonical URL point at a domain the
- * project may not own yet, and broke on Vercel preview URLs. Order of
- * preference: an explicit NEXT_PUBLIC_SITE_URL, then the URL Vercel injects at
- * build time, then localhost for local dev.
+ * Unified with lib/site-url.js: an explicit localhost URL is ignored when a
+ * Vercel production/preview host exists. Two copies of this logic previously
+ * drifted — the metadata pointed at localhost while PhonePe's redirectUrl
+ * pointed at the preview host, or vice versa.
  */
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ||
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL
-    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-    : 'http://localhost:3000');
+const siteUrl = getSiteUrl();
 
 export const metadata = {
   title: 'Slyth | Built in Silence. Respected Forever.',
@@ -65,7 +61,7 @@ export default function RootLayout({ children }) {
               '@context': 'https://schema.org',
               '@type': 'Store',
               name: 'Slyth',
-              image: `${siteUrl}/images/hero_athlete.png`,
+              image: `${siteUrl}/images/hero_athlete.webp`,
               '@id': `${siteUrl}/#store`,
               url: siteUrl,
               telephone: '+918439252717',

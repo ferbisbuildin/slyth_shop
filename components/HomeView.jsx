@@ -255,6 +255,9 @@ export default function HomeView({
                 <img
                   src={slide.image}
                   alt={slide.badge}
+                  fetchPriority={idx === 0 ? 'high' : 'auto'}
+                  loading={idx === 0 ? 'eager' : 'lazy'}
+                  decoding="async"
                   className={`w-full h-full object-cover opacity-75 lg:opacity-85 object-center transition-all duration-1000 ${
                     isActive ? 'scale-105' : 'scale-100'
                   }`}
@@ -447,6 +450,8 @@ export default function HomeView({
                     <img
                       src={card.image}
                       alt={card.title}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover object-center transition-all duration-700 group-hover:scale-105 group-hover:rotate-1 filter grayscale contrast-125 group-hover:filter-none"
                     />
                     {/* Overlay Gradients */}
@@ -517,6 +522,8 @@ export default function HomeView({
                   <img
                     src={item.image}
                     alt={item.title}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover object-center filter grayscale contrast-125 brightness-75 group-hover:scale-105 group-hover:filter-none transition-all duration-700"
                   />
                   {/* Gradient overlays */}
@@ -728,6 +735,8 @@ export default function HomeView({
                 <img
                   src={testimonials[curr].avatar}
                   alt={testimonials[curr].name}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover object-center filter grayscale brightness-95"
                 />
               </div>

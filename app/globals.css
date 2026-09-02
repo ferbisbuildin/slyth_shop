@@ -1,11 +1,9 @@
-@import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;700;900&family=Metal+Mania&family=Outfit:wght@300;400;600;700&display=swap');
-
 @import "tailwindcss";
 
 @theme {
-  --font-gothic: 'Metal Mania', 'Cinzel Decorative', serif;
-  --font-cinzel: 'Cinzel', serif;
-  --font-sans: 'Outfit', sans-serif;
+  --font-gothic: var(--font-metal-mania), var(--font-cinzel-decorative), 'Metal Mania', 'Cinzel Decorative', serif;
+  --font-cinzel: var(--font-cinzel), 'Cinzel', serif;
+  --font-sans: var(--font-sans), 'Outfit', sans-serif;
   --color-slyth-red: #ef4444; /* Tailwind Red 500 */
   --color-slyth-red-dark: #991b1b; /* Tailwind Red 800 */
 

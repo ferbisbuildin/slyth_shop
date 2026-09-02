@@ -155,7 +155,7 @@ export default function TrackingView({ initialTrackingNum = '' }) {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
+                placeholder="name@email.com"
                 className="w-full rounded-full border border-white/10 bg-black/45 px-5 py-3.5 text-xs sm:text-sm text-white outline-none focus:border-red-500/40"
               />
               <p className="mt-1 text-micro text-zinc-600">

@@ -15,10 +15,10 @@ const Unusuals1 = '/images/unusuals_1.webp';
 const Unusuals2 = '/images/unusuals_2.webp';
 const Unusuals3 = '/images/unusuals_3.webp';
 const Unusuals4 = '/images/unusuals_4.webp';
-const Mind1 = '/images/m (1).png';
-const Mind2 = '/images/m (2).png';
-const Mind3 = '/images/m (3).png';
-const Mind4 = '/images/m (4).png';
+const Mind1 = '/images/m_1.webp';
+const Mind2 = '/images/m_2.webp';
+const Mind3 = '/images/m_3.webp';
+const Mind4 = '/images/m_4.webp';
 
 export default function HomeView({
   onNavigate,

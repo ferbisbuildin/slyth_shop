@@ -2,8 +2,8 @@
 
 import Link from 'next/link';
 import React from 'react';
-import { ArrowUp, Sparkles } from 'lucide-react';
-const logoImg = '/images/logo png.png';
+import { ArrowUp, Sparkles, Phone, Mail } from 'lucide-react';
+const logoImg = '/images/logo.webp';
 
 /** 'Shipping Policy' -> 'shipping-policy'. Mirrors app/pages/[slug]. */
 const slugify = (label) => label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -44,6 +44,23 @@ export default function Footer() {
             <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed max-w-sm">
               Slyth is forged for the unusuals. For the lifters, the riders, and the rebels who work in the shadows, let actions speak, and leave a legacy that stands eternal.
             </p>
+
+            <div className="pt-2 flex flex-col gap-2 text-xs text-zinc-400">
+              <a
+                href="mailto:slyth2024@gmail.com"
+                className="hover:text-white transition flex items-center gap-2 focus-ring rounded"
+              >
+                <Mail className="h-4 w-4 text-red-500 shrink-0" aria-hidden="true" />
+                <span>slyth2024@gmail.com</span>
+              </a>
+              <a
+                href="tel:+918439252717"
+                className="hover:text-white transition flex items-center gap-2 focus-ring rounded"
+              >
+                <Phone className="h-4 w-4 text-red-500 shrink-0" aria-hidden="true" />
+                <span>+91 84392 52717</span>
+              </a>
+            </div>
           </div>
 
           {/* Column: Shop navigation */}

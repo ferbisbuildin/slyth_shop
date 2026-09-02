@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ShoppingBag, Search, User, Menu, X, Heart, Sparkles, ChevronDown, Home } from 'lucide-react';
@@ -11,7 +11,7 @@ import { useCart, useUI, useWishlist } from './providers';
 
 import { FREE_SHIPPING_THRESHOLD_PAISE } from '@/lib/shipping';
 
-const logoImg = '/images/logo png.png';
+const logoImg = '/images/logo.webp';
 
 const SHOP_CATEGORIES = ['Tees', 'Hoodies', 'Oversized', 'Accessories'];
 
@@ -23,7 +23,7 @@ const MOBILE_LINKS = [
   ['/support', 'Support Helpdesk'],
   ['/pages/about-us', 'Policies & FAQs'],
   ['/wishlist', 'Your Wishlist'],
-  ['/login', 'Member Login'],
+  ['/account', 'Account / Sign In'],
 ];
 
 const DESKTOP_LINKS = [
@@ -42,6 +42,26 @@ export default function Navbar() {
   const [shopDropdownOpen, setShopDropdownOpen] = useState(false);
   const [showBanner, setShowBanner] = useState(true);
   const dropdownTimeoutRef = useRef(null);
+
+  // Auto-close mobile menu on navigation
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [pathname]);
+
+  // Handle escape key and scroll locking when mobile menu is open
+  useEffect(() => {
+    if (mobileMenuOpen) {
+      document.body.style.overflow = 'hidden';
+      const handleKeyDown = (e) => {
+        if (e.key === 'Escape') setMobileMenuOpen(false);
+      };
+      window.addEventListener('keydown', handleKeyDown);
+      return () => {
+        document.body.style.overflow = '';
+        window.removeEventListener('keydown', handleKeyDown);
+      };
+    }
+  }, [mobileMenuOpen]);
 
   const handleMouseEnter = () => {
     if (dropdownTimeoutRef.current) clearTimeout(dropdownTimeoutRef.current);

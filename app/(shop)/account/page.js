@@ -6,7 +6,8 @@ import AccountClient from '@/components/AccountClient';
 export const dynamic = 'force-dynamic';
 
 export const metadata = {
-  title: 'Your Account | Slyth',
+  title: 'Your Account & Drop Orders | Slyth',
+  description: 'Manage your Slyth member profile, saved shipping addresses, and review order status.',
   robots: { index: false, follow: false },
 };
 

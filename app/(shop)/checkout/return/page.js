@@ -7,7 +7,8 @@ import PaymentReturnClient from '@/components/PaymentReturnClient';
 export const dynamic = 'force-dynamic';
 
 export const metadata = {
-  title: 'Payment Status | Slyth',
+  title: 'Payment Status & Verification | Slyth',
+  description: 'View the transaction confirmation and status for your recent Slyth order.',
   robots: { index: false, follow: false },
 };
 

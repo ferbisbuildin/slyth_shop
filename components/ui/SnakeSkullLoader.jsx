@@ -9,7 +9,7 @@ const LOADING_TAGLINES = [
   'PREPARING UNIFORMS...',
 ];
 
-const middlePartImg = '/images/MIDDLE PART_.png';
+const middlePartImg = '/images/middle_part.webp';
 
 export default function SnakeSkullLoader({ fullScreen = true, text = '' }) {
   const [taglineIdx, setTaglineIdx] = useState(0);

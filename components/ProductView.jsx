@@ -1,7 +1,7 @@
 'use client';
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import Link from 'next/link';
-import { Heart, Star, ExternalLink, Truck, ShieldCheck, ChevronDown, ShoppingBag, Eye, Sparkles, Scale } from 'lucide-react';
+import { Heart, Star, ExternalLink, Truck, ShieldCheck, ChevronDown, ShoppingBag, Eye, Sparkles, Scale, Check } from 'lucide-react';
 import { formatPrice } from '@/utils/format';
 import { FREE_SHIPPING_THRESHOLD_PAISE, SHIPPING_FEE_PAISE } from '@/lib/shipping';
 
@@ -22,20 +22,6 @@ export default function ProductView({
     return products.find((p) => p.id === productId) ?? null;
   }, [products, productId]);
 
-  const [selectedSize, setSelectedSize] = useState('');
-  const [qty, setQty] = useState(1);
-  const [copied, setCopied] = useState(false);
-  const [showSizeGuide, setShowSizeGuide] = useState(false);
-  const [addError, setAddError] = useState('');
-
-  // The product's actual colour, from the catalog row. There used to be a
-  // hardcoded ['Black','Charcoal','Stone','Olive'] selector that fed the cart
-  // line's colour and lineId while never resolving a variant -- so a customer
-  // could pick "Olive", see "Color: Olive" in their cart, and be shipped
-  // whatever colour the product really is. Two colours of the same size also
-  // produced two cart lines pointing at one variant.
-  const selectedColor = product?.color ?? '';
-
   /** Stock for the chosen size, from the variant rows. */
   const variantBySize = useMemo(() => {
     const map = new Map();
@@ -43,30 +29,85 @@ export default function ProductView({
     return map;
   }, [product]);
 
+  // Default to first available size with stock > 0, or product.sizes[0]
+  const defaultSize = useMemo(() => {
+    if (!product || !Array.isArray(product.sizes)) return '';
+    const inStock = product.sizes.find((s) => {
+      const v = variantBySize.get(s);
+      return v && v.stockQty > 0;
+    });
+    return inStock || product.sizes[0] || 'M';
+  }, [product, variantBySize]);
+
+  const [selectedSize, setSelectedSize] = useState(defaultSize);
+  const [qty, setQty] = useState(1);
+  const [copied, setCopied] = useState(false);
+  const [showSizeGuide, setShowSizeGuide] = useState(false);
+  const [addError, setAddError] = useState('');
+  const sizeSelectorRef = useRef(null);
+
+  useEffect(() => {
+    if (defaultSize && !selectedSize) {
+      setSelectedSize(defaultSize);
+    }
+  }, [defaultSize, selectedSize]);
+
+  // The product's actual colour, from the catalog row.
+  const selectedColor = product?.color ?? '';
+
   const selectedVariant = selectedSize ? variantBySize.get(selectedSize) : null;
   const soldOut = product ? (product.variants ?? []).every((v) => v.stockQty <= 0) : false;
 
-  const handleShare = () => {
-    navigator.clipboard.writeText(window.location.href);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  const handleShare = async () => {
+    const url = typeof window !== 'undefined' ? window.location.href : '';
+    const shareData = {
+      title: product?.name ? `Slyth - ${product.name}` : 'Slyth Apparel',
+      text: `Check out ${product?.name} from Slyth. Built in Silence. Respected Forever.`,
+      url,
+    };
+
+    if (typeof navigator !== 'undefined' && navigator.share && navigator.canShare && navigator.canShare(shareData)) {
+      try {
+        await navigator.share(shareData);
+        return;
+      } catch (err) {
+        if (err.name === 'AbortError') return;
+      }
+    }
+
+    try {
+      if (navigator?.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url);
+      } else {
+        const temp = document.createElement('input');
+        temp.value = url;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+      }
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    } catch {
+      // ignore
+    }
   };
 
   const handleAddToCart = () => {
-    // Inline error, not alert(): on mobile the sticky add-to-cart bar is
-    // visible while the size selector is scrolled far off-screen, so a native
-    // dialog referenced a control the customer could not see.
     if (!selectedSize) {
-      setAddError('Choose a size first.');
+      setAddError('Please choose a size first.');
+      if (sizeSelectorRef.current) {
+        sizeSelectorRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
       return;
     }
 
-    // Stock was only checked at checkout, so a customer could add a sold-out
-    // size, fill in the whole checkout form, and only then be told "Only 0
-    // left" -- which the failure screen then reported as a declined card.
     const variant = variantBySize.get(selectedSize);
     if (!variant || variant.stockQty <= 0) {
       setAddError(`Size ${selectedSize} is sold out.`);
+      if (sizeSelectorRef.current) {
+        sizeSelectorRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
       return;
     }
     if (variant.stockQty < qty) {
@@ -75,8 +116,6 @@ export default function ProductView({
     }
     setAddError('');
 
-    // The order API needs the variantId to price and decrement the right row;
-    // a cart line without one cannot be checked out.
     onAddToCart({
       ...product,
       variantId: variant.id,
@@ -87,9 +126,13 @@ export default function ProductView({
     });
   };
 
-  const related = useMemo(() => {
+  // Full collection designs on the same page
+  const fullCollection = useMemo(() => {
     if (!product) return [];
-    return products.filter((p) => p.id !== product.id && p.category === product.category).slice(0, 4);
+    // Show entire collection: first items from the same collection/category, then rest of the designs
+    const sameColl = products.filter((p) => p.id !== product.id && p.collection === product.collection);
+    const otherColl = products.filter((p) => p.id !== product.id && p.collection !== product.collection);
+    return [...sameColl, ...otherColl];
   }, [products, product]);
 
   const recent = useMemo(() => {
@@ -204,8 +247,7 @@ export default function ProductView({
               price -- rendering it through formatPrice would throw (assertPaise
               rejects null) and crash the whole page, so the strike-through and
               "Save %" only appear when there is a genuine compare-at above the
-              price. */}
-          <div className="flex items-baseline gap-4 border-t border-white/5 pt-4">
+              price. */}          <div className="flex flex-wrap items-baseline gap-3 border-t border-white/5 pt-4">
             <span className="text-3xl font-bold text-white">{formatPrice(product.pricePaise)}</span>
             {product.compareAtPaise > product.pricePaise && (
               <>
@@ -217,16 +259,12 @@ export default function ProductView({
                 </span>
               </>
             )}
+            <span className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 font-cinzel text-micro font-bold uppercase tracking-wider text-zinc-400">
+              + 5% GST calculated at checkout
+            </span>
           </div>
 
-          {/* Colour, displayed rather than chosen.
-
-              This was a hardcoded four-option selector unrelated to the
-              catalog: picking "Olive" set the cart line's colour and its
-              lineId, but never resolved a different variant, so the customer
-              was shipped the product's real colour regardless -- and adding
-              two "colours" of one size created two lines pointing at the same
-              variant. A product row carries exactly one colour. */}
+          {/* Colour, displayed rather than chosen. */}
           {product.color && (
             <div>
               <span className="mb-2 block text-label uppercase tracking-widest text-zinc-400 font-semibold">
@@ -239,7 +277,7 @@ export default function ProductView({
           )}
 
           {/* Size Selector with AI Size / Guide */}
-          <div>
+          <div ref={sizeSelectorRef}>
             <div className="flex justify-between items-center mb-2">
               <span className="text-label uppercase tracking-widest text-zinc-500 font-semibold">Select Size</span>
               <div className="flex gap-3">
@@ -420,25 +458,92 @@ export default function ProductView({
         </div>
       </div>
 
-      {/* Related Products Grid */}
-      {related.length > 0 && (
-        <div className="mt-12">
-          <div className="mb-6">
-            <span className="font-cinzel text-label tracking-[0.3em] text-red-400 uppercase font-bold block mb-1">Recommendations</span>
-            <h3 className="text-xl font-bold text-white uppercase tracking-wider">Related Products</h3>
+      {/* Complete Collection Grid - 1 Page Full Collection Experience */}
+      {fullCollection.length > 0 && (
+        <div className="mt-16 pt-8 border-t border-white/10">
+          <div className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+              <span className="font-cinzel text-label tracking-[0.3em] text-red-400 uppercase font-bold block mb-1">
+                The Complete Drop
+              </span>
+              <h3 className="font-gothic text-2xl sm:text-4xl text-white uppercase tracking-wider">
+                Full Collection Catalog
+              </h3>
+              <p className="text-xs text-zinc-400 mt-1">
+                All {fullCollection.length + 1} designs in this collection on one page. Select any design to view details.
+              </p>
+            </div>
+            <Link
+              href="/shop"
+              prefetch={true}
+              className="font-cinzel text-xs uppercase tracking-widest text-red-400 hover:text-white font-bold flex items-center gap-1 self-start md:self-auto"
+            >
+              Browse All Drops &rarr;
+            </Link>
           </div>
-          <div className="grid gap-6 grid-cols-2 md:grid-cols-4">
-            {related.map((p) => {
+
+          <div className="grid gap-6 grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+            {fullCollection.map((p) => {
               const wishlisted = wishlistIds.includes(p.id);
               return (
-                <div key={p.id} className="group relative overflow-hidden rounded-2xl border border-white/8 bg-white/3 hover:border-red-500/40 transition flex flex-col justify-between">
+                <div
+                  key={p.id}
+                  className="group relative overflow-hidden rounded-modal border border-white/8 bg-[#09090c] hover:border-red-500/40 transition flex flex-col justify-between shadow-lg"
+                >
                   <Link href={`/product/${p.slug}`} prefetch={true} className="relative block w-full text-left">
-                    <div className="relative aspect-[4/5] overflow-hidden">
-                      <img src={p.image} alt={p.name} className="h-full w-full object-cover transition" />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black via-black/10 to-transparent" />
-                      <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
-                        <p className="text-label font-bold text-white truncate max-w-[120px]">{p.name}</p>
-                        <span className="text-label text-zinc-400">{formatPrice(p.pricePaise)}</span>
+                    <div className="relative aspect-[4/5] overflow-hidden bg-black">
+                      <img
+                        src={p.image}
+                        alt={p.name}
+                        className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent" />
+                      {p.badge && (
+                        <div className="absolute top-3 left-3">
+                          <span className="rounded-full border border-red-500/40 bg-red-500/10 px-2 py-0.5 text-micro uppercase tracking-widest text-red-400 font-bold">
+                            {p.badge}
+                          </span>
+                        </div>
+                      )}
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          onToggleWishlist(p.id);
+                        }}
+                        aria-label="Save to wishlist"
+                        className={`absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full border transition backdrop-blur-sm ${
+                          wishlisted
+                            ? 'border-red-500/40 bg-red-500/20 text-red-400'
+                            : 'border-white/10 bg-black/50 text-zinc-400 hover:text-white'
+                        }`}
+                      >
+                        <Heart className={`h-3.5 w-3.5 ${wishlisted ? 'fill-current' : ''}`} />
+                      </button>
+                    </div>
+
+                    <div className="p-4 space-y-1.5">
+                      <span className="font-cinzel text-micro tracking-widest text-red-400 uppercase font-bold block">
+                        {p.collection}
+                      </span>
+                      <h4 className="text-xs sm:text-sm font-semibold text-white uppercase tracking-wide truncate">
+                        {p.name}
+                      </h4>
+                      <div className="flex items-center justify-between pt-1">
+                        <span className="text-xs sm:text-sm font-bold text-white">
+                          {formatPrice(p.pricePaise)}
+                        </span>
+                        <span className="text-micro text-zinc-500 font-semibold">+ 5% GST</span>
+                      </div>
+                      <div className="flex flex-wrap gap-1 pt-1.5">
+                        {p.sizes.map((s) => (
+                          <span
+                            key={s}
+                            className="rounded border border-white/5 bg-white/3 px-1.5 py-0.5 text-[9px] font-bold text-zinc-400 uppercase"
+                          >
+                            {s}
+                          </span>
+                        ))}
                       </div>
                     </div>
                   </Link>
@@ -450,20 +555,44 @@ export default function ProductView({
       )}
 
       {/* Mobile Sticky Add to Cart Footer Bar */}
-      <div className="fixed inset-x-0 bottom-0 z-35 border-t border-white/8 bg-black/80 px-4 py-3 backdrop-blur-md lg:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-50 border-t border-white/10 bg-[#09090c]/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xl shadow-[0_-10px_25px_rgba(0,0,0,0.5)] lg:hidden">
         <div className="mx-auto flex max-w-7xl items-center gap-3">
-          <div className="flex-1">
-            <span className="text-micro uppercase tracking-widest text-zinc-500 block">Selected Product</span>
-            <span className="text-xs font-semibold text-white block truncate max-w-[140px]">{product.name}</span>
+          <div className="flex flex-col min-w-0 flex-1">
+            <div className="flex items-center gap-1.5">
+              <span className="text-xs font-bold text-white truncate max-w-[150px]">{product.name}</span>
+              {selectedSize && (
+                <span className="rounded bg-red-600/20 border border-red-500/40 px-1.5 py-0.5 text-[10px] font-bold text-red-300">
+                  {selectedSize}
+                </span>
+              )}
+            </div>
+            <div className="flex items-center gap-1 text-xs">
+              <span className="font-bold text-red-400">{formatPrice(product.pricePaise)}</span>
+              <span className="text-[9px] text-zinc-400 font-semibold">+ 5% GST</span>
+            </div>
           </div>
           <button
             type="button"
-            onClick={handleAddToCart}
-            className="flex-1 rounded-full bg-red-600 py-3 text-xs font-semibold uppercase tracking-wider text-white text-center hover:bg-red-500"
+            onClick={handleShare}
+            aria-label="Share product"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/12 bg-white/5 text-white transition hover:border-red-500/40"
           >
-            Add To Cart
+            {copied ? <Check className="h-4 w-4 text-green-400" /> : <ExternalLink className="h-4 w-4 text-zinc-400" />}
+          </button>
+          <button
+            type="button"
+            onClick={handleAddToCart}
+            disabled={soldOut}
+            className="flex-1 rounded-full bg-red-600 h-11 text-xs font-semibold uppercase tracking-wider text-white text-center hover:bg-red-500 flex items-center justify-center gap-1.5 shadow-[0_0_15px_rgba(239,68,68,0.4)] disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            <ShoppingBag className="h-4 w-4" /> {soldOut ? 'Sold Out' : 'Add To Cart'}
           </button>
         </div>
+        {addError && (
+          <p role="alert" className="text-center text-[10px] font-bold text-red-400 mt-1">
+            {addError}
+          </p>
+        )}
       </div>
     </section>
   );

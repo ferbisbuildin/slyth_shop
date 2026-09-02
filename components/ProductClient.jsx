@@ -15,11 +15,16 @@ export default function ProductClient({ product, allProducts }) {
   const wishlist = useWishlist();
   const ui = useUI();
 
+  const handleAddToCart = (item) => {
+    cart.addItem(item);
+    ui.openCartDrawer();
+  };
+
   return (
     <ProductView
       productId={product.id}
       products={allProducts}
-      onAddToCart={cart.addItem}
+      onAddToCart={handleAddToCart}
       wishlistIds={wishlist.ids}
       onToggleWishlist={wishlist.toggle}
       onOpenAiSize={() => ui.setAiSizeOpen(true)}

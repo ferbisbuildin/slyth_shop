@@ -15,6 +15,10 @@ const Unusuals1 = '/images/unusuals_1.webp';
 const Unusuals2 = '/images/unusuals_2.webp';
 const Unusuals3 = '/images/unusuals_3.webp';
 const Unusuals4 = '/images/unusuals_4.webp';
+const Mind1 = '/images/m (1).png';
+const Mind2 = '/images/m (2).png';
+const Mind3 = '/images/m (3).png';
+const Mind4 = '/images/m (4).png';
 
 export default function HomeView({
   onNavigate,
@@ -120,28 +124,28 @@ export default function HomeView({
       id: 1,
       title: 'GRIND',
       description: 'The work done in the dark when no one is watching. The extra rep, the late hour, the sweat.',
-      image: liftersClub,
+      image: Mind1,
       offset: false,
     },
     {
       id: 2,
       title: 'DISCIPLINE',
       description: 'Choosing what you want most over what you want now. The iron will that never bends.',
-      image: slythOriginal,
+      image: Mind2,
       offset: true,
     },
     {
       id: 3,
       title: 'FOCUS',
       description: 'Block out the noise. Lock onto the objective. Hyper-concentration on execution.',
-      image: ridersClub,
+      image: Mind3,
       offset: false,
     },
     {
       id: 4,
       title: 'RESPECT',
       description: 'Earned, not given. Revering the process, the community, and the iron that shapes us.',
-      image: rebelsClub,
+      image: Mind4,
       offset: true,
     },
   ];

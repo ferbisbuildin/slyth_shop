@@ -34,8 +34,20 @@ export default function ShopView({
   const [sortKey, setSortKey] = useState('newest');
   const [sortOpen, setSortOpen] = useState(false);
   const [collectionOpen, setCollectionOpen] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(false);
+
+  const activeFilterCount = useMemo(() => {
+    let count = 0;
+    if (category !== 'All') count++;
+    if (collection !== 'All') count++;
+    if (color !== 'All') count++;
+    if (size !== 'All') count++;
+    if (maxPricePaise < 500000) count++;
+    if (inStockOnly) count++;
+    return count;
+  }, [category, collection, color, size, maxPricePaise, inStockOnly]);
 
   // Sync category if prop initialFilters changes
   useEffect(() => {
@@ -114,50 +126,120 @@ export default function ShopView({
         </p>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
-        {/* Filters Sidebar */}
-        <aside className="h-fit rounded-modal border border-white/10 bg-[#09090c]/90 backdrop-blur-xl p-6 space-y-6 shadow-xl">
-          <div className="flex items-center justify-between border-b border-white/8 pb-4">
-            <div className="flex items-center gap-2">
-              <SlidersHorizontal className="h-4 w-4 text-red-500" />
-              <h3 className="font-cinzel text-xs tracking-[0.2em] font-bold uppercase text-white">Filters</h3>
-            </div>
+      {/* Top Bar with Filter & Sort By Together */}
+      <div className="relative z-30 mb-6 flex flex-wrap items-center justify-between gap-3 rounded-modal border border-white/10 bg-[#09090c]/90 backdrop-blur-xl p-3 sm:p-4 shadow-lg">
+        {/* Left: Filter Toggle Button + Active Count */}
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setFiltersOpen((o) => !o)}
+            className={`focus-ring inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold uppercase tracking-wider transition ${
+              filtersOpen || activeFilterCount > 0
+                ? 'border-red-500/50 bg-red-600/20 text-white shadow-[0_0_12px_rgba(239,68,68,0.25)]'
+                : 'border-white/10 bg-black/60 text-zinc-300 hover:border-white/20 hover:text-white'
+            }`}
+          >
+            <SlidersHorizontal className="h-3.5 w-3.5 text-red-500" />
+            <span>Filter</span>
+            {activeFilterCount > 0 && (
+              <span className="flex h-4.5 w-4.5 items-center justify-center rounded-full bg-red-600 text-[10px] font-bold text-white">
+                {activeFilterCount}
+              </span>
+            )}
+            <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-200 ${filtersOpen ? 'rotate-180' : ''}`} />
+          </button>
+
+          {activeFilterCount > 0 && (
             <button
               type="button"
               onClick={clearFilters}
-              className="flex items-center gap-1 font-cinzel text-micro text-red-400 hover:text-white uppercase tracking-widest font-semibold transition"
+              className="font-cinzel text-micro uppercase tracking-widest text-zinc-500 hover:text-red-400 transition ml-1"
             >
-              <RotateCcw className="h-3 w-3" /> Reset
+              Reset
             </button>
+          )}
+
+          <div className="hidden md:flex items-center gap-2 pl-3 border-l border-white/10 font-cinzel text-xs text-zinc-400 uppercase tracking-wider">
+            <Sparkles className="h-3.5 w-3.5 text-red-500 animate-pulse" />
+            <span>Showing <strong className="text-white font-bold">{sortedProducts.length}</strong> Drops</span>
+          </div>
+        </div>
+
+        {/* Right: Sort By */}
+        <div className="flex items-center gap-2 sm:gap-3">
+          <span className="hidden sm:inline font-cinzel text-micro uppercase tracking-[0.2em] text-zinc-400 font-bold">
+            SORT BY:
+          </span>
+          <div className="relative w-40 sm:w-48">
+            <button
+              type="button"
+              onClick={() => setSortOpen((o) => !o)}
+              className="w-full flex items-center justify-between rounded-full border border-white/10 bg-black/60 px-3.5 py-2 text-xs font-medium text-white transition hover:border-red-500/50 focus-ring"
+            >
+              <span className="truncate">{sortOptions.find((o) => o.value === sortKey)?.label}</span>
+              <ChevronDown className={`h-3.5 w-3.5 text-red-500 shrink-0 transition-transform duration-200 ${sortOpen ? 'rotate-180' : ''}`} />
+            </button>
+
+            {sortOpen && (
+              <>
+                <div className="fixed inset-0 z-40" onClick={() => setSortOpen(false)} />
+                <div className="absolute right-0 top-full mt-1.5 z-50 w-48 rounded-2xl border border-white/12 bg-[#0c0c0f] p-1.5 shadow-2xl backdrop-blur-2xl space-y-1 animate-fade-in">
+                  {sortOptions.map((opt) => {
+                    const isSelected = sortKey === opt.value;
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() => {
+                          setSortKey(opt.value);
+                          setSortOpen(false);
+                        }}
+                        className={`w-full flex items-center justify-between rounded-xl px-3 py-2 text-left text-xs font-medium transition ${
+                          isSelected
+                            ? 'bg-red-950/40 border border-red-500/30 text-white font-semibold shadow-[0_0_10px_rgba(239,68,68,0.15)]'
+                            : 'text-zinc-400 hover:bg-white/5 hover:text-white'
+                        }`}
+                      >
+                        <span className="truncate">{opt.label}</span>
+                        {isSelected && <Check className="h-3.5 w-3.5 text-red-400 shrink-0 ml-1.5" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Collapsible Filter Panel (without redundant search bar) */}
+      {filtersOpen && (
+        <aside className="rounded-modal border border-white/10 bg-[#09090c]/95 backdrop-blur-xl p-6 shadow-2xl animate-fade-in mb-8">
+          <div className="flex items-center justify-between border-b border-white/8 pb-4 mb-6">
+            <div className="flex items-center gap-2">
+              <SlidersHorizontal className="h-4 w-4 text-red-500" />
+              <h3 className="font-cinzel text-xs tracking-[0.2em] font-bold uppercase text-white">Filter Parameters</h3>
+            </div>
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="flex items-center gap-1 font-cinzel text-micro text-red-400 hover:text-white uppercase tracking-widest font-semibold transition"
+              >
+                <RotateCcw className="h-3 w-3" /> Reset All
+              </button>
+              <button
+                type="button"
+                onClick={() => setFiltersOpen(false)}
+                className="rounded-full p-1 text-zinc-400 hover:bg-white/5 hover:text-white transition"
+                aria-label="Close filters"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
           </div>
 
-          <div className="space-y-6">
-            {/* Search Query */}
-            <div>
-              <label className="block font-cinzel text-micro uppercase tracking-[0.2em] text-zinc-400 mb-2 font-bold">
-                Search Catalog
-              </label>
-              <div className="relative">
-                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-500" />
-                <input
-                  type="text"
-                  value={searchVal}
-                  onChange={(e) => setSearchVal(e.target.value)}
-                  placeholder="Search tees, hoodies..."
-                  className="w-full rounded-full border border-white/10 bg-black/60 pl-10 pr-8 py-2.5 text-xs text-white placeholder-zinc-500 outline-none focus:border-red-500/50 transition"
-                />
-                {searchVal && (
-                  <button
-                    type="button"
-                    onClick={() => setSearchVal('')}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-white"
-                  >
-                    <X className="h-3.5 w-3.5" />
-                  </button>
-                )}
-              </div>
-            </div>
-
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {/* Category Filter Pills */}
             <div>
               <label className="block font-cinzel text-micro uppercase tracking-[0.2em] text-zinc-400 mb-2 font-bold">
@@ -272,118 +354,81 @@ export default function ShopView({
               </div>
             </div>
 
-            {/* Size Options */}
-            <div>
-              <label className="block font-cinzel text-micro uppercase tracking-[0.2em] text-zinc-400 mb-2 font-bold">
-                Available Sizes
-              </label>
-              <div className="flex flex-wrap gap-1.5">
-                {sizeOptions.map((opt) => (
-                  <button
-                    key={opt}
-                    type="button"
-                    onClick={() => triggerFiltersUpdate(() => setSize(opt))}
-                    className={`min-w-[36px] rounded-full border px-3 py-1.5 font-sans text-xs font-semibold uppercase tracking-wider transition ${
-                      size === opt
-                        ? 'border-red-500 bg-red-600/20 text-white shadow-[0_0_10px_rgba(239,68,68,0.3)]'
-                        : 'border-white/10 bg-black/40 text-zinc-400 hover:border-white/20 hover:text-white'
-                    }`}
-                  >
-                    {opt}
-                  </button>
-                ))}
+            {/* Sizes, Price Slider & Stock Toggle */}
+            <div className="space-y-4">
+              <div>
+                <label className="block font-cinzel text-micro uppercase tracking-[0.2em] text-zinc-400 mb-2 font-bold">
+                  Available Sizes
+                </label>
+                <div className="flex flex-wrap gap-1.5">
+                  {sizeOptions.map((opt) => (
+                    <button
+                      key={opt}
+                      type="button"
+                      onClick={() => triggerFiltersUpdate(() => setSize(opt))}
+                      className={`min-w-[32px] rounded-full border px-2.5 py-1 font-sans text-xs font-semibold uppercase tracking-wider transition ${
+                        size === opt
+                          ? 'border-red-500 bg-red-600/20 text-white shadow-[0_0_10px_rgba(239,68,68,0.3)]'
+                          : 'border-white/10 bg-black/40 text-zinc-400 hover:border-white/20 hover:text-white'
+                      }`}
+                    >
+                      {opt}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
 
-            {/* Price Range Slider */}
-            <div>
-              <div className="flex justify-between font-cinzel text-micro uppercase tracking-[0.2em] text-zinc-400 mb-2 font-bold">
-                <span>Max Price</span>
-                <span className="text-red-400 font-bold">{formatPrice(maxPricePaise)}</span>
-              </div>
-              <input
-                type="range"
-                aria-label="Maximum price"
-                min="80000"
-                max="500000"
-                step="10000"
-                value={maxPricePaise}
-                onChange={(e) => setMaxPricePaise(parseInt(e.target.value, 10))}
-                className="focus-ring h-1.5 w-full rounded-lg bg-zinc-900 accent-red-500 cursor-pointer"
-              />
-            </div>
-
-            {/* Stock Toggle */}
-            <div className="pt-1 border-t border-white/5">
-              <label className="flex items-center gap-2.5 cursor-pointer group pt-2">
+              <div>
+                <div className="flex justify-between font-cinzel text-micro uppercase tracking-[0.2em] text-zinc-400 mb-1.5 font-bold">
+                  <span>Max Price</span>
+                  <span className="text-red-400 font-bold">{formatPrice(maxPricePaise)}</span>
+                </div>
                 <input
-                  type="checkbox"
-                  checked={inStockOnly}
-                  onChange={(e) => triggerFiltersUpdate(() => setInStockOnly(e.target.checked))}
-                  className="h-4 w-4 rounded border-white/20 bg-black/60 text-red-600 focus:ring-0 cursor-pointer accent-red-600"
+                  type="range"
+                  aria-label="Maximum price"
+                  min="80000"
+                  max="500000"
+                  step="10000"
+                  value={maxPricePaise}
+                  onChange={(e) => setMaxPricePaise(parseInt(e.target.value, 10))}
+                  className="focus-ring h-1.5 w-full rounded-lg bg-zinc-900 accent-red-500 cursor-pointer"
                 />
-                <span className="font-cinzel text-micro uppercase tracking-widest text-zinc-300 group-hover:text-white font-semibold">
-                  In Stock Drops Only
-                </span>
-              </label>
+              </div>
+
+              <div className="pt-2 border-t border-white/5">
+                <label className="flex items-center gap-2.5 cursor-pointer group">
+                  <input
+                    type="checkbox"
+                    checked={inStockOnly}
+                    onChange={(e) => triggerFiltersUpdate(() => setInStockOnly(e.target.checked))}
+                    className="h-4 w-4 rounded border-white/20 bg-black/60 text-red-600 focus:ring-0 cursor-pointer accent-red-600"
+                  />
+                  <span className="font-cinzel text-micro uppercase tracking-widest text-zinc-300 group-hover:text-white font-semibold">
+                    In Stock Drops Only
+                  </span>
+                </label>
+              </div>
             </div>
           </div>
         </aside>
+      )}
 
-        {/* Product listing side */}
-        <div className="space-y-6">
-          {/* Top Sort / Stats Bar */}
-          <div className="relative z-30 flex flex-wrap items-center justify-between gap-4 rounded-modal border border-white/10 bg-[#09090c]/90 backdrop-blur-xl p-4 shadow-lg">
-            <div className="flex items-center gap-2 font-cinzel text-xs text-zinc-400 uppercase tracking-wider">
-              <Sparkles className="h-4 w-4 text-red-500 animate-pulse" />
-              <span>
-                Showing <strong className="text-white font-bold">{sortedProducts.length}</strong> Drops
-              </span>
-            </div>
+      {/* Active Search / URL Filter Banner */}
+      {searchVal && (
+        <div className="mb-4 flex items-center gap-2 text-xs text-zinc-400 bg-white/3 border border-white/8 rounded-xl px-4 py-2">
+          <span>Search query: <strong className="text-white">"{searchVal}"</strong></span>
+          <button
+            type="button"
+            onClick={() => setSearchVal('')}
+            className="rounded-full bg-white/10 hover:bg-white/20 px-2.5 py-0.5 text-micro uppercase tracking-wider text-zinc-300 hover:text-white transition ml-auto"
+          >
+            Clear Search
+          </button>
+        </div>
+      )}
 
-            <div className="flex items-center gap-3">
-              <span className="font-cinzel text-micro uppercase tracking-[0.2em] text-zinc-400 font-bold">SORT BY</span>
-              <div className="relative w-48">
-                <button
-                  type="button"
-                  onClick={() => setSortOpen((o) => !o)}
-                  className="w-full flex items-center justify-between rounded-full border border-white/10 bg-black/60 px-4 py-2 text-xs font-medium text-white transition hover:border-red-500/50 focus-ring"
-                >
-                  <span className="truncate">{sortOptions.find((o) => o.value === sortKey)?.label}</span>
-                  <ChevronDown className={`h-3.5 w-3.5 text-red-500 shrink-0 transition-transform duration-200 ${sortOpen ? 'rotate-180' : ''}`} />
-                </button>
-
-                {sortOpen && (
-                  <>
-                    <div className="fixed inset-0 z-40" onClick={() => setSortOpen(false)} />
-                    <div className="absolute left-0 right-0 top-full mt-1.5 z-50 rounded-2xl border border-white/12 bg-[#0c0c0f] p-1.5 shadow-2xl backdrop-blur-2xl space-y-1 animate-fade-in">
-                      {sortOptions.map((opt) => {
-                        const isSelected = sortKey === opt.value;
-                        return (
-                          <button
-                            key={opt.value}
-                            type="button"
-                            onClick={() => {
-                              setSortKey(opt.value);
-                              setSortOpen(false);
-                            }}
-                            className={`w-full flex items-center justify-between rounded-xl px-3 py-2 text-left text-xs font-medium transition ${
-                              isSelected
-                                ? 'bg-red-950/40 border border-red-500/30 text-white font-semibold shadow-[0_0_10px_rgba(239,68,68,0.15)]'
-                                : 'text-zinc-400 hover:bg-white/5 hover:text-white'
-                            }`}
-                          >
-                            <span className="truncate">{opt.label}</span>
-                            {isSelected && <Check className="h-3.5 w-3.5 text-red-400 shrink-0 ml-1.5" />}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </>
-                )}
-              </div>
-            </div>
-          </div>
+      {/* Product Listing */}
+      <div className="space-y-6">
 
           {/* Grid Render */}
           {loading ? (
@@ -508,7 +553,6 @@ export default function ShopView({
             </div>
           )}
         </div>
-      </div>
     </section>
   );
 }

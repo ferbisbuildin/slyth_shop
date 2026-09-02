@@ -11,6 +11,14 @@ import { siteUrl as getSiteUrl } from '@/lib/site-url';
  */
 const siteUrl = getSiteUrl();
 
+export const viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 5,
+  viewportFit: 'cover',
+  themeColor: '#000000',
+};
+
 export const metadata = {
   title: 'Slyth | Built in Silence. Respected Forever.',
   description:

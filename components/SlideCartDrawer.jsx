@@ -145,7 +145,7 @@ export default function SlideCartDrawer() {
               <Price paise={subtotalPaise} className="text-white" />
             </div>
             <div className="flex justify-between">
-              <span>Taxes (GST)</span>
+              <span>GST (5%)</span>
               <Price paise={taxesPaise} className="text-white" />
             </div>
             <div className="flex justify-between">

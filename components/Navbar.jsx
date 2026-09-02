@@ -18,7 +18,7 @@ const SHOP_CATEGORIES = ['Tees', 'Hoodies', 'Oversized', 'Accessories'];
 const MOBILE_LINKS = [
   ['/', 'Home'],
   ['/shop', 'Shop Catalog'],
-  ['/collections', 'Collections'],
+  ['/collections', 'New Drop'],
   ['/track', 'Track Order'],
   ['/support', 'Support Helpdesk'],
   ['/pages/about-us', 'Policies & FAQs'],
@@ -28,7 +28,7 @@ const MOBILE_LINKS = [
 
 const DESKTOP_LINKS = [
   ['/', 'Home'],
-  ['/collections', 'Collections'],
+  ['/collections', 'New Drop'],
   ['/support', 'Support desk'],
 ];
 
@@ -86,22 +86,25 @@ export default function Navbar() {
 
       <nav className="fixed left-0 top-0 z-50 w-full border-b border-white/8 bg-canvas/90 backdrop-blur-xl">
         {showBanner && (
-          <div className="relative flex flex-col items-center justify-center gap-2 border-b border-white/5 bg-[linear-gradient(90deg,rgba(239,68,68,0.2),rgba(255,255,255,0.04),rgba(239,68,68,0.2))] px-10 py-2 font-sans text-label uppercase tracking-[0.3em] text-red-100 sm:flex-row sm:gap-6">
-            <span className="flex items-center gap-1.5 font-semibold">
-              <Sparkles className="h-3 w-3 animate-pulse text-red-400 motion-reduce:animate-none" aria-hidden="true" />
-              Limited Drop 01 Live Now
-            </span>
+          <div className="relative flex flex-col items-center justify-center gap-3 border-b border-white/8 bg-[linear-gradient(90deg,rgba(239,68,68,0.25),rgba(0,0,0,0.8),rgba(239,68,68,0.25))] px-8 py-3 font-sans text-xs uppercase tracking-[0.25em] text-red-100 sm:flex-row sm:gap-6 shadow-inner">
+            <Link
+              href="/shop?collection=Drop+01"
+              className="flex items-center gap-2 font-bold tracking-widest text-red-300 hover:text-white transition group"
+            >
+              <Sparkles className="h-3.5 w-3.5 animate-pulse text-red-400 group-hover:text-red-300 motion-reduce:animate-none" aria-hidden="true" />
+              <span>Limited Drop 01 Live Now</span>
+            </Link>
             <CountdownTimer targetDate="2026-12-31T23:59:59" />
-            <span className="hidden md:inline">
+            <span className="hidden md:inline font-semibold text-zinc-300">
               · Free Shipping Over <Price paise={FREE_SHIPPING_THRESHOLD_PAISE} />
             </span>
             <button
               type="button"
               onClick={() => setShowBanner(false)}
-              className="focus-ring absolute right-4 top-1/2 -translate-y-1/2 rounded-full p-1 text-zinc-400 transition hover:bg-white/5 hover:text-white motion-reduce:transition-none"
+              className="focus-ring absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-zinc-400 transition hover:bg-white/10 hover:text-white motion-reduce:transition-none"
               aria-label="Close announcement banner"
             >
-              <X className="h-3.5 w-3.5" aria-hidden="true" />
+              <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
         )}
@@ -260,25 +263,27 @@ export default function Navbar() {
           </>
         )}
 
-        <div className="fixed bottom-0 left-0 right-0 z-40 flex items-center justify-around border-t border-white/8 bg-canvas/95 px-4 py-2 backdrop-blur-xl xl:hidden">
-          {[
-            { Icon: Home, label: 'Home', href: '/' },
-            { Icon: Search, label: 'Browse', href: '/shop' },
-            { Icon: Heart, label: 'Saved', href: '/wishlist' },
-            { Icon: User, label: 'Account', href: '/account' },
-          ].map(({ Icon, label, href }) => (
-            <Link
-              key={label}
-              href={href}
-              className={`focus-ring flex min-h-[44px] min-w-[44px] flex-col items-center justify-center gap-1 rounded-xl px-2 py-1 transition motion-reduce:transition-none ${
-                isActive(href) ? 'text-red-500 font-semibold' : 'text-zinc-400 hover:text-zinc-300'
-              }`}
-            >
-              <Icon className="h-5.5 w-5.5" aria-hidden="true" />
-              <span className="text-micro uppercase tracking-widest">{label}</span>
-            </Link>
-          ))}
-        </div>
+        {!pathname.startsWith('/product/') && (
+          <div className="fixed bottom-0 left-0 right-0 z-40 flex items-center justify-around border-t border-white/8 bg-canvas/95 px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-xl xl:hidden">
+            {[
+              { Icon: Home, label: 'Home', href: '/' },
+              { Icon: Search, label: 'Browse', href: '/shop' },
+              { Icon: Heart, label: 'Saved', href: '/wishlist' },
+              { Icon: User, label: 'Account', href: '/account' },
+            ].map(({ Icon, label, href }) => (
+              <Link
+                key={label}
+                href={href}
+                className={`focus-ring flex min-h-[44px] min-w-[44px] flex-col items-center justify-center gap-1 rounded-xl px-2 py-1 transition motion-reduce:transition-none ${
+                  isActive(href) ? 'text-red-500 font-semibold' : 'text-zinc-400 hover:text-zinc-300'
+                }`}
+              >
+                <Icon className="h-5.5 w-5.5" aria-hidden="true" />
+                <span className="text-micro uppercase tracking-widest">{label}</span>
+              </Link>
+            ))}
+          </div>
+        )}
       </nav>
     </>
   );

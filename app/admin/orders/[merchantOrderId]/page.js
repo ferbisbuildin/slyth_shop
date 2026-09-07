@@ -4,12 +4,14 @@ import { ArrowLeft } from 'lucide-react';
 
 import { requireAdmin } from '@/lib/admin';
 import { getOrderDetail } from '@/lib/admin-data';
+import { getRefundSummary } from '@/lib/refunds';
 import Panel from '@/components/ui/Panel';
 import PageTitle from '@/components/ui/PageTitle';
 import SectionHeading from '@/components/ui/SectionHeading';
 import Price from '@/components/ui/Price';
 import Badge from '@/components/ui/Badge';
 import OrderActions from '@/components/admin/OrderActions';
+import RefundPanel from '@/components/admin/RefundPanel';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,6 +27,10 @@ export default async function AdminOrderDetail({ params }) {
 
   const order = await getOrderDetail(merchantOrderId);
   if (!order) notFound();
+
+  // Computed server-side so the amounts the admin sees are the ones the
+  // database will check when the refund is requested.
+  const refundSummary = await getRefundSummary(merchantOrderId);
 
   const addr = order.shipping_address ?? {};
 
@@ -146,10 +152,23 @@ export default async function AdminOrderDetail({ params }) {
           )}
         </div>
 
-        <Panel className="h-fit space-y-4 p-6">
-          <SectionHeading>Actions</SectionHeading>
-          <OrderActions merchantOrderId={order.merchant_order_id} status={order.status} />
-        </Panel>
+        <div className="h-fit space-y-6">
+          <Panel className="space-y-4 p-6">
+            <SectionHeading>Actions</SectionHeading>
+            <OrderActions merchantOrderId={order.merchant_order_id} status={order.status} />
+          </Panel>
+
+          {/* Refunds are their own panel: they are the one action here that
+              moves money outward and cannot be reversed from this screen. */}
+          {refundSummary && (
+            <Panel className="space-y-4 p-6">
+              <RefundPanel
+                merchantOrderId={order.merchant_order_id}
+                summary={refundSummary}
+              />
+            </Panel>
+          )}
+        </div>
       </div>
     </div>
   );

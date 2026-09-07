@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Download } from 'lucide-react';
 
 import { requireAdmin } from '@/lib/admin';
 import { listOrders } from '@/lib/admin-data';
@@ -45,22 +46,35 @@ export default async function AdminOrdersPage({ searchParams }) {
           <PageTitle as="h1">Orders</PageTitle>
         </div>
 
-        <form className="flex gap-2" action="/admin/orders">
-          <input
-            type="search"
-            name="q"
-            defaultValue={search ?? ''}
-            placeholder="Email or order id…"
-            aria-label="Search orders"
-            className="focus-ring rounded-xl border border-white/10 bg-black/45 px-3.5 py-2 text-xs text-white placeholder:text-zinc-500"
-          />
-          <button
-            type="submit"
-            className="focus-ring rounded-full bg-red-600 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white hover:bg-red-500"
+        <div className="flex flex-wrap items-center gap-2">
+          {/* A plain link, not fetch(): the browser's own download handling
+              gets the filename from Content-Disposition and streams the file
+              without holding it in memory first. */}
+          <a
+            href={`/admin/orders/export${status ? `?status=${encodeURIComponent(status)}` : ''}`}
+            className="focus-ring inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-zinc-200 transition duration-300 hover:border-red-500/40 hover:text-white motion-reduce:transition-none"
           >
-            Search
-          </button>
-        </form>
+            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+            Export CSV
+          </a>
+
+          <form className="flex gap-2" action="/admin/orders">
+            <input
+              type="search"
+              name="q"
+              defaultValue={search ?? ''}
+              placeholder="Email or order id…"
+              aria-label="Search orders"
+              className="focus-ring rounded-xl border border-white/10 bg-black/45 px-3.5 py-2 text-xs text-white placeholder:text-zinc-500"
+            />
+            <button
+              type="submit"
+              className="focus-ring rounded-full bg-red-600 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white hover:bg-red-500"
+            >
+              Search
+            </button>
+          </form>
+        </div>
       </div>
 
       {/* Status filter */}

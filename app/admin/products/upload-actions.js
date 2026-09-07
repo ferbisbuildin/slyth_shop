@@ -3,6 +3,7 @@
 import { requireAdmin, audit, AdminAuthError } from '@/lib/admin';
 import { createServiceClient } from '@/lib/supabase/server';
 import { validateImageUpload, ImageError, MAX_IMAGE_BYTES } from '@/lib/image-upload';
+import { rateLimitAction } from '@/lib/rate-limit';
 
 /**
  * Product image upload.
@@ -27,6 +28,11 @@ export async function uploadProductImage(_prev, formData) {
     if (err instanceof AdminAuthError) return { error: err.message };
     throw err;
   }
+
+  // Each accepted upload writes up to 5 MB into the bucket, so an unthrottled
+  // loop here is a storage bill as well as a nuisance.
+  const limited = rateLimitAction(admin.id, { name: 'image.upload', limit: 60, windowMs: 60_000 });
+  if (limited) return limited;
 
   const file = formData.get('file');
   if (!file || typeof file === 'string' || typeof file.arrayBuffer !== 'function') {

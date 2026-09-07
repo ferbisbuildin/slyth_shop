@@ -7,6 +7,7 @@ import Panel from '@/components/ui/Panel';
 import PageTitle from '@/components/ui/PageTitle';
 import Price from '@/components/ui/Price';
 import Badge from '@/components/ui/Badge';
+import Pagination from '@/components/admin/Pagination';
 
 export const dynamic = 'force-dynamic';
 
@@ -33,15 +34,16 @@ export default async function AdminOrdersPage({ searchParams }) {
   const params = await searchParams;
   const status = params?.status || null;
   const search = params?.q || null;
+  const page = Number(params?.page) || 1;
 
-  const orders = await listOrders({ status, search });
+  const { rows: orders, total, pageCount } = await listOrders({ status, search, page });
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <span className="font-cinzel text-micro font-bold uppercase tracking-[0.3em] text-red-400">
-            {orders.length} order{orders.length === 1 ? '' : 's'}
+            {total} order{total === 1 ? '' : 's'}
           </span>
           <PageTitle as="h1">Orders</PageTitle>
         </div>
@@ -59,6 +61,9 @@ export default async function AdminOrdersPage({ searchParams }) {
           </a>
 
           <form className="flex gap-2" action="/admin/orders">
+            {/* Carried through the GET so searching does not silently clear the
+                status filter the admin just chose. */}
+            {status && <input type="hidden" name="status" value={status} />}
             <input
               type="search"
               name="q"
@@ -77,10 +82,12 @@ export default async function AdminOrdersPage({ searchParams }) {
         </div>
       </div>
 
-      {/* Status filter */}
+      {/* Status filter. Each link keeps the current search but drops `page`:
+          filtering to a different status should land on its first page, not
+          page 7 of a result set that may now be two rows long. */}
       <div className="flex flex-wrap gap-2">
         <Link
-          href="/admin/orders"
+          href={search ? `/admin/orders?q=${encodeURIComponent(search)}` : '/admin/orders'}
           className={`focus-ring rounded-full border px-3.5 py-1.5 text-micro uppercase tracking-widest transition ${
             !status ? 'border-red-500/40 bg-red-500/10 text-red-400' : 'border-white/10 bg-white/3 text-zinc-400 hover:text-white'
           }`}
@@ -90,7 +97,7 @@ export default async function AdminOrdersPage({ searchParams }) {
         {STATUSES.map((s) => (
           <Link
             key={s}
-            href={`/admin/orders?status=${s}`}
+            href={`/admin/orders?status=${s}${search ? `&q=${encodeURIComponent(search)}` : ''}`}
             className={`focus-ring rounded-full border px-3.5 py-1.5 text-micro uppercase tracking-widest transition ${
               status === s ? 'border-red-500/40 bg-red-500/10 text-red-400' : 'border-white/10 bg-white/3 text-zinc-400 hover:text-white'
             }`}
@@ -152,6 +159,14 @@ export default async function AdminOrdersPage({ searchParams }) {
           </div>
         )}
       </Panel>
+
+      <Pagination
+        basePath="/admin/orders"
+        page={page}
+        pageCount={pageCount}
+        total={total}
+        params={{ status, q: search }}
+      />
     </div>
   );
 }

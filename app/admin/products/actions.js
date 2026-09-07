@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 
 import { requireAdmin, audit, AdminAuthError } from '@/lib/admin';
+import { rateLimitAction } from '@/lib/rate-limit';
 import { createServiceClient } from '@/lib/supabase/server';
 import { slugify, firstFreeSlug } from '@/lib/slug';
 import {
@@ -73,6 +74,9 @@ export async function createProduct(_prev, formData) {
   } catch (err) {
     return toResult(err, 'createProduct.auth');
   }
+
+  const limited = rateLimitAction(admin.id, { name: 'product.create', limit: 30, windowMs: 60_000 });
+  if (limited) return limited;
 
   let fields;
   try {
@@ -170,6 +174,9 @@ export async function updateProduct(_prev, formData) {
   } catch (err) {
     return toResult(err, 'updateProduct.auth');
   }
+
+  const limited = rateLimitAction(admin.id, { name: 'product.update', limit: 60, windowMs: 60_000 });
+  if (limited) return limited;
 
   const id = String(formData.get('id') ?? '').trim();
   if (!id) return { error: 'Missing product id.' };
@@ -346,6 +353,9 @@ export async function toggleProductActive(_prev, formData) {
     return toResult(err, 'toggleProductActive.auth');
   }
 
+  const limited = rateLimitAction(admin.id, { name: 'product.toggle', limit: 60, windowMs: 60_000 });
+  if (limited) return limited;
+
   const id = String(formData.get('id') ?? '').trim();
   if (!id) return { error: 'Missing product id.' };
   const next = formData.get('active') === 'true';
@@ -387,6 +397,9 @@ export async function archiveProduct(_prev, formData) {
   } catch (err) {
     return toResult(err, 'archiveProduct.auth');
   }
+
+  const limited = rateLimitAction(admin.id, { name: 'product.archive', limit: 30, windowMs: 60_000 });
+  if (limited) return limited;
 
   const id = String(formData.get('id') ?? '').trim();
   if (!id) return { error: 'Missing product id.' };
@@ -430,6 +443,10 @@ export async function deleteProduct(_prev, formData) {
   } catch (err) {
     return toResult(err, 'deleteProduct.auth');
   }
+
+  // Permanent and irreversible, so the tightest of the product limits.
+  const limited = rateLimitAction(admin.id, { name: 'product.delete', limit: 20, windowMs: 60_000 });
+  if (limited) return limited;
 
   const id = String(formData.get('id') ?? '').trim();
   if (!id) return { error: 'Missing product id.' };

@@ -7,6 +7,7 @@ import { createServiceClient } from '@/lib/supabase/server';
 import { transitionOrderStatus } from '@/lib/orders';
 import { getRefundSummary, requestRefund } from '@/lib/refunds';
 import { rupeesToPaise, assertPaise } from '@/lib/money';
+import { rateLimitAction } from '@/lib/rate-limit';
 
 /**
  * Order actions. Each one re-checks admin -- a Server Action is a public HTTP
@@ -20,6 +21,9 @@ const CANCELLABLE = ['CREATED', 'PENDING_PAYMENT', 'PAID', 'COD_CONFIRMED'];
 
 export async function fulfilOrder(_prev, formData) {
   const admin = await requireAdmin();
+
+  const limited = rateLimitAction(admin.id, { name: 'fulfil', limit: 60, windowMs: 60_000 });
+  if (limited) return limited;
 
   const merchantOrderId = String(formData.get('merchantOrderId') ?? '');
   const tracking = String(formData.get('tracking') ?? '').trim();
@@ -60,6 +64,12 @@ export async function fulfilOrder(_prev, formData) {
 
 export async function cancelOrder(_prev, formData) {
   const admin = await requireAdmin();
+
+  // Cancelling restocks every line, so a loop against this is an inventory
+  // problem as well as an order one.
+  const limited = rateLimitAction(admin.id, { name: 'cancel', limit: 20, windowMs: 60_000 });
+  if (limited) return limited;
+
   const merchantOrderId = String(formData.get('merchantOrderId') ?? '');
   if (!merchantOrderId) return { error: 'Missing order id.' };
 
@@ -106,6 +116,12 @@ export async function cancelOrder(_prev, formData) {
  */
 export async function refundOrder(_prev, formData) {
   const admin = await requireAdmin();
+
+  // Tightest limit in the panel, because this is the action that moves money
+  // out. A legitimate admin issuing refunds by hand will not approach ten in a
+  // minute; a script driving a borrowed session would.
+  const limited = rateLimitAction(admin.id, { name: 'refund', limit: 10, windowMs: 60_000 });
+  if (limited) return limited;
 
   const merchantOrderId = String(formData.get('merchantOrderId') ?? '').trim();
   if (!merchantOrderId) return { error: 'Missing order id.' };

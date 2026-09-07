@@ -32,6 +32,10 @@ export default function ProductFilters({ filters, activeStatus, query }) {
       if (v) next.set(key, v);
       else next.delete(key);
     }
+    // Any change of filter goes back to page 1. Keeping the page number would
+    // land the admin on page 7 of a result set that may now be two rows long,
+    // which renders as an empty table and reads as a bug.
+    next.delete('page');
     const qs = next.toString();
     return qs ? `/admin/products?${qs}` : '/admin/products';
   };

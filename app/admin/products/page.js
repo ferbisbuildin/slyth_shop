@@ -8,6 +8,7 @@ import PageTitle from '@/components/ui/PageTitle';
 import Price from '@/components/ui/Price';
 import Badge from '@/components/ui/Badge';
 import ProductFilters from '@/components/admin/ProductFilters';
+import Pagination from '@/components/admin/Pagination';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,14 +32,20 @@ export default async function AdminProductsPage({ searchParams }) {
   const query = typeof params?.q === 'string' ? params.q.trim() : '';
   const status = typeof params?.status === 'string' ? params.status : '';
 
-  const products = await listProductsAdmin({ search: query, status });
+  const page = Number(params?.page) || 1;
+
+  const { rows: products, total, pageCount } = await listProductsAdmin({
+    search: query,
+    status,
+    page,
+  });
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <span className="font-cinzel text-micro font-bold uppercase tracking-[0.3em] text-red-400">
-            {products.length} {products.length === 1 ? 'product' : 'products'}
+            {total} {total === 1 ? 'product' : 'products'}
             {(query || status) && ' matching'}
           </span>
           <PageTitle as="h1">Products</PageTitle>
@@ -134,6 +141,14 @@ export default async function AdminProductsPage({ searchParams }) {
           </div>
         </Panel>
       )}
+
+      <Pagination
+        basePath="/admin/products"
+        page={page}
+        pageCount={pageCount}
+        total={total}
+        params={{ q: query, status }}
+      />
     </div>
   );
 }

@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { requireAdmin, audit, AdminAuthError } from '@/lib/admin';
 import { createServiceClient } from '@/lib/supabase/server';
 import { parseCouponFields, CouponError } from '@/lib/coupon-input';
+import { rateLimitAction } from '@/lib/rate-limit';
 
 /**
  * Coupon actions.
@@ -32,6 +33,9 @@ export async function createCoupon(_prev, formData) {
   } catch (err) {
     return toResult(err, 'createCoupon.auth');
   }
+
+  const limited = rateLimitAction(admin.id, { name: 'coupon.create', limit: 30, windowMs: 60_000 });
+  if (limited) return limited;
 
   let parsed;
   try {
@@ -65,6 +69,9 @@ export async function updateCoupon(_prev, formData) {
   } catch (err) {
     return toResult(err, 'updateCoupon.auth');
   }
+
+  const limited = rateLimitAction(admin.id, { name: 'coupon.update', limit: 60, windowMs: 60_000 });
+  if (limited) return limited;
 
   let parsed;
   try {
@@ -121,6 +128,9 @@ export async function toggleCoupon(_prev, formData) {
     return toResult(err, 'toggleCoupon.auth');
   }
 
+  const limited = rateLimitAction(admin.id, { name: 'coupon.toggle', limit: 60, windowMs: 60_000 });
+  if (limited) return limited;
+
   const code = String(formData.get('code') ?? '').trim().toUpperCase();
   if (!code) return { error: 'Missing coupon code.' };
   const active = formData.get('active') === 'true';
@@ -160,6 +170,9 @@ export async function deleteCoupon(_prev, formData) {
   } catch (err) {
     return toResult(err, 'deleteCoupon.auth');
   }
+
+  const limited = rateLimitAction(admin.id, { name: 'coupon.delete', limit: 20, windowMs: 60_000 });
+  if (limited) return limited;
 
   const code = String(formData.get('code') ?? '').trim().toUpperCase();
   if (!code) return { error: 'Missing coupon code.' };

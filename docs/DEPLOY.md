@@ -75,6 +75,13 @@ a failed or abandoned payment never returns its stock.
 To confirm the migration landed, place one COD order with gift wrap ticked. That
 exercises the new signature and the `total_is_consistent` constraint together.
 
+`0010_product_images_storage.sql` creates the `product-images` bucket that the
+admin panel uploads into. Until it is applied, the image picker on
+**Admin → Products → Add product** fails with "The product-images bucket does not
+exist yet" — the rest of the admin panel works, so it is easy to miss until
+someone tries to add a product. Confirm it landed by uploading one image on the
+new-product form; the preview appears immediately if the bucket is there.
+
 ---
 
 ## 3. Environment variables

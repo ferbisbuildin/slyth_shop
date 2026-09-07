@@ -32,6 +32,23 @@ const nextConfig = {
   // infer the wrong workspace root. Pin it to this project so tracing is correct.
   outputFileTracingRoot: process.cwd(),
 
+  // Product images uploaded through the admin live in Supabase Storage (see
+  // migration 0010), so their host must be allowed here. The storefront
+  // currently renders them with a plain <img>, which needs no allowlist -- this
+  // is so that switching a product image to next/image later does not fail with
+  // an "un-configured host" error that looks like a broken upload.
+  images: {
+    remotePatterns: process.env.NEXT_PUBLIC_SUPABASE_URL
+      ? [
+          {
+            protocol: 'https',
+            hostname: new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname,
+            pathname: '/storage/v1/object/public/**',
+          },
+        ]
+      : [],
+  },
+
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];
   },

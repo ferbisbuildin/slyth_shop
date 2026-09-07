@@ -1,166 +1,177 @@
 'use client';
 
-import { useActionState, useEffect } from 'react';
+import { useActionState, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Save, Trash2 } from 'lucide-react';
+import { Save, Trash2, EyeOff } from 'lucide-react';
 
-import { updateProduct, deleteProduct } from '@/app/admin/products/actions';
+import { updateProduct, archiveProduct, deleteProduct } from '@/app/admin/products/actions';
 import Button from '@/components/ui/Button';
-import Input from '@/components/ui/Input';
 import Panel from '@/components/ui/Panel';
+import Modal from '@/components/ui/Modal';
 import SectionHeading from '@/components/ui/SectionHeading';
+import ProductFields from '@/components/admin/ProductFields';
+import VariantEditor from '@/components/admin/VariantEditor';
 
+/**
+ * Edit an existing product.
+ *
+ * Structure note: the destructive actions are NOT nested inside the save form.
+ * HTML forbids a form inside a form; React renders it anyway and the browser
+ * silently reparents the inner one, so the delete button ends up submitting
+ * whichever form the parser decided it belonged to. They are siblings here, and
+ * the delete/archive buttons submit their own form via the `form` attribute
+ * from inside the modal.
+ */
 export default function ProductForm({ product }) {
   const router = useRouter();
-  const [state, formAction, pending] = useActionState(updateProduct, null);
-  const [deleteState, deleteAction, deletePending] = useActionState(deleteProduct, null);
+
+  const [saveState, saveAction, saving] = useActionState(updateProduct, null);
+  const [archiveState, archiveAction, archiving] = useActionState(archiveProduct, null);
+  const [deleteState, deleteAction, deleting] = useActionState(deleteProduct, null);
+
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   useEffect(() => {
-    if (deleteState?.ok) {
+    if (deleteState?.deleted) {
       router.push('/admin/products');
+      router.refresh();
     }
   }, [deleteState, router]);
 
-  // The form takes rupees; the server converts to integer paise. Never show a
-  // paise figure in an input -- an admin typing "189900" meaning ₹1,899 is
-  // exactly the hundredfold error the paise invariant exists to prevent.
-  const rupees = (paise) => (paise == null ? '' : (Number(paise) / 100).toString());
+  useEffect(() => {
+    // A delete refused because the product has order history is not a dead end:
+    // close the dialog and let the inline message point at Archive.
+    if (deleteState?.suggestArchive) setConfirmOpen(false);
+  }, [deleteState]);
+
+  useEffect(() => {
+    if (archiveState?.archived) {
+      setConfirmOpen(false);
+      router.refresh();
+    }
+  }, [archiveState, router]);
+
+  const busy = saving || archiving || deleting;
 
   return (
     <div className="space-y-6">
-      <form action={formAction} className="space-y-6">
+      <form action={saveAction} className="space-y-6">
         <input type="hidden" name="id" value={product.id} />
 
-        <Panel className="space-y-4 p-6">
-          <SectionHeading>Details</SectionHeading>
-
-          <Input label="Name" name="name" defaultValue={product.name} required />
-
-          <div>
-            <label
-              htmlFor="description"
-              className="mb-1 block text-label font-semibold uppercase tracking-[0.2em] text-zinc-400"
-            >
-              Description
-            </label>
-            <textarea
-              id="description"
-              name="description"
-              rows={3}
-              defaultValue={product.description}
-              className="focus-ring w-full rounded-xl border border-white/10 bg-black/45 px-3.5 py-3 text-xs text-white sm:text-sm"
-            />
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Input label="Category" name="category" defaultValue={product.category} required />
-            <Input label="Collection" name="collection" defaultValue={product.collection} required />
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Input label="Badge" name="badge" defaultValue={product.badge ?? ''} placeholder="e.g. New Arrival" />
-            <Input label="Image URL" name="imageUrl" defaultValue={product.image_url} required />
-          </div>
-        </Panel>
+        <ProductFields product={product} />
 
         <Panel className="space-y-4 p-6">
-          <SectionHeading>Pricing</SectionHeading>
+          <SectionHeading>Sizes &amp; stock</SectionHeading>
           <p className="text-micro text-zinc-400">
-            Enter prices in rupees. They are stored as integer paise.
+            Renaming a size keeps its stock. A size that has already been ordered cannot be removed —
+            set it to 0 and it shows as sold out.
           </p>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Input
-              label="Price (₹)"
-              name="price"
-              type="number"
-              step="0.01"
-              min="1"
-              required
-              defaultValue={rupees(product.price_paise)}
-            />
-            <Input
-              label="Compare-at (₹)"
-              name="compareAt"
-              type="number"
-              step="0.01"
-              defaultValue={rupees(product.compare_at_paise)}
-              placeholder="Optional"
-            />
-          </div>
+          <VariantEditor variants={product.variants ?? []} />
         </Panel>
 
-        <Panel className="space-y-4 p-6">
-          <SectionHeading>Stock by size</SectionHeading>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {(product.variants ?? []).map((v) => (
-              <Input
-                key={v.id}
-                label={v.size}
-                name={`stock_${v.id}`}
-                type="number"
-                min="0"
-                step="1"
-                defaultValue={v.stock_qty}
-              />
-            ))}
-          </div>
-        </Panel>
-
-        <Panel className="space-y-4 p-6">
-          <SectionHeading>Visibility</SectionHeading>
-          <label className="flex cursor-pointer items-center gap-3 text-xs text-zinc-300">
-            <input
-              type="checkbox"
-              name="active"
-              defaultChecked={product.active}
-              className="h-4 w-4 accent-red-500"
-            />
-            Show this product on the storefront
-          </label>
-        </Panel>
-
-        {state?.error && (
-          <p role="alert" className="rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-xs text-red-400">
-            {state.error}
+        {saveState?.error && (
+          <p
+            role="alert"
+            className="rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-xs text-red-400"
+          >
+            {saveState.error}
           </p>
         )}
-        {state?.ok && (
-          <p role="status" className="rounded-xl border border-white/10 bg-white/5 p-3 text-xs text-zinc-200">
+        {saveState?.ok && (
+          <p
+            role="status"
+            className="rounded-xl border border-white/10 bg-white/5 p-3 text-xs text-zinc-200"
+          >
             Saved.
           </p>
         )}
 
-        {deleteState?.error && (
-          <p role="alert" className="rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-xs text-red-400">
-            {deleteState.error}
+        <Button type="submit" disabled={busy} icon={Save} size="lg">
+          {saving ? 'Saving…' : 'Save changes'}
+        </Button>
+      </form>
+
+      {/* Sibling forms, not nested. Both are submitted from the modal below. */}
+      <form id="archive-product-form" action={archiveAction}>
+        <input type="hidden" name="id" value={product.id} />
+      </form>
+      <form id="delete-product-form" action={deleteAction}>
+        <input type="hidden" name="id" value={product.id} />
+      </form>
+
+      <Panel className="space-y-4 p-6">
+        <SectionHeading>Danger zone</SectionHeading>
+        <p className="text-xs text-zinc-400">
+          Archiving hides a product from the storefront but keeps it in your order history. Deleting
+          is permanent, and is only possible for a product that has never been ordered.
+        </p>
+
+        {(archiveState?.error || deleteState?.error) && (
+          <p
+            role="alert"
+            className="rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-xs text-red-400"
+          >
+            {archiveState?.error || deleteState?.error}
+          </p>
+        )}
+        {archiveState?.archived && (
+          <p
+            role="status"
+            className="rounded-xl border border-white/10 bg-white/5 p-3 text-xs text-zinc-200"
+          >
+            Archived. It is no longer visible on the storefront.
           </p>
         )}
 
-        <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
-          <Button type="submit" disabled={pending} icon={Save} size="lg">
-            {pending ? 'Saving…' : 'Save Changes'}
-          </Button>
-
-          <form
-            action={deleteAction}
-            onSubmit={(e) => {
-              if (!confirm('Are you sure you want to delete this product? This action cannot be undone.')) {
-                e.preventDefault();
-              }
-            }}
-          >
-            <input type="hidden" name="id" value={product.id} />
-            <button
+        <div className="flex flex-wrap gap-3">
+          {product.active && (
+            <Button
               type="submit"
-              disabled={deletePending}
-              className="focus-ring inline-flex items-center gap-2 rounded-xl border border-red-500/40 bg-red-500/10 px-5 py-3 text-xs font-semibold uppercase tracking-wider text-red-400 hover:bg-red-500/20 transition cursor-pointer"
+              form="archive-product-form"
+              variant="secondary"
+              icon={EyeOff}
+              disabled={busy}
             >
-              <Trash2 className="h-4 w-4" />
-              {deletePending ? 'Deleting…' : 'Delete Product'}
-            </button>
-          </form>
+              {archiving ? 'Archiving…' : 'Archive'}
+            </Button>
+          )}
+          <Button
+            type="button"
+            variant="danger"
+            icon={Trash2}
+            disabled={busy}
+            onClick={() => setConfirmOpen(true)}
+          >
+            Delete permanently
+          </Button>
         </div>
-      </form>
+      </Panel>
+
+      <Modal isOpen={confirmOpen} onClose={() => setConfirmOpen(false)} title="Delete this product?">
+        <div className="space-y-5">
+          <p className="text-xs text-zinc-300">
+            <span className="font-semibold text-white">{product.name}</span> and all of its sizes will
+            be removed permanently. This cannot be undone.
+          </p>
+          <p className="text-xs text-zinc-400">
+            If it has ever been ordered, the delete will be refused and you should archive it instead.
+          </p>
+          <div className="flex flex-wrap justify-end gap-3">
+            <Button type="button" variant="secondary" onClick={() => setConfirmOpen(false)}>
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              form="delete-product-form"
+              variant="danger"
+              icon={Trash2}
+              disabled={deleting}
+            >
+              {deleting ? 'Deleting…' : 'Delete permanently'}
+            </Button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 }

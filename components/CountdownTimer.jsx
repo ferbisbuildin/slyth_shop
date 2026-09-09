@@ -1,7 +1,7 @@
 'use client';
 import React, { useState, useEffect } from 'react';
 
-export default function CountdownTimer({ targetDate = '2026-07-31T23:59:59' }) {
+export default function CountdownTimer({ targetDate = '2026-12-31T23:59:59' }) {
   const calculateTimeLeft = () => {
     const difference = +new Date(targetDate) - +new Date();
     let timeLeft = {};
@@ -14,13 +14,13 @@ export default function CountdownTimer({ targetDate = '2026-07-31T23:59:59' }) {
         seconds: Math.floor((difference / 1000) % 60),
       };
     } else {
-      timeLeft = { days: 0, hours: 0, minutes: 0, seconds: 0 };
+      return null; // expired — let caller decide what to show
     }
     return timeLeft;
   };
 
-  // Initialize with static zeros to avoid SSR/client hydration mismatch
-  const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+  // null = expired; initialize as null to avoid hydration mismatch (server renders nothing, client decides)
+  const [timeLeft, setTimeLeft] = useState(null);
 
   useEffect(() => {
     // Compute immediately on mount
@@ -32,6 +32,10 @@ export default function CountdownTimer({ targetDate = '2026-07-31T23:59:59' }) {
   }, [targetDate]);
 
   const addLeadingZero = (num) => String(num).padStart(2, '0');
+
+  if (timeLeft === null) {
+    return <span className="text-micro uppercase tracking-widest text-amber-400">Drop ended — new drop soon</span>;
+  }
 
   return (
     <div className="flex gap-2 sm:gap-4 items-center justify-center font-cinzel text-xs tracking-wider">

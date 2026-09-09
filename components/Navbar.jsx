@@ -91,7 +91,7 @@ export default function Navbar() {
               <Sparkles className="h-3 w-3 animate-pulse text-red-400 motion-reduce:animate-none" aria-hidden="true" />
               Limited Drop 01 Live Now
             </span>
-            <CountdownTimer targetDate="2026-07-31T23:59:59" />
+            <CountdownTimer targetDate="2026-12-31T23:59:59" />
             <span className="hidden md:inline">
               · Free Shipping Over <Price paise={FREE_SHIPPING_THRESHOLD_PAISE} />
             </span>

@@ -1,27 +1,16 @@
 'use client';
 
 import Link from 'next/link';
-import React, { useState } from 'react';
-import { ArrowUp, Sparkles, Check } from 'lucide-react';
+import React from 'react';
+import { ArrowUp, Sparkles } from 'lucide-react';
 const logoImg = '/images/logo png.png';
 
 /** 'Shipping Policy' -> 'shipping-policy'. Mirrors app/pages/[slug]. */
 const slugify = (label) => label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 export default function Footer() {
-  const [emailVal, setEmailVal] = useState('');
-  const [success, setSuccess] = useState(false);
-
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const handleSubscribe = (e) => {
-    e.preventDefault();
-    if (!emailVal) return;
-    setSuccess(true);
-    setEmailVal('');
-    setTimeout(() => setSuccess(false), 5000);
   };
 
   return (
@@ -55,34 +44,6 @@ export default function Footer() {
             <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed max-w-sm">
               Slyth is forged for the unusuals. For the lifters, the riders, and the rebels who work in the shadows, let actions speak, and leave a legacy that stands eternal.
             </p>
-
-            {/* Newsletter form inside Footer */}
-            <div className="space-y-3">
-              <span className="block text-label uppercase tracking-widest text-zinc-400 font-semibold">Join Drop List</span>
-              {success ? (
-                <div className="rounded-xl border border-green-500/20 bg-green-500/10 px-4 py-2.5 text-label text-green-200 flex items-center gap-1.5 max-w-xs">
-                  <Check className="h-3.5 w-3.5" />
-                  <span>Success! Verification sent.</span>
-                </div>
-              ) : (
-                <form onSubmit={handleSubscribe} className="flex gap-2 max-w-xs">
-                  <input
-                    type="email"
-                    value={emailVal}
-                    onChange={(e) => setEmailVal(e.target.value)}
-                    placeholder="Enter email..."
-                    required
-                    className="flex-1 rounded-full border border-white/10 bg-black/45 px-4 py-2 text-xs text-white outline-none focus:border-red-500/40"
-                  />
-                  <button
-                    type="submit"
-                    className="rounded-full bg-white px-4 py-2 text-label font-semibold uppercase tracking-wider text-black hover:bg-zinc-200"
-                  >
-                    Join
-                  </button>
-                </form>
-              )}
-            </div>
           </div>
 
           {/* Column: Shop navigation */}

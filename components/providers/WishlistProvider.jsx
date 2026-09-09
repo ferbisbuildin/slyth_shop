@@ -16,10 +16,25 @@ export function WishlistProvider({ children }) {
   const [ids, setIds] = useState([]);
   const [hydrated, setHydrated] = useState(false);
 
+  // Sanitize: keep only non-empty strings, dedup, cap at 200
+  function sanitizeWishlist(raw) {
+    if (!Array.isArray(raw)) return [];
+    const seen = new Set();
+    const out = [];
+    for (const id of raw) {
+      if (typeof id !== 'string' || !id.trim()) continue;
+      if (seen.has(id)) continue;
+      seen.add(id);
+      out.push(id);
+      if (out.length >= 200) break;
+    }
+    return out;
+  }
+
   useEffect(() => {
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (raw) setIds(JSON.parse(raw));
+      if (raw) setIds(sanitizeWishlist(JSON.parse(raw)));
     } catch {
       // Corrupt or unavailable storage. An empty wishlist is a safe fallback.
     }

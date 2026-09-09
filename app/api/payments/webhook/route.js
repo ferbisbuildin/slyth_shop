@@ -2,7 +2,6 @@ import { NextResponse } from 'next/server';
 
 import { verifyWebhookAuth, parseWebhook } from '@/lib/phonepe/webhook';
 import { reconcileOrder } from '@/lib/payments';
-import { reconcileRefund } from '@/lib/refunds';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -59,32 +58,9 @@ export async function POST(request) {
     return NextResponse.json({ error: 'invalid payload' }, { status: 400 });
   }
 
-  // Refund events resolve a refund the admin panel started, which is why they
-  // are keyed by our own merchantRefundId: it is the id we generated, stored,
-  // and sent as the idempotency key.
-  //
-  // As with order events, the body is a hint rather than a fact -- the same
-  // credentials that authenticate a real callback would authenticate a forged
-  // one. reconcileRefund ignores the payload's state and asks PhonePe what
-  // actually happened, so a fabricated `pg.refund.completed` settles nothing.
-  if (parsed.isRefundEvent) {
-    if (!parsed.merchantRefundId) {
-      // Nothing to key on. Acknowledged rather than retried: a redelivery would
-      // arrive just as anonymous.
-      console.warn('[webhook] refund event without merchantRefundId:', parsed.event);
-      return NextResponse.json({ ok: true, ignored: 'refund_without_id' });
-    }
-
-    try {
-      const result = await reconcileRefund(parsed.merchantRefundId);
-      return NextResponse.json({ ok: true, refund: result });
-    } catch (err) {
-      console.error('[webhook] refund reconcile failed:', err?.message ?? err);
-      // 500 so PhonePe retries: unlike an unknown order, this may be transient.
-      return NextResponse.json({ error: 'refund reconcile failed' }, { status: 500 });
-    }
-  }
-
+  // Refunds are recorded by the admin flow that initiates them; a refund
+  // callback here is acknowledged and ignored rather than misapplied to the
+  // order's payment state.
   if (!parsed.isOrderEvent) {
     return NextResponse.json({ ok: true, ignored: parsed.event });
   }

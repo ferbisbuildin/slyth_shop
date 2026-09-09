@@ -7,6 +7,7 @@ export const dynamic = 'force-dynamic';
 
 export const metadata = {
   title: 'Set a New Password | Slyth',
+  description: 'Update or reset your Slyth member account security credentials.',
   robots: { index: false, follow: false },
 };
 

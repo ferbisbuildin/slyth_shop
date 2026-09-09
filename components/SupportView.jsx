@@ -74,7 +74,7 @@ export default function SupportView() {
                       required
                       value={contactName}
                       onChange={(e) => setContactName(e.target.value)}
-                      placeholder="e.g. Vardaan"
+                      placeholder="Your full name"
                       className="w-full rounded-xl border border-white/10 bg-black/45 px-3.5 py-3 text-xs sm:text-sm text-white outline-none focus:border-red-500/40"
                     />
                   </div>
@@ -85,7 +85,7 @@ export default function SupportView() {
                       required
                       value={contactEmail}
                       onChange={(e) => setContactEmail(e.target.value)}
-                      placeholder="vardaan@example.com"
+                      placeholder="name@email.com"
                       className="w-full rounded-xl border border-white/10 bg-black/45 px-3.5 py-3 text-xs sm:text-sm text-white outline-none focus:border-red-500/40"
                     />
                   </div>

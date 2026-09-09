@@ -1,12 +1,14 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-
-import { pageToPath } from '@/lib/navigate';
-
 import CollectionsView from './CollectionsView';
 
-export default function CollectionsClient() {
+export default function CollectionsClient({ products = [] }) {
   const router = useRouter();
-  return <CollectionsView onNavigate={(page, params) => router.push(pageToPath(page, params))} />;
+  return (
+    <CollectionsView
+      products={products}
+      onOpenProduct={(slug) => router.push(`/product/${slug}`)}
+    />
+  );
 }

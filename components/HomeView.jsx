@@ -15,6 +15,10 @@ const Unusuals1 = '/images/unusuals_1.webp';
 const Unusuals2 = '/images/unusuals_2.webp';
 const Unusuals3 = '/images/unusuals_3.webp';
 const Unusuals4 = '/images/unusuals_4.webp';
+const Mind1 = '/images/m_1.webp';
+const Mind2 = '/images/m_2.webp';
+const Mind3 = '/images/m_3.webp';
+const Mind4 = '/images/m_4.webp';
 
 export default function HomeView({
   onNavigate,
@@ -120,28 +124,28 @@ export default function HomeView({
       id: 1,
       title: 'GRIND',
       description: 'The work done in the dark when no one is watching. The extra rep, the late hour, the sweat.',
-      image: liftersClub,
+      image: Mind1,
       offset: false,
     },
     {
       id: 2,
       title: 'DISCIPLINE',
       description: 'Choosing what you want most over what you want now. The iron will that never bends.',
-      image: slythOriginal,
+      image: Mind2,
       offset: true,
     },
     {
       id: 3,
       title: 'FOCUS',
       description: 'Block out the noise. Lock onto the objective. Hyper-concentration on execution.',
-      image: ridersClub,
+      image: Mind3,
       offset: false,
     },
     {
       id: 4,
       title: 'RESPECT',
       description: 'Earned, not given. Revering the process, the community, and the iron that shapes us.',
-      image: rebelsClub,
+      image: Mind4,
       offset: true,
     },
   ];
@@ -251,6 +255,9 @@ export default function HomeView({
                 <img
                   src={slide.image}
                   alt={slide.badge}
+                  fetchPriority={idx === 0 ? 'high' : 'auto'}
+                  loading={idx === 0 ? 'eager' : 'lazy'}
+                  decoding="async"
                   className={`w-full h-full object-cover opacity-75 lg:opacity-85 object-center transition-all duration-1000 ${
                     isActive ? 'scale-105' : 'scale-100'
                   }`}
@@ -359,20 +366,20 @@ export default function HomeView({
       </section>
 
       {/* Interactive Categories Bar */}
-      <section className="bg-black py-16 border-t border-zinc-950 relative z-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-center gap-6 sm:gap-12 md:gap-16 text-center">
+      <section className="bg-black py-8 sm:py-12 md:py-16 border-t border-zinc-950 relative z-20 overflow-hidden">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-center gap-3 sm:gap-8 md:gap-12 lg:gap-16 text-center max-w-full">
             {/* RIDERS */}
             <Link
               href="/shop?category=Tees"
               prefetch={true}
-              className="font-gothic text-4xl sm:text-5xl md:text-6xl text-red-500 hover:text-white transition-all duration-300 tracking-wider hover:scale-105 filter drop-shadow-[0_0_8px_rgba(239,68,68,0.3)] hover:drop-shadow-[0_0_15px_rgba(255,255,255,0.6)] cursor-pointer"
+              className="font-gothic text-2xl sm:text-4xl md:text-5xl lg:text-6xl text-red-500 hover:text-white transition-all duration-300 tracking-wider hover:scale-105 filter drop-shadow-[0_0_8px_rgba(239,68,68,0.3)] hover:drop-shadow-[0_0_15px_rgba(255,255,255,0.6)] cursor-pointer shrink-0"
             >
               RIDERS
             </Link>
 
             {/* Glowing Divider */}
-            <div className="h-10 sm:h-14 w-[1px] bg-gradient-to-b from-transparent via-white/20 to-transparent relative">
+            <div className="h-6 sm:h-10 md:h-14 w-[1px] bg-gradient-to-b from-transparent via-white/20 to-transparent relative shrink-0">
               <div className="absolute inset-0 bg-white/10 blur-[1px]"></div>
             </div>
 
@@ -380,13 +387,13 @@ export default function HomeView({
             <Link
               href="/shop?category=Hoodies"
               prefetch={true}
-              className="font-gothic text-4xl sm:text-5xl md:text-6xl text-red-500 hover:text-white transition-all duration-300 tracking-wider hover:scale-105 filter drop-shadow-[0_0_8px_rgba(239,68,68,0.3)] hover:drop-shadow-[0_0_15px_rgba(255,255,255,0.6)] cursor-pointer"
+              className="font-gothic text-2xl sm:text-4xl md:text-5xl lg:text-6xl text-red-500 hover:text-white transition-all duration-300 tracking-wider hover:scale-105 filter drop-shadow-[0_0_8px_rgba(239,68,68,0.3)] hover:drop-shadow-[0_0_15px_rgba(255,255,255,0.6)] cursor-pointer shrink-0"
             >
               LIFTERS
             </Link>
 
             {/* Glowing Divider */}
-            <div className="h-10 sm:h-14 w-[1px] bg-gradient-to-b from-transparent via-white/20 to-transparent relative">
+            <div className="h-6 sm:h-10 md:h-14 w-[1px] bg-gradient-to-b from-transparent via-white/20 to-transparent relative shrink-0">
               <div className="absolute inset-0 bg-white/10 blur-[1px]"></div>
             </div>
 
@@ -394,7 +401,7 @@ export default function HomeView({
             <Link
               href="/shop?category=Accessories"
               prefetch={true}
-              className="font-gothic text-4xl sm:text-5xl md:text-6xl text-red-500 hover:text-white transition-all duration-300 tracking-wider hover:scale-105 filter drop-shadow-[0_0_8px_rgba(239,68,68,0.3)] hover:drop-shadow-[0_0_15px_rgba(255,255,255,0.6)] cursor-pointer"
+              className="font-gothic text-2xl sm:text-4xl md:text-5xl lg:text-6xl text-red-500 hover:text-white transition-all duration-300 tracking-wider hover:scale-105 filter drop-shadow-[0_0_8px_rgba(239,68,68,0.3)] hover:drop-shadow-[0_0_15px_rgba(255,255,255,0.6)] cursor-pointer shrink-0"
             >
               REBELS
             </Link>
@@ -443,6 +450,8 @@ export default function HomeView({
                     <img
                       src={card.image}
                       alt={card.title}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover object-center transition-all duration-700 group-hover:scale-105 group-hover:rotate-1 filter grayscale contrast-125 group-hover:filter-none"
                     />
                     {/* Overlay Gradients */}
@@ -513,6 +522,8 @@ export default function HomeView({
                   <img
                     src={item.image}
                     alt={item.title}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover object-center filter grayscale contrast-125 brightness-75 group-hover:scale-105 group-hover:filter-none transition-all duration-700"
                   />
                   {/* Gradient overlays */}
@@ -724,6 +735,8 @@ export default function HomeView({
                 <img
                   src={testimonials[curr].avatar}
                   alt={testimonials[curr].name}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover object-center filter grayscale brightness-95"
                 />
               </div>

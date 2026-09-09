@@ -1,7 +1,36 @@
 import './globals.css';
 
+import { Outfit, Cinzel, Cinzel_Decorative, Metal_Mania } from 'next/font/google';
 import Providers from '@/components/providers';
 import { siteUrl as getSiteUrl } from '@/lib/site-url';
+
+const outfit = Outfit({
+  subsets: ['latin'],
+  weight: ['300', '400', '600', '700'],
+  variable: '--font-sans',
+  display: 'swap',
+});
+
+const cinzel = Cinzel({
+  subsets: ['latin'],
+  weight: ['400', '700', '900'],
+  variable: '--font-cinzel',
+  display: 'swap',
+});
+
+const cinzelDecorative = Cinzel_Decorative({
+  subsets: ['latin'],
+  weight: ['400', '700', '900'],
+  variable: '--font-cinzel-decorative',
+  display: 'swap',
+});
+
+const metalMania = Metal_Mania({
+  subsets: ['latin'],
+  weight: ['400'],
+  variable: '--font-metal-mania',
+  display: 'swap',
+});
 
 /**
  * Unified with lib/site-url.js: an explicit localhost URL is ignored when a
@@ -10,6 +39,14 @@ import { siteUrl as getSiteUrl } from '@/lib/site-url';
  * pointed at the preview host, or vice versa.
  */
 const siteUrl = getSiteUrl();
+
+export const viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 5,
+  viewportFit: 'cover',
+  themeColor: '#000000',
+};
 
 export const metadata = {
   title: 'Slyth | Built in Silence. Respected Forever.',
@@ -39,18 +76,25 @@ export const metadata = {
   icons: {
     icon: [
       { url: '/favicon.svg', type: 'image/svg+xml' },
+      { url: '/favicon.png', type: 'image/png' },
+      { url: '/favicon.ico' },
     ],
-    shortcut: '/favicon.svg',
-    apple: '/favicon.svg',
+    shortcut: '/favicon.ico',
+    apple: '/apple-touch-icon.png',
   },
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
+    <html
+      lang="en"
+      className={`${outfit.variable} ${cinzel.variable} ${cinzelDecorative.variable} ${metalMania.variable}`}
+    >
       <head>
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-        <link rel="apple-touch-icon" href="/favicon.svg" />
+        <link rel="icon" href="/favicon.png" type="image/png" sizes="32x32" />
+        <link rel="shortcut icon" href="/favicon.ico" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         {/* Structured Data (JSON-LD) */}
         <script
           type="application/ld+json"

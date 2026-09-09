@@ -1,10 +1,15 @@
+import { safeGetAllProducts } from '@/lib/catalog';
+import CatalogUnavailable from '@/components/CatalogUnavailable';
 import CollectionsClient from '@/components/CollectionsClient';
 
 export const metadata = {
-  title: 'Collections | Slyth',
-  description: 'Limited drops, seasonal collections, and the Slyth archive.',
+  title: 'New Drop Collections | Slyth',
+  description: 'Explore our latest seasonal drops, limited releases, and activewear uniforms.',
 };
 
-export default function CollectionsPage() {
-  return <CollectionsClient />;
+export default async function CollectionsPage() {
+  const { products, available } = await safeGetAllProducts();
+  if (!available) return <CatalogUnavailable />;
+
+  return <CollectionsClient products={products} />;
 }

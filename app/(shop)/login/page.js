@@ -5,7 +5,8 @@ import AuthForm from '@/components/AuthForm';
 import { getCurrentUser } from '@/lib/supabase/ssr';
 
 export const metadata = {
-  title: 'Sign In | Slyth',
+  title: 'Member Sign In & Register | Slyth',
+  description: 'Sign in to your Slyth account with email or Google to track orders and save your wishlist.',
   robots: { index: false, follow: false },
 };
 

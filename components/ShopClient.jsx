@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 
 import ShopView from './ShopView';
-import { useCart, useWishlist } from './providers';
+import { useCart, useWishlist, useUI } from './providers';
 
 /**
  * Adapts the context-based providers to ShopView's existing prop interface.
@@ -17,11 +17,17 @@ export default function ShopClient({ products, initialCategory, initialCollectio
   const router = useRouter();
   const cart = useCart();
   const wishlist = useWishlist();
+  const ui = useUI();
+
+  const handleAddToCart = (item) => {
+    cart.addItem(item);
+    ui.openCartDrawer();
+  };
 
   return (
     <ShopView
       products={products}
-      onAddToCart={cart.addItem}
+      onAddToCart={handleAddToCart}
       onOpenProduct={(slug) => router.push(`/product/${slug}`)}
       wishlistIds={wishlist.ids}
       onToggleWishlist={wishlist.toggle}

@@ -418,7 +418,7 @@ export default function CheckoutView({
                   autoComplete="email"
                   value={shippingEmail}
                   onChange={(e) => setShippingEmail(e.target.value)}
-                  placeholder="you@example.com"
+                  placeholder="name@email.com"
                   aria-invalid={Boolean(fieldErrors.email)}
                   className={fieldClass('email')}
                 />

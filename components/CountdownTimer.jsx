@@ -33,24 +33,33 @@ export default function CountdownTimer({ targetDate = '2026-12-31T23:59:59' }) {
 
   const addLeadingZero = (num) => String(num).padStart(2, '0');
 
+  const UNIT_LABELS = {
+    days: 'DAYS',
+    hours: 'HRS',
+    minutes: 'MIN',
+    seconds: 'SEC',
+  };
+
   if (timeLeft === null) {
-    return <span className="text-micro uppercase tracking-widest text-amber-400">Drop ended — new drop soon</span>;
+    return <span className="font-cinzel text-xs uppercase tracking-widest text-amber-400 font-bold">Drop ended — new drop soon</span>;
   }
 
   return (
-    <div className="flex gap-2 sm:gap-4 items-center justify-center font-cinzel text-xs tracking-wider">
-      {Object.entries(timeLeft).map(([unit, value]) => (
-        <div key={unit} className="flex items-center">
+    <div className="flex gap-1.5 sm:gap-3 items-center justify-center font-cinzel">
+      {Object.entries(timeLeft).map(([unit, value], idx, arr) => (
+        <React.Fragment key={unit}>
           <div className="flex flex-col items-center">
-            <span className="text-sm sm:text-base font-bold text-red-500 filter drop-shadow-[0_0_5px_rgba(239,68,68,0.5)]">
+            <span className="flex items-center justify-center min-w-[34px] sm:min-w-[42px] h-8 sm:h-9 px-1.5 rounded-lg bg-black/70 border border-red-500/40 text-sm sm:text-base md:text-lg font-gothic font-bold text-red-500 shadow-[0_0_12px_rgba(239,68,68,0.4)]">
               {addLeadingZero(value)}
             </span>
-            <span className="text-micro uppercase tracking-widest text-zinc-500 mt-0.5">{unit[0]}</span>
+            <span className="text-[9px] sm:text-[10px] uppercase tracking-widest text-zinc-400 font-bold mt-1">
+              {UNIT_LABELS[unit] || unit}
+            </span>
           </div>
-          {unit !== 'seconds' && (
-            <span className="mx-1 text-zinc-400 text-sm font-semibold self-start mt-0.5">:</span>
+          {idx < arr.length - 1 && (
+            <span className="text-red-500/60 text-sm sm:text-base font-bold pb-4">:</span>
           )}
-        </div>
+        </React.Fragment>
       ))}
     </div>
   );

@@ -46,7 +46,7 @@ export async function POST(request) {
   const supabase = createServiceClient();
   const { data: coupon, error } = await supabase
     .from('coupons')
-    .select('code, type, value, min_order_paise, active, expires_at, max_redemptions, times_redeemed')
+    .select('code, type, value, min_order_paise, active, expires_at')
     .eq('code', code)
     .maybeSingle();
 
@@ -59,14 +59,6 @@ export async function POST(request) {
   }
   if (coupon.expires_at && new Date(coupon.expires_at) <= new Date()) {
     return NextResponse.json({ valid: false, error: 'That coupon has expired.' });
-  }
-  if (
-    coupon.max_redemptions != null &&
-    Number(coupon.times_redeemed ?? 0) >= Number(coupon.max_redemptions)
-  ) {
-    // Deliberately not "this code has been used 50 times": the limit is our
-    // business, and the customer only needs to know it will not work.
-    return NextResponse.json({ valid: false, error: 'That coupon is no longer available.' });
   }
   if (subtotalPaise < Number(coupon.min_order_paise)) {
     const min = formatPaise(Number(coupon.min_order_paise));

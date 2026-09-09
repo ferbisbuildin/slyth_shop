@@ -1,30 +1,62 @@
 'use client';
 
-import { useActionState, useEffect, useRef } from 'react';
+import { useActionState, useState } from 'react';
 import { Plus } from 'lucide-react';
 
 import { createCoupon } from '@/app/admin/coupons/actions';
 import Button from '@/components/ui/Button';
+import Input from '@/components/ui/Input';
 import Panel from '@/components/ui/Panel';
 import SectionHeading from '@/components/ui/SectionHeading';
-import CouponFields from '@/components/admin/CouponFields';
 
 export default function CouponForm() {
   const [state, formAction, pending] = useActionState(createCoupon, null);
-  const formRef = useRef(null);
-
-  // Clear the form after a successful create, so the next coupon starts blank
-  // rather than inviting an accidental duplicate of the one just made.
-  useEffect(() => {
-    if (state?.ok) formRef.current?.reset();
-  }, [state]);
+  const [type, setType] = useState('PERCENT');
 
   return (
     <Panel className="h-fit space-y-4 p-6">
-      <SectionHeading>New coupon</SectionHeading>
+      <SectionHeading>New Coupon</SectionHeading>
 
-      <form ref={formRef} action={formAction} className="space-y-4">
-        <CouponFields coupon={null} />
+      <form action={formAction} className="space-y-4">
+        <Input label="Code" name="code" required placeholder="SLYTH10" className="uppercase" />
+
+        <div>
+          <label
+            htmlFor="type"
+            className="mb-1 block text-label font-semibold uppercase tracking-[0.2em] text-zinc-400"
+          >
+            Type
+          </label>
+          <select
+            id="type"
+            name="type"
+            value={type}
+            onChange={(e) => setType(e.target.value)}
+            className="focus-ring w-full rounded-xl border border-white/10 bg-black/45 px-3.5 py-3 text-xs text-white sm:text-sm"
+          >
+            <option value="PERCENT" className="bg-zinc-950">Percentage off</option>
+            <option value="FIXED" className="bg-zinc-950">Fixed amount off</option>
+          </select>
+        </div>
+
+        <Input
+          label={type === 'PERCENT' ? 'Percent off (1–100)' : 'Amount off (₹)'}
+          name="value"
+          type="number"
+          min={type === 'PERCENT' ? '1' : '0.01'}
+          max={type === 'PERCENT' ? '100' : undefined}
+          step={type === 'PERCENT' ? '1' : '0.01'}
+          required
+        />
+
+        <Input
+          label="Minimum order (₹)"
+          name="minOrder"
+          type="number"
+          min="0"
+          step="0.01"
+          placeholder="0"
+        />
 
         {state?.error && (
           <p role="alert" className="text-micro text-red-400">
@@ -38,7 +70,7 @@ export default function CouponForm() {
         )}
 
         <Button type="submit" disabled={pending} icon={Plus} className="w-full">
-          {pending ? 'Creating…' : 'Create coupon'}
+          {pending ? 'Creating…' : 'Create Coupon'}
         </Button>
       </form>
     </Panel>

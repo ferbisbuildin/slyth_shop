@@ -75,29 +75,6 @@ a failed or abandoned payment never returns its stock.
 To confirm the migration landed, place one COD order with gift wrap ticked. That
 exercises the new signature and the `total_is_consistent` constraint together.
 
-`0010_product_images_storage.sql` creates the `product-images` bucket that the
-admin panel uploads into. Until it is applied, the image picker on
-**Admin → Products → Add product** fails with "The product-images bucket does not
-exist yet" — the rest of the admin panel works, so it is easy to miss until
-someone tries to add a product. Confirm it landed by uploading one image on the
-new-product form; the preview appears immediately if the bucket is there.
-
-`0011_refunds.sql` adds the `refunds` table and the two functions the refund
-flow needs. Without it the **Refund** panel on an order returns an error; the
-rest of the order screen works.
-
-`0012_coupon_limits.sql` and `0013_enforce_coupon_limit.sql` go together and
-**0013 is the one that matters**. 0012 adds `max_redemptions` / `times_redeemed`
-and 0013 redefines `create_order` to claim a redemption inside the same
-transaction as the order. Applying 0012 alone leaves the usage limit
-*decorative*: the counter never moves and a "first 50 customers" coupon is
-unlimited in practice. 0013 also fixes a pre-existing double-restock — before
-it, cancelling an order whose payment had already failed returned its stock
-twice, inventing inventory.
-
-To confirm 0013 landed, create a coupon with a usage limit of 1, place an order
-with it, then try to use it again: the second checkout should refuse it.
-
 ---
 
 ## 3. Environment variables

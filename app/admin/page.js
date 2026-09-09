@@ -120,18 +120,6 @@ export default async function AdminDashboard() {
           >
             Manage Coupons
           </Link>
-          <Link
-            href="/admin/customers"
-            className="focus-ring rounded-full border border-white/10 bg-white/5 px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-zinc-200 hover:border-red-500/40 hover:text-white"
-          >
-            Customers
-          </Link>
-          <Link
-            href="/admin/audit"
-            className="focus-ring rounded-full border border-white/10 bg-white/5 px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-zinc-200 hover:border-red-500/40 hover:text-white"
-          >
-            Audit Log
-          </Link>
         </div>
       </Panel>
     </div>

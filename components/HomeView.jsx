@@ -155,25 +155,25 @@ export default function HomeView({
     {
       id: 1,
       image: '/images/insta/1.webp',
-      link: 'https://www.instagram.com/slyth_official',
+      link: 'https://www.instagram.com/slyth.shop/p/DadVVKVSIeg/',
       alt: 'Slyth Archive Post 1',
     },
     {
       id: 2,
       image: '/images/insta/2.webp',
-      link: 'https://www.instagram.com/slyth_official',
+      link: 'https://www.instagram.com/p/DZw0vqRy3Sa/',
       alt: 'Slyth Archive Post 2',
     },
     {
       id: 3,
       image: '/images/insta/3.webp',
-      link: 'https://www.instagram.com/slyth_official',
+      link: 'https://www.instagram.com/p/Da9nnstEmDE/?img_index=1',
       alt: 'Slyth Archive Post 3',
     },
     {
       id: 4,
       image: '/images/insta/4.webp',
-      link: 'https://www.instagram.com/slyth_official',
+      link: 'https://www.instagram.com/p/DcLycadKbqG/',
       alt: 'Slyth Archive Post 4',
     },
   ];
@@ -561,12 +561,12 @@ export default function HomeView({
                 THE ARCHIVE
               </h2>
               <p className="font-sans text-sm text-zinc-400 mt-2 max-w-lg leading-relaxed">
-                Raw dispatches, athlete culture, and unreleased cuts from the shadows. Follow @slyth_official for real-time drop notifications.
+                Raw dispatches, athlete culture, and unreleased cuts from the shadows. Follow @slyth.shop for real-time drop notifications.
               </p>
             </div>
 
             <a
-              href="https://www.instagram.com/slyth_official"
+              href="https://www.instagram.com/slyth.shop/"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 rounded-sm border border-zinc-800 bg-zinc-950 px-5 py-3 text-xs font-semibold font-cinzel tracking-widest text-zinc-200 hover:border-red-600 hover:text-white transition shadow-sm self-start md:self-auto shrink-0 uppercase"
@@ -576,7 +576,7 @@ export default function HomeView({
                 <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
                 <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
               </svg>
-              <span>Follow @slyth_official</span>
+              <span>Follow @slyth.shop</span>
             </a>
           </div>
 
@@ -624,7 +624,7 @@ export default function HomeView({
                     View on Instagram
                   </span>
                   <span className="text-[11px] text-zinc-400 font-mono">
-                    @slyth_official
+                    @slyth.shop
                   </span>
                 </div>
               </a>

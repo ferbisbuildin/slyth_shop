@@ -1,8 +1,6 @@
 import Chrome from '@/components/layout/Chrome';
 import { getAnnouncementBanner } from '@/lib/announcement';
 
-export const dynamic = 'force-dynamic';
-
 /**
  * The storefront shell. Every customer-facing route renders inside it.
  *

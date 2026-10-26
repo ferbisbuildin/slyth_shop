@@ -451,17 +451,33 @@ export default function ShopView({
             </div>
           ) : sortedProducts.length === 0 ? (
             <div className="rounded-panel border border-dashed border-white/10 bg-white/3 p-12 text-center">
-              <h3 className="text-xl font-semibold text-white uppercase tracking-wider">No matching drops found</h3>
-              <p className="mt-2 text-xs text-zinc-500 max-w-sm mx-auto">
-                No items match your selected parameters. Try widening your price filter or selecting another category.
-              </p>
-              <button
-                type="button"
-                onClick={clearFilters}
-                className="mt-6 rounded-full bg-red-600 px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.3em] text-white hover:bg-red-500"
-              >
-                Reset Filters
-              </button>
+              {products.length === 0 ? (
+                <div className="space-y-3 max-w-md mx-auto">
+                  <span className="font-cinzel text-micro uppercase tracking-[0.3em] text-red-500 font-bold block">
+                    Next Drop Incoming
+                  </span>
+                  <h3 className="text-xl sm:text-2xl font-gothic text-white uppercase tracking-wider">
+                    The Vault is Currently Empty
+                  </h3>
+                  <p className="text-xs text-zinc-400 leading-relaxed">
+                    Our archive is being refreshed. Real drops will be loaded soon. Check back shortly or follow our community updates.
+                  </p>
+                </div>
+              ) : (
+                <>
+                  <h3 className="text-xl font-semibold text-white uppercase tracking-wider">No matching drops found</h3>
+                  <p className="mt-2 text-xs text-zinc-500 max-w-sm mx-auto">
+                    No items match your selected parameters. Try widening your price filter or selecting another category.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={clearFilters}
+                    className="mt-6 rounded-full bg-red-600 px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.3em] text-white hover:bg-red-500"
+                  >
+                    Reset Filters
+                  </button>
+                </>
+              )}
             </div>
           ) : (
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 animate-fade-in">

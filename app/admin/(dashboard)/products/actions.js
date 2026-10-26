@@ -1,6 +1,6 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 
 import { requireAdmin, audit } from '@/lib/admin';
 import { createServiceClient } from '@/lib/supabase/server';
@@ -105,6 +105,7 @@ export async function updateProduct(_prev, formData) {
   });
 
   // The storefront caches the catalog; a price change must be visible at once.
+  revalidateTag('products');
   revalidatePath('/shop');
   revalidatePath('/');
   revalidatePath(`/admin/products/${id}`);
@@ -130,7 +131,9 @@ export async function toggleProductActive(_prev, formData) {
     targetId: id,
   });
 
+  revalidateTag('products');
   revalidatePath('/shop');
+  revalidatePath('/');
   revalidatePath('/admin/products');
   return { ok: true };
 }
@@ -226,6 +229,7 @@ export async function createProduct(_prev, formData) {
     detail: { name, price_paise: pricePaise, active },
   });
 
+  revalidateTag('products');
   revalidatePath('/shop');
   revalidatePath('/');
   revalidatePath('/admin/products');
@@ -254,6 +258,7 @@ export async function deleteProduct(_prev, formData) {
     targetId: id,
   });
 
+  revalidateTag('products');
   revalidatePath('/shop');
   revalidatePath('/');
   revalidatePath('/admin/products');

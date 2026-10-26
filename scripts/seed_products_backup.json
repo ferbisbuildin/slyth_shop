@@ -1,0 +1,375 @@
+[
+  {
+    "id": "e3b12145-b027-43c1-894b-043b566cf908",
+    "slug": "snakeprint-oversized-tee",
+    "name": "Snakeprint Oversized Tee",
+    "description": "Heavy cotton oversized tee with a washed finish and bold front print.",
+    "price_paise": 189900,
+    "compare_at_paise": 229900,
+    "category": "Tees",
+    "collection": "Drop 01",
+    "color": "Black",
+    "badge": "New Arrival",
+    "image_url": "/images/slyth_original.png",
+    "rating_tenths": 49,
+    "best_seller": true,
+    "trending": true,
+    "active": true,
+    "created_at": "2026-08-14T07:59:59.426131+00:00",
+    "updated_at": "2026-08-14T07:59:59.426131+00:00",
+    "variants": [
+      {
+        "id": "72c0997a-9b51-444e-9d7f-7781aae0b010",
+        "sku": "SNAKEPRINT_OVERSIZED_TEE__S",
+        "size": "S",
+        "stock_qty": 23,
+        "created_at": "2026-08-14T07:59:59.426131+00:00",
+        "product_id": "e3b12145-b027-43c1-894b-043b566cf908"
+      },
+      {
+        "id": "ef99a4b0-e8e7-4b95-a225-ba0fa929f64c",
+        "sku": "SNAKEPRINT_OVERSIZED_TEE__M",
+        "size": "M",
+        "stock_qty": 25,
+        "created_at": "2026-08-14T07:59:59.426131+00:00",
+        "product_id": "e3b12145-b027-43c1-894b-043b566cf908"
+      },
+      {
+        "id": "396345b4-4cfd-4663-a126-f67119984254",
+        "sku": "SNAKEPRINT_OVERSIZED_TEE__L",
+        "size": "L",
+        "stock_qty": 24,
+        "created_at": "2026-08-14T07:59:59.426131+00:00",
+        "product_id": "e3b12145-b027-43c1-894b-043b566cf908"
+      },
+      {
+        "id": "035c9fc8-a0bf-42fb-b6a5-f3e4092cacaf",
+        "sku": "SNAKEPRINT_OVERSIZED_TEE__XL",
+        "size": "XL",
+        "stock_qty": 25,
+        "created_at": "2026-08-14T07:59:59.426131+00:00",
+        "product_id": "e3b12145-b027-43c1-894b-043b566cf908"
+      }
+    ]
+  },
+  {
+    "id": "139ef2fc-542b-4d38-b074-167e55ff8d5b",
+    "slug": "iron-club-heavy-hoodie",
+    "name": "Iron Club Heavy Hoodie",
+    "description": "Premium fleece hoodie built for cold sessions and post-training comfort.",
+    "price_paise": 349900,
+    "compare_at_paise": 389900,
+    "category": "Hoodies",
+    "collection": "Limited Edition",
+    "color": "Charcoal",
+    "badge": "Limited Drop",
+    "image_url": "/images/lifters_club.png",
+    "rating_tenths": 50,
+    "best_seller": true,
+    "trending": false,
+    "active": true,
+    "created_at": "2026-08-14T07:59:59.426131+00:00",
+    "updated_at": "2026-08-14T07:59:59.426131+00:00",
+    "variants": [
+      {
+        "id": "4ea51efe-ac0a-4c30-9de4-6ff760a242c8",
+        "sku": "IRON_CLUB_HEAVY_HOODIE__M",
+        "size": "M",
+        "stock_qty": 25,
+        "created_at": "2026-08-14T07:59:59.426131+00:00",
+        "product_id": "139ef2fc-542b-4d38-b074-167e55ff8d5b"
+      },
+      {
+        "id": "be61f360-18ba-4f75-8ad9-108cf8052f87",
+        "sku": "IRON_CLUB_HEAVY_HOODIE__L",
+        "size": "L",
+        "stock_qty": 25,
+        "created_at": "2026-08-14T07:59:59.426131+00:00",
+        "product_id": "139ef2fc-542b-4d38-b074-167e55ff8d5b"
+      },
+      {
+        "id": "f988b63f-9f1f-4119-9b27-8330a3ed1870",
+        "sku": "IRON_CLUB_HEAVY_HOODIE__XL",
+        "size": "XL",
+        "stock_qty": 24,
+        "created_at": "2026-08-14T07:59:59.426131+00:00",
+        "product_id": "139ef2fc-542b-4d38-b074-167e55ff8d5b"
+      }
+    ]
+  },
+  {
+    "id": "304779d4-29ae-482d-8834-3b1772dd3bcb",
+    "slug": "riders-club-relaxed-tee",
+    "name": "Riders Club Relaxed Tee",
+    "description": "Relaxed fit tee with a lived-in feel and a high-contrast rider print.",
+    "price_paise": 169900,
+    "compare_at_paise": 199900,
+    "category": "Tees",
+    "collection": "Drop 02",
+    "color": "Stone",
+    "badge": "Trending",
+    "image_url": "/images/riders_club.png",
+    "rating_tenths": 48,
+    "best_seller": false,
+    "trending": true,
+    "active": true,
+    "created_at": "2026-08-14T07:59:59.426131+00:00",
+    "updated_at": "2026-08-14T07:59:59.426131+00:00",
+    "variants": [
+      {
+        "id": "9aafebc0-3ee2-49b9-9dee-8fb573acde4d",
+        "sku": "RIDERS_CLUB_RELAXED_TEE__S",
+        "size": "S",
+        "stock_qty": 2,
+        "created_at": "2026-08-14T07:59:59.426131+00:00",
+        "product_id": "304779d4-29ae-482d-8834-3b1772dd3bcb"
+      },
+      {
+        "id": "fe6f22fe-a5ca-481c-ba59-659c1b2b2e0d",
+        "sku": "RIDERS_CLUB_RELAXED_TEE__M",
+        "size": "M",
+        "stock_qty": 3,
+        "created_at": "2026-08-14T07:59:59.426131+00:00",
+        "product_id": "304779d4-29ae-482d-8834-3b1772dd3bcb"
+      },
+      {
+        "id": "c8a87922-3b5d-4065-8e4e-582621439f7d",
+        "sku": "RIDERS_CLUB_RELAXED_TEE__L",
+        "size": "L",
+        "stock_qty": 3,
+        "created_at": "2026-08-14T07:59:59.426131+00:00",
+        "product_id": "304779d4-29ae-482d-8834-3b1772dd3bcb"
+      },
+      {
+        "id": "7098d2e0-979e-4424-8aa1-68519a87b583",
+        "sku": "RIDERS_CLUB_RELAXED_TEE__XL",
+        "size": "XL",
+        "stock_qty": 3,
+        "created_at": "2026-08-14T07:59:59.426131+00:00",
+        "product_id": "304779d4-29ae-482d-8834-3b1772dd3bcb"
+      }
+    ]
+  },
+  {
+    "id": "22f090bc-d35d-4c8f-b65f-ad3df0a107a3",
+    "slug": "rebels-utility-cap",
+    "name": "Rebels Utility Cap",
+    "description": "Structured utility cap with a matte finish and embroidered insignia.",
+    "price_paise": 89900,
+    "compare_at_paise": 119900,
+    "category": "Accessories",
+    "collection": "Sale Collection",
+    "color": "Black",
+    "badge": "Sale",
+    "image_url": "/images/rebels_club.png",
+    "rating_tenths": 47,
+    "best_seller": false,
+    "trending": true,
+    "active": true,
+    "created_at": "2026-08-14T07:59:59.426131+00:00",
+    "updated_at": "2026-08-14T07:59:59.426131+00:00",
+    "variants": [
+      {
+        "id": "1d879f38-b679-4810-af4d-1a123a161693",
+        "sku": "REBELS_UTILITY_CAP__ONE_SIZE",
+        "size": "One size",
+        "stock_qty": 25,
+        "created_at": "2026-08-14T07:59:59.426131+00:00",
+        "product_id": "22f090bc-d35d-4c8f-b65f-ad3df0a107a3"
+      }
+    ]
+  },
+  {
+    "id": "623b5644-64da-473b-8e9c-777702722990",
+    "slug": "core-performance-oversized-hoodie",
+    "name": "Core Performance Oversized Hoodie",
+    "description": "Oversized heavyweight hoodie with a soft brushed interior.",
+    "price_paise": 379900,
+    "compare_at_paise": 429900,
+    "category": "Oversized",
+    "collection": "Summer Collection",
+    "color": "Ash",
+    "badge": "Best Seller",
+    "image_url": "/images/hero_athlete.png",
+    "rating_tenths": 50,
+    "best_seller": true,
+    "trending": false,
+    "active": true,
+    "created_at": "2026-08-14T07:59:59.426131+00:00",
+    "updated_at": "2026-08-14T07:59:59.426131+00:00",
+    "variants": [
+      {
+        "id": "a649e2c2-2de2-440a-85e1-8ddbd8910f3c",
+        "sku": "CORE_PERFORMANCE_OVERSIZED_HOODIE__M",
+        "size": "M",
+        "stock_qty": 25,
+        "created_at": "2026-08-14T07:59:59.426131+00:00",
+        "product_id": "623b5644-64da-473b-8e9c-777702722990"
+      },
+      {
+        "id": "61de2575-0fa6-4dc8-a66e-ce171b77b212",
+        "sku": "CORE_PERFORMANCE_OVERSIZED_HOODIE__L",
+        "size": "L",
+        "stock_qty": 25,
+        "created_at": "2026-08-14T07:59:59.426131+00:00",
+        "product_id": "623b5644-64da-473b-8e9c-777702722990"
+      },
+      {
+        "id": "dec18969-2752-4ed9-b504-d5c62c134ade",
+        "sku": "CORE_PERFORMANCE_OVERSIZED_HOODIE__XL",
+        "size": "XL",
+        "stock_qty": 25,
+        "created_at": "2026-08-14T07:59:59.426131+00:00",
+        "product_id": "623b5644-64da-473b-8e9c-777702722990"
+      }
+    ]
+  },
+  {
+    "id": "a8e3b2c7-ef61-488c-b5bc-d4d961174e1c",
+    "slug": "training-tote-bag",
+    "name": "Training Tote Bag",
+    "description": "Durable carry bag with roomy compartments for daily training essentials.",
+    "price_paise": 129900,
+    "compare_at_paise": 149900,
+    "category": "Accessories",
+    "collection": "Drop 01",
+    "color": "Black",
+    "badge": "New Arrival",
+    "image_url": "/images/slyth_original.png",
+    "rating_tenths": 46,
+    "best_seller": false,
+    "trending": false,
+    "active": true,
+    "created_at": "2026-08-14T07:59:59.426131+00:00",
+    "updated_at": "2026-08-14T07:59:59.426131+00:00",
+    "variants": [
+      {
+        "id": "cb949388-ff3c-4d34-9d07-1361d1e9d5d1",
+        "sku": "TRAINING_TOTE_BAG__ONE_SIZE",
+        "size": "One size",
+        "stock_qty": 25,
+        "created_at": "2026-08-14T07:59:59.426131+00:00",
+        "product_id": "a8e3b2c7-ef61-488c-b5bc-d4d961174e1c"
+      }
+    ]
+  },
+  {
+    "id": "ea040267-7770-4ef8-9613-70f37ecce3a3",
+    "slug": "rebel-crop-tee",
+    "name": "Rebel Crop Tee",
+    "description": "Cropped silhouette with a boxy fit and soft brushed cotton.",
+    "price_paise": 159900,
+    "compare_at_paise": 179900,
+    "category": "Tees",
+    "collection": "Limited Edition",
+    "color": "Black",
+    "badge": "Limited",
+    "image_url": "/images/rebels_club.png",
+    "rating_tenths": 48,
+    "best_seller": false,
+    "trending": true,
+    "active": true,
+    "created_at": "2026-08-14T07:59:59.426131+00:00",
+    "updated_at": "2026-08-14T07:59:59.426131+00:00",
+    "variants": [
+      {
+        "id": "1ff0be89-fd07-4c0e-ac95-9454574c9edd",
+        "sku": "REBEL_CROP_TEE__XS",
+        "size": "XS",
+        "stock_qty": 25,
+        "created_at": "2026-08-14T07:59:59.426131+00:00",
+        "product_id": "ea040267-7770-4ef8-9613-70f37ecce3a3"
+      },
+      {
+        "id": "4e5fda12-7ca9-4545-af91-5cba57a06e17",
+        "sku": "REBEL_CROP_TEE__S",
+        "size": "S",
+        "stock_qty": 25,
+        "created_at": "2026-08-14T07:59:59.426131+00:00",
+        "product_id": "ea040267-7770-4ef8-9613-70f37ecce3a3"
+      },
+      {
+        "id": "6d89e48a-9b7e-4ab4-b53b-d113a64a90a3",
+        "sku": "REBEL_CROP_TEE__M",
+        "size": "M",
+        "stock_qty": 25,
+        "created_at": "2026-08-14T07:59:59.426131+00:00",
+        "product_id": "ea040267-7770-4ef8-9613-70f37ecce3a3"
+      }
+    ]
+  },
+  {
+    "id": "af0c7a78-3560-4851-b2fc-f5c5ca627069",
+    "slug": "lifter-zip-jacket",
+    "name": "Lifter Zip Jacket",
+    "description": "Zip jacket with a structured collar and premium training fabric.",
+    "price_paise": 319900,
+    "compare_at_paise": 359900,
+    "category": "Hoodies",
+    "collection": "Drop 02",
+    "color": "Olive",
+    "badge": "Trending",
+    "image_url": "/images/lifters_club.png",
+    "rating_tenths": 49,
+    "best_seller": true,
+    "trending": true,
+    "active": true,
+    "created_at": "2026-08-14T07:59:59.426131+00:00",
+    "updated_at": "2026-08-14T07:59:59.426131+00:00",
+    "variants": [
+      {
+        "id": "2771653c-9199-450a-ac92-53125a3779ec",
+        "sku": "LIFTER_ZIP_JACKET__M",
+        "size": "M",
+        "stock_qty": 3,
+        "created_at": "2026-08-14T07:59:59.426131+00:00",
+        "product_id": "af0c7a78-3560-4851-b2fc-f5c5ca627069"
+      },
+      {
+        "id": "765bd2b3-5d08-42ff-9f11-15669f72ec79",
+        "sku": "LIFTER_ZIP_JACKET__L",
+        "size": "L",
+        "stock_qty": 3,
+        "created_at": "2026-08-14T07:59:59.426131+00:00",
+        "product_id": "af0c7a78-3560-4851-b2fc-f5c5ca627069"
+      },
+      {
+        "id": "a39ff609-6a34-47a4-82d3-dbd17305849b",
+        "sku": "LIFTER_ZIP_JACKET__XL",
+        "size": "XL",
+        "stock_qty": 3,
+        "created_at": "2026-08-14T07:59:59.426131+00:00",
+        "product_id": "af0c7a78-3560-4851-b2fc-f5c5ca627069"
+      }
+    ]
+  },
+  {
+    "id": "73bd2f42-abe5-4e17-af8c-d5bf601f4a03",
+    "slug": "rider-bucket-hat",
+    "name": "Rider Bucket Hat",
+    "description": "Lightweight bucket hat with a structured brim and subtle logo hit.",
+    "price_paise": 99900,
+    "compare_at_paise": 129900,
+    "category": "Accessories",
+    "collection": "Sale Collection",
+    "color": "Black",
+    "badge": "Sale",
+    "image_url": "/images/riders_club.png",
+    "rating_tenths": 45,
+    "best_seller": false,
+    "trending": false,
+    "active": true,
+    "created_at": "2026-08-14T07:59:59.426131+00:00",
+    "updated_at": "2026-08-14T07:59:59.426131+00:00",
+    "variants": [
+      {
+        "id": "344b3a90-e55c-4166-9cdb-eda4a9955059",
+        "sku": "RIDER_BUCKET_HAT__ONE_SIZE",
+        "size": "One size",
+        "stock_qty": 25,
+        "created_at": "2026-08-14T07:59:59.426131+00:00",
+        "product_id": "73bd2f42-abe5-4e17-af8c-d5bf601f4a03"
+      }
+    ]
+  }
+]

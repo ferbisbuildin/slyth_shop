@@ -13,7 +13,7 @@ import { FREE_SHIPPING_THRESHOLD_PAISE } from '@/lib/shipping';
 
 const logoImg = '/images/logo.webp';
 
-const SHOP_CATEGORIES = ['Tees', 'Hoodies', 'Oversized', 'Accessories'];
+const SHOP_CATEGORIES = ['Tees', 'Hoodies', 'Jackets', 'Oversized', 'Accessories'];
 
 const MOBILE_LINKS = [
   ['/', 'Home'],
@@ -32,7 +32,7 @@ const DESKTOP_LINKS = [
   ['/support', 'Support desk'],
 ];
 
-export default function Navbar() {
+export default function Navbar({ banner }) {
   const pathname = usePathname();
   const cart = useCart();
   const wishlist = useWishlist();
@@ -105,18 +105,18 @@ export default function Navbar() {
       </a>
 
       <nav className="fixed left-0 top-0 z-50 w-full border-b border-white/8 bg-canvas/90 backdrop-blur-xl">
-        {showBanner && (
+        {showBanner && (banner?.enabled ?? true) && (
           <div className="relative flex flex-col items-center justify-center gap-3 border-b border-white/8 bg-[linear-gradient(90deg,rgba(239,68,68,0.25),rgba(0,0,0,0.8),rgba(239,68,68,0.25))] px-8 py-3 font-sans text-xs uppercase tracking-[0.25em] text-red-100 sm:flex-row sm:gap-6 shadow-inner">
             <Link
-              href="/shop?collection=Drop+01"
-              className="flex items-center gap-2 font-bold tracking-widest text-red-300 hover:text-white transition group"
+              href={banner?.link || '/shop?collection=Drop+01'}
+              className="flex items-center gap-2 font-bold tracking-widest text-red-300 hover:text-white transition group text-center"
             >
               <Sparkles className="h-3.5 w-3.5 animate-pulse text-red-400 group-hover:text-red-300 motion-reduce:animate-none" aria-hidden="true" />
-              <span>Limited Drop 01 Live Now</span>
+              <span>{banner?.text || 'Limited Drop 01 Live Now'}</span>
             </Link>
-            <CountdownTimer targetDate="2026-12-31T23:59:59" />
+            <CountdownTimer targetDate={banner?.targetDate || '2026-12-31T23:59:59'} />
             <span className="hidden md:inline font-semibold text-zinc-300">
-              · Free Shipping Over <Price paise={FREE_SHIPPING_THRESHOLD_PAISE} />
+              · {banner?.highlight || <>Free Shipping Over <Price paise={FREE_SHIPPING_THRESHOLD_PAISE} /></>}
             </span>
             <button
               type="button"

@@ -11,9 +11,11 @@ import { createServerClient } from '@supabase/ssr';
  *    On the admin host, root requests automatically route to /admin.
  * 2. Search Engine Blocking:
  *    Injects `X-Robots-Tag: noindex, nofollow` on all administrative paths.
- * 3. Session Refresh & Admin Access Gate:
- *    Refreshes Supabase session tokens and enforces instant redirect to
- *    the isolated /admin/login portal for unauthenticated callers.
+ * 3. High-Performance Session Refresh & Admin Access Gate:
+ *    - Short-circuits unauthenticated public routes in 0ms (no blocking network calls).
+ *    - Enforces instant redirect to /admin/login for unauthenticated admin access.
+ *    - Leaves DB authorization check to the server component boundary (layout)
+ *      to avoid redundant database queries on every navigation.
  */
 export async function middleware(request) {
   let response = NextResponse.next({ request });
@@ -49,7 +51,58 @@ export async function middleware(request) {
     response.headers.set('X-Robots-Tag', 'noindex, nofollow');
   }
 
-  // ─── 3. Supabase Auth & Session Refresh ────────────────────────────────────
+  // Redirect /login?next=/admin directly to isolated staff portal
+  if (pathname === '/login') {
+    const nextParam = request.nextUrl.searchParams.get('next') || '';
+    if (nextParam.startsWith('/admin') || nextParam.startsWith('%2Fadmin')) {
+      const url = request.nextUrl.clone();
+      url.pathname = '/admin/login';
+      url.search = '';
+      if (nextParam !== '/admin' && nextParam !== '%2Fadmin') {
+        url.searchParams.set('next', nextParam);
+      }
+      return NextResponse.redirect(url);
+    }
+  }
+
+  // ─── 3. Cookie Pre-Check for Blazing Performance ───────────────────────────
+  const allCookies = request.cookies.getAll();
+  const hasAuthCookie = allCookies.some(
+    (c) => c.name.includes('-auth-token') || c.name.startsWith('sb-')
+  );
+
+  // Fast-path: Unauthenticated visitor hitting /admin (not login)
+  if (pathname.startsWith('/admin')) {
+    if (pathname === '/admin/login') {
+      return response;
+    }
+    if (!hasAuthCookie) {
+      const url = request.nextUrl.clone();
+      url.pathname = '/admin/login';
+      url.search = '';
+      if (pathname !== '/admin') {
+        url.searchParams.set('next', pathname);
+      }
+      return NextResponse.redirect(url);
+    }
+  }
+
+  // Fast-path: Unauthenticated visitor hitting /account
+  if (pathname.startsWith('/account')) {
+    if (!hasAuthCookie) {
+      const url = request.nextUrl.clone();
+      url.pathname = '/login';
+      url.searchParams.set('next', pathname);
+      return NextResponse.redirect(url);
+    }
+  }
+
+  // Fast-path: Public pages with no auth cookies need no session refresh
+  if (!hasAuthCookie && !pathname.startsWith('/admin') && !pathname.startsWith('/account')) {
+    return response;
+  }
+
+  // ─── 4. Supabase Auth Session Refresh (Only for authenticated sessions) ─────
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
@@ -69,24 +122,9 @@ export async function middleware(request) {
     },
   );
 
-  // Authenticate token cryptographically
   const {
     data: { user },
   } = await supabase.auth.getUser();
-
-  // Redirect /login?next=/admin directly to isolated staff portal
-  if (pathname === '/login') {
-    const nextParam = request.nextUrl.searchParams.get('next') || '';
-    if (nextParam.startsWith('/admin') || nextParam.startsWith('%2Fadmin')) {
-      const url = request.nextUrl.clone();
-      url.pathname = '/admin/login';
-      url.search = '';
-      if (nextParam !== '/admin' && nextParam !== '%2Fadmin') {
-        url.searchParams.set('next', nextParam);
-      }
-      return NextResponse.redirect(url);
-    }
-  }
 
   // Customer Account Gate
   if (pathname.startsWith('/account')) {
@@ -100,7 +138,6 @@ export async function middleware(request) {
 
   // Admin Console Gate
   if (pathname.startsWith('/admin')) {
-    // Allow the isolated staff login portal to render without redirect loop
     if (pathname === '/admin/login') {
       return response;
     }
@@ -109,26 +146,13 @@ export async function middleware(request) {
       const url = request.nextUrl.clone();
       url.pathname = '/admin/login';
       url.search = '';
-      // Only append ?next= for specific nested admin URLs, keeping root /admin login clean
       if (pathname !== '/admin') {
         url.searchParams.set('next', pathname);
       }
       return NextResponse.redirect(url);
     }
-
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('is_admin')
-      .eq('id', user.id)
-      .maybeSingle();
-
-    if (!profile?.is_admin) {
-      // Signed in as non-admin customer: redirect to staff login with unauthorized notice
-      const url = request.nextUrl.clone();
-      url.pathname = '/admin/login';
-      url.searchParams.set('error', 'unauthorized');
-      return NextResponse.redirect(url);
-    }
+    // Authorization is enforced by requireAdmin() in the Server Component layout,
+    // which is cached via React cache() for instant response.
   }
 
   return response;

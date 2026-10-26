@@ -3,6 +3,8 @@ import { AlertTriangle, IndianRupee, Package, ShoppingBag } from 'lucide-react';
 
 import { requireAdmin } from '@/lib/admin';
 import { getDashboardStats } from '@/lib/admin-data';
+import { getAnnouncementBanner } from '@/lib/announcement';
+import AnnouncementManager from '@/components/admin/AnnouncementManager';
 import Panel from '@/components/ui/Panel';
 import PageTitle from '@/components/ui/PageTitle';
 import SectionHeading from '@/components/ui/SectionHeading';
@@ -25,7 +27,10 @@ function Stat({ label, children, Icon }) {
 
 export default async function AdminDashboard() {
   await requireAdmin();
-  const stats = await getDashboardStats({ days: 30 });
+  const [stats, announcement] = await Promise.all([
+    getDashboardStats({ days: 30 }),
+    getAnnouncementBanner(),
+  ]);
 
   return (
     <div className="space-y-8">
@@ -122,6 +127,9 @@ export default async function AdminDashboard() {
           </Link>
         </div>
       </Panel>
+
+      {/* Storefront Announcement Bar & Countdown Timer Control */}
+      <AnnouncementManager initialSettings={announcement} />
     </div>
   );
 }

@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { Filter, Star, ShoppingBag, X, ChevronLeft, ChevronRight, ChevronDown, Search, RotateCcw, SlidersHorizontal, Sparkles, Check } from 'lucide-react';
 import { formatPrice } from '@/utils/format';
 
-const categoryOptions = ['All', 'Tees', 'Hoodies', 'Oversized', 'Accessories'];
 const collectionOptions = ['All', 'Summer Collection', 'Drop 01', 'Drop 02', 'Limited Edition', 'Sale Collection'];
 const colorOptions = ['All', 'Black', 'Charcoal', 'Stone', 'Ash', 'Olive'];
 const sizeOptions = ['All', 'XS', 'S', 'M', 'L', 'XL', 'One size'];
@@ -25,6 +24,14 @@ export default function ShopView({
 }) {
   const [searchVal, setSearchVal] = useState(initialFilters.search || '');
   const [category, setCategory] = useState(initialFilters.category || 'All');
+
+  const categoryOptions = useMemo(() => {
+    const cats = new Set(['All', 'Tees', 'Hoodies', 'Jackets', 'Oversized', 'Accessories']);
+    (products || []).forEach((p) => {
+      if (p.category) cats.add(p.category);
+    });
+    return Array.from(cats);
+  }, [products]);
   const [collection, setCollection] = useState(initialFilters.collection || 'All');
   const [color, setColor] = useState('All');
   const [size, setSize] = useState('All');

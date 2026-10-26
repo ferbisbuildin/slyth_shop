@@ -10,6 +10,7 @@ import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
 import Panel from '@/components/ui/Panel';
 import SectionHeading from '@/components/ui/SectionHeading';
+import CategorySelector from '@/components/admin/CategorySelector';
 import MultiImageUploader from '@/components/admin/MultiImageUploader';
 
 export default function NewProductForm() {
@@ -55,7 +56,7 @@ export default function NewProductForm() {
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <Input label="Category" name="category" placeholder="Tees, Hoodies, Accessories..." defaultValue="Tees" required />
+          <CategorySelector defaultValue="Tees" name="category" />
           <Input label="Collection" name="collection" placeholder="Drop 01, Riders Club, Lifters Club..." defaultValue="Drop 01" required />
         </div>
 

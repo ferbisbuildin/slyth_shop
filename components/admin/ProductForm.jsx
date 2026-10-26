@@ -9,6 +9,7 @@ import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
 import Panel from '@/components/ui/Panel';
 import SectionHeading from '@/components/ui/SectionHeading';
+import CategorySelector from '@/components/admin/CategorySelector';
 import MultiImageUploader from '@/components/admin/MultiImageUploader';
 
 export default function ProductForm({ product }) {
@@ -54,7 +55,7 @@ export default function ProductForm({ product }) {
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <Input label="Category" name="category" defaultValue={product.category} required />
+            <CategorySelector defaultValue={product.category} name="category" />
             <Input label="Collection" name="collection" defaultValue={product.collection} required />
           </div>
 

@@ -13,7 +13,13 @@ import { useCart, useWishlist, useUI } from './providers';
  * that moves the routes, this translates at the boundary. The view is
  * converted to consume context directly in a follow-up.
  */
-export default function ShopClient({ products, initialCategory, initialCollection, initialSearch }) {
+export default function ShopClient({
+  products,
+  availableCategories = [],
+  initialCategory,
+  initialCollection,
+  initialSearch,
+}) {
   const router = useRouter();
   const cart = useCart();
   const wishlist = useWishlist();
@@ -27,6 +33,7 @@ export default function ShopClient({ products, initialCategory, initialCollectio
   return (
     <ShopView
       products={products}
+      availableCategories={availableCategories}
       onAddToCart={handleAddToCart}
       onOpenProduct={(slug) => router.push(`/product/${slug}`)}
       wishlistIds={wishlist.ids}

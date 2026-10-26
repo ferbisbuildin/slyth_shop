@@ -8,7 +8,7 @@ import HomeView from './HomeView';
 import { useCart, useUI, useWishlist } from './providers';
 
 /** Adapts context to HomeView's prop interface. See ShopClient. */
-export default function HomeClient({ products }) {
+export default function HomeClient({ products, categories = [] }) {
   const router = useRouter();
   const cart = useCart();
   const wishlist = useWishlist();
@@ -17,6 +17,7 @@ export default function HomeClient({ products }) {
   return (
     <HomeView
       products={products}
+      categories={categories}
       onNavigate={(page, params) => router.push(pageToPath(page, params))}
       onOpenProduct={(slug) => router.push(`/product/${slug}`)}
       onAddToCart={cart.addItem}

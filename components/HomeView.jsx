@@ -24,11 +24,18 @@ export default function HomeView({
   onNavigate,
   onOpenProduct,
   products,
+  categories = [],
   onAddToCart,
   wishlistIds,
   onToggleWishlist,
   onOpenBundleBuilder,
 }) {
+  const categoryHref = (targetCat) => {
+    if (!Array.isArray(categories) || categories.length === 0) return '/shop';
+    const exists = categories.some((c) => c.toLowerCase() === targetCat.toLowerCase());
+    return exists ? `/shop?category=${encodeURIComponent(targetCat)}` : '/shop';
+  };
+
   // Slides data
   const slides = [
     {
@@ -112,9 +119,9 @@ export default function HomeView({
   ];
 
   const handleCategoryClick = (id) => {
-    if (id === 'rdc') onNavigate('shop', { category: 'Tees' });
-    else if (id === 'lft') onNavigate('shop', { category: 'Hoodies' });
-    else if (id === 'rbl') onNavigate('shop', { category: 'Accessories' });
+    if (id === 'rdc') onNavigate('shop', categoryHref('Tees') === '/shop' ? {} : { category: 'Tees' });
+    else if (id === 'lft') onNavigate('shop', categoryHref('Hoodies') === '/shop' ? {} : { category: 'Hoodies' });
+    else if (id === 'rbl') onNavigate('shop', categoryHref('Accessories') === '/shop' ? {} : { category: 'Accessories' });
     else onNavigate('shop', { collection: 'Drop 01' });
   };
 
@@ -367,7 +374,7 @@ export default function HomeView({
           <div className="flex items-center justify-center gap-3 sm:gap-8 md:gap-12 lg:gap-16 text-center max-w-full">
             {/* RIDERS */}
             <Link
-              href="/shop?category=Tees"
+              href={categoryHref('Tees')}
               prefetch={true}
               className="font-gothic text-2xl sm:text-4xl md:text-5xl lg:text-6xl text-red-500 hover:text-white transition-all duration-300 tracking-wider hover:scale-105 filter drop-shadow-[0_0_8px_rgba(239,68,68,0.3)] hover:drop-shadow-[0_0_15px_rgba(255,255,255,0.6)] cursor-pointer shrink-0"
             >
@@ -381,7 +388,7 @@ export default function HomeView({
 
             {/* LIFTERS */}
             <Link
-              href="/shop?category=Hoodies"
+              href={categoryHref('Hoodies')}
               prefetch={true}
               className="font-gothic text-2xl sm:text-4xl md:text-5xl lg:text-6xl text-red-500 hover:text-white transition-all duration-300 tracking-wider hover:scale-105 filter drop-shadow-[0_0_8px_rgba(239,68,68,0.3)] hover:drop-shadow-[0_0_15px_rgba(255,255,255,0.6)] cursor-pointer shrink-0"
             >
@@ -395,7 +402,7 @@ export default function HomeView({
 
             {/* REBELS */}
             <Link
-              href="/shop?category=Accessories"
+              href={categoryHref('Accessories')}
               prefetch={true}
               className="font-gothic text-2xl sm:text-4xl md:text-5xl lg:text-6xl text-red-500 hover:text-white transition-all duration-300 tracking-wider hover:scale-105 filter drop-shadow-[0_0_8px_rgba(239,68,68,0.3)] hover:drop-shadow-[0_0_15px_rgba(255,255,255,0.6)] cursor-pointer shrink-0"
             >
@@ -427,11 +434,11 @@ export default function HomeView({
             {categoriesCards.map((card) => {
               const cardHref =
                 card.id === 'rdc'
-                  ? '/shop?category=Tees'
+                  ? categoryHref('Tees')
                   : card.id === 'lft'
-                    ? '/shop?category=Hoodies'
+                    ? categoryHref('Hoodies')
                     : card.id === 'rbl'
-                      ? '/shop?category=Accessories'
+                      ? categoryHref('Accessories')
                       : '/shop?collection=Drop+01';
 
               return (

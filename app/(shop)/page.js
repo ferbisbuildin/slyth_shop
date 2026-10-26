@@ -1,4 +1,5 @@
 import { safeGetAllProducts } from '@/lib/catalog';
+import { getActiveCategories } from '@/lib/categories';
 import CatalogUnavailable from '@/components/CatalogUnavailable';
 import HomeClient from '@/components/HomeClient';
 
@@ -9,7 +10,10 @@ export const metadata = {
 };
 
 export default async function HomePage() {
-  const { products, available } = await safeGetAllProducts();
+  const [{ products, available }, categories] = await Promise.all([
+    safeGetAllProducts(),
+    getActiveCategories(),
+  ]);
   if (!available) return <CatalogUnavailable />;
-  return <HomeClient products={products} />;
+  return <HomeClient products={products} categories={categories} />;
 }

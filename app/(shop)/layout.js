@@ -1,14 +1,21 @@
 import Chrome from '@/components/layout/Chrome';
 import { getAnnouncementBanner } from '@/lib/announcement';
+import { getActiveCategories } from '@/lib/categories';
+
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 
 /**
  * The storefront shell. Every customer-facing route renders inside it.
  *
  * This layout is a Server Component. It fetches the active announcement banner
- * & drop countdown timer settings directly from the server on demand, passing
- * it down to Chrome and Navbar without client-side lag.
+ * and live active categories directly from the server on demand, passing
+ * them down to Chrome, Navbar, and Footer without client-side lag.
  */
 export default async function ShopLayout({ children }) {
-  const banner = await getAnnouncementBanner();
-  return <Chrome banner={banner}>{children}</Chrome>;
+  const [banner, categories] = await Promise.all([
+    getAnnouncementBanner(),
+    getActiveCategories(),
+  ]);
+  return <Chrome banner={banner} categories={categories}>{children}</Chrome>;
 }

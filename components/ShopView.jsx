@@ -17,6 +17,7 @@ const sortOptions = [
 
 export default function ShopView({
   products,
+  availableCategories = [],
   onAddToCart,
   onOpenProduct,
   wishlistIds,
@@ -27,12 +28,16 @@ export default function ShopView({
   const [category, setCategory] = useState(initialFilters.category || 'All');
 
   const categoryOptions = useMemo(() => {
-    const cats = new Set(['All', 'Tees', 'Hoodies', 'Jackets', 'Oversized', 'Accessories']);
+    if (Array.isArray(availableCategories) && availableCategories.length > 0) {
+      const set = new Set(['All', ...availableCategories]);
+      return Array.from(set);
+    }
+    const cats = new Set(['All']);
     (products || []).forEach((p) => {
       if (p.category) cats.add(p.category);
     });
     return Array.from(cats);
-  }, [products]);
+  }, [availableCategories, products]);
   const [collection, setCollection] = useState(initialFilters.collection || 'All');
   const [color, setColor] = useState('All');
   const [size, setSize] = useState('All');
@@ -66,6 +71,18 @@ export default function ShopView({
       setCollection(initialFilters.collection);
     }
   }, [initialFilters]);
+
+  // Ensure category falls back to 'All' if a category was deleted by admin
+  useEffect(() => {
+    if (category !== 'All' && categoryOptions.length > 1 && !categoryOptions.includes(category)) {
+      setCategory('All');
+      if (typeof window !== 'undefined') {
+        const url = new URL(window.location.href);
+        url.searchParams.delete('category');
+        window.history.replaceState(null, '', url.pathname + (url.search ? url.search : ''));
+      }
+    }
+  }, [category, categoryOptions]);
 
   const filteredProducts = useMemo(() => {
     const q = searchVal.trim().toLowerCase();
@@ -108,6 +125,13 @@ export default function ShopView({
     setInStockOnly(false);
     setSortKey('newest');
     setCurrentPage(1);
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('category');
+      url.searchParams.delete('collection');
+      url.searchParams.delete('search');
+      window.history.replaceState(null, '', url.pathname + (url.search ? url.search : ''));
+    }
   };
 
   // Simulate loading state when filters change
@@ -119,6 +143,21 @@ export default function ShopView({
       setLoading(false);
     }, 400);
     return () => clearTimeout(timer);
+  };
+
+  const handleCategoryChange = (newCat) => {
+    triggerFiltersUpdate(() => {
+      setCategory(newCat);
+      if (typeof window !== 'undefined') {
+        const url = new URL(window.location.href);
+        if (!newCat || newCat === 'All') {
+          url.searchParams.delete('category');
+        } else {
+          url.searchParams.set('category', newCat);
+        }
+        window.history.replaceState(null, '', url.pathname + (url.search ? url.search : ''));
+      }
+    });
   };
 
   return (
@@ -258,7 +297,7 @@ export default function ShopView({
                   <button
                     key={opt}
                     type="button"
-                    onClick={() => triggerFiltersUpdate(() => setCategory(opt))}
+                    onClick={() => handleCategoryChange(opt)}
                     className={`rounded-full border px-3 py-1.5 font-cinzel text-micro font-bold tracking-widest uppercase transition ${
                       category === opt
                         ? 'border-red-500 bg-red-600/20 text-white shadow-[0_0_10px_rgba(239,68,68,0.3)]'

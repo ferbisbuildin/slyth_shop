@@ -13,7 +13,7 @@ import { FREE_SHIPPING_THRESHOLD_PAISE } from '@/lib/shipping';
 
 const logoImg = '/images/logo.webp';
 
-const SHOP_CATEGORIES = ['Tees', 'Hoodies', 'Jackets', 'Oversized', 'Accessories'];
+const SHOP_CATEGORIES = ['Tees', 'Hoodies', 'Jackets', 'Oversized'];
 
 const MOBILE_LINKS = [
   ['/', 'Home'],
@@ -32,11 +32,16 @@ const DESKTOP_LINKS = [
   ['/support', 'Support desk'],
 ];
 
-export default function Navbar({ banner }) {
+export default function Navbar({ banner, categories = [] }) {
   const pathname = usePathname();
   const cart = useCart();
   const wishlist = useWishlist();
   const { openSearch, openCartDrawer } = useUI();
+
+  // If the server layout provides categories, use them directly (do not inject deleted categories)
+  const activeCategories = Array.isArray(categories) && categories.length > 0
+    ? categories
+    : (Array.isArray(categories) ? categories : SHOP_CATEGORIES);
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [shopDropdownOpen, setShopDropdownOpen] = useState(false);
@@ -171,7 +176,7 @@ export default function Navbar({ banner }) {
                     onMouseLeave={handleMouseLeave}
                   >
                     <div className="flex flex-col rounded-2xl border border-white/8 bg-[#09090c] p-2 shadow-xl">
-                      {SHOP_CATEGORIES.map((cat) => (
+                      {activeCategories.map((cat) => (
                         <Link
                           key={cat}
                           href={`/shop?category=${encodeURIComponent(cat)}`}
@@ -268,7 +273,7 @@ export default function Navbar({ banner }) {
               className="fixed inset-0 z-40 bg-black/60 backdrop-blur-xs xl:hidden"
               onClick={() => setMobileMenuOpen(false)}
             />
-            <div className="relative z-50 space-y-3 border-b border-white/8 bg-[#09090c]/98 px-4 pb-6 pt-3 shadow-2xl xl:hidden">
+            <div className="relative z-50 space-y-3 border-b border-white/8 bg-[#09090c]/98 px-4 pb-6 pt-3 shadow-2xl xl:hidden max-h-[85vh] overflow-y-auto">
               {MOBILE_LINKS.map(([href, label]) => (
                 <Link
                   key={href}
@@ -279,6 +284,26 @@ export default function Navbar({ banner }) {
                   {label}
                 </Link>
               ))}
+
+              {activeCategories.length > 0 && (
+                <div className="pt-2 border-t border-white/5">
+                  <div className="text-micro font-cinzel uppercase tracking-[0.2em] text-zinc-500 px-1 mb-2 font-bold">
+                    Shop Categories
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {activeCategories.map((cat) => (
+                      <Link
+                        key={cat}
+                        href={`/shop?category=${encodeURIComponent(cat)}`}
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-micro font-bold uppercase tracking-wider text-zinc-300 hover:border-red-500 hover:text-white"
+                      >
+                        {cat}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           </>
         )}

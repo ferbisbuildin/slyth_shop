@@ -4,7 +4,7 @@ import { requireAdmin, audit } from '@/lib/admin';
 import { createServiceClient } from '@/lib/supabase/server';
 import {
   getCategoriesWithCounts,
-  getCategoriesConfig,
+  fetchCategoriesConfig,
   saveCategoriesConfig,
 } from '@/lib/categories';
 
@@ -31,11 +31,11 @@ export async function deleteCategoryAction(categoryName) {
 
   const supabase = createServiceClient();
 
-  // Ground-truth check in database: verify no products are assigned
+  // Ground-truth check in database: verify no products are assigned (case-insensitive)
   const { count, error: countErr } = await supabase
     .from('products')
     .select('id', { count: 'exact', head: true })
-    .eq('category', name);
+    .ilike('category', name);
 
   if (countErr) {
     console.error('[deleteCategoryAction] Database count check failed:', countErr.message);
@@ -49,9 +49,13 @@ export async function deleteCategoryAction(categoryName) {
   }
 
   try {
-    const config = await getCategoriesConfig();
-    const customCategories = config.customCategories.filter((c) => c !== name);
-    const deletedCategories = [...config.deletedCategories, name];
+    const config = await fetchCategoriesConfig();
+    const customCategories = (config.customCategories || []).filter(
+      (c) => String(c).toLowerCase().trim() !== name.toLowerCase()
+    );
+    const deletedCategories = Array.from(
+      new Set([...(config.deletedCategories || []), name])
+    );
 
     await saveCategoriesConfig(admin, { customCategories, deletedCategories });
 
@@ -84,10 +88,14 @@ export async function addCategoryAction(categoryName) {
   }
 
   try {
-    const config = await getCategoriesConfig();
-    const customCategories = [...config.customCategories, name];
+    const config = await fetchCategoriesConfig();
+    const customCategories = Array.from(
+      new Set([...(config.customCategories || []), name])
+    );
     // If it was previously in deletedCategories, restore it
-    const deletedCategories = config.deletedCategories.filter((c) => c !== name);
+    const deletedCategories = (config.deletedCategories || []).filter(
+      (c) => String(c).toLowerCase().trim() !== name.toLowerCase()
+    );
 
     await saveCategoriesConfig(admin, { customCategories, deletedCategories });
 

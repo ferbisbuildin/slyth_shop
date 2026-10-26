@@ -8,7 +8,11 @@ const logoImg = '/images/logo.webp';
 /** 'Shipping Policy' -> 'shipping-policy'. Mirrors app/pages/[slug]. */
 const slugify = (label) => label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-export default function Footer() {
+export default function Footer({ categories = [] }) {
+  const activeCategories = Array.isArray(categories) && categories.length > 0
+    ? categories
+    : (Array.isArray(categories) ? categories : ['Tees', 'Hoodies', 'Jackets', 'Oversized']);
+
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -69,7 +73,7 @@ export default function Footer() {
               Shop Categories
             </h4>
             <ul className="space-y-3 text-xs sm:text-sm text-zinc-400">
-              {['Tees', 'Hoodies', 'Oversized', 'Accessories'].map((item) => (
+              {activeCategories.slice(0, 6).map((item) => (
                 <li key={item}>
                   <Link
                     href={`/shop?category=${encodeURIComponent(item)}`}

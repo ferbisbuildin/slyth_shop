@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useMemo, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { Tag, Plus, Check, Trash2, Lock, Settings2, ChevronDown, ChevronUp, AlertCircle, Loader2 } from 'lucide-react';
 import {
   getCategoriesWithCountsAction,
@@ -13,8 +14,6 @@ const DEFAULT_FALLBACK_CATEGORIES = [
   'Hoodies',
   'Jackets',
   'Oversized',
-  'Pants',
-  'Accessories',
 ];
 
 export default function CategorySelector({
@@ -22,6 +21,7 @@ export default function CategorySelector({
   name = 'category',
   existingCategories = [],
 }) {
+  const router = useRouter();
   const [categoryItems, setCategoryItems] = useState(() => {
     const initialNames = Array.from(new Set([...DEFAULT_FALLBACK_CATEGORIES, ...existingCategories]));
     if (defaultValue && !initialNames.includes(defaultValue)) {
@@ -105,6 +105,7 @@ export default function CategorySelector({
       setStatusMsg(`Category "${trimmed}" added.`);
       setSelected(trimmed);
       await loadCategories();
+      router.refresh();
     } catch (err) {
       setErrorMsg(err.message || 'Failed to add category.');
     }
@@ -140,6 +141,7 @@ export default function CategorySelector({
       }
 
       await loadCategories();
+      router.refresh();
     } catch (err) {
       setErrorMsg(err.message || 'Failed to delete category.');
     } finally {

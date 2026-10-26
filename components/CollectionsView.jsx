@@ -4,6 +4,7 @@ import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { formatPrice } from '@/utils/format';
+import { getOptimizedCloudinaryUrl } from '@/lib/cloudinary-url';
 
 const DROP_TABS = ['All Drops', 'Drop 01', 'Drop 02', 'Summer Collection', 'Limited Edition', 'Sale Collection'];
 
@@ -73,7 +74,7 @@ export default function CollectionsView({ products = [] }) {
             >
               <div className="relative aspect-[4/5] overflow-hidden bg-black">
                 <img
-                  src={p.image}
+                  src={getOptimizedCloudinaryUrl(p.image, 'card')}
                   alt={p.name}
                   className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
                 />

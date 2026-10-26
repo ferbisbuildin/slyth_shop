@@ -3,6 +3,7 @@ import React from 'react';
 import Link from 'next/link';
 import { Star, ShoppingBag } from 'lucide-react';
 import { formatPrice } from '@/utils/format';
+import { getOptimizedCloudinaryUrl } from '@/lib/cloudinary-url';
 
 export default function ProductCard({
   product,
@@ -42,7 +43,7 @@ export default function ProductCard({
       >
         <div className="relative aspect-[4/5] overflow-hidden">
           <img
-            src={product.image}
+            src={getOptimizedCloudinaryUrl(product.image, 'card')}
             alt={product.name}
             loading="lazy"
             decoding="async"
@@ -50,7 +51,7 @@ export default function ProductCard({
           />
           {product.images && product.images.length > 1 && (
             <img
-              src={product.images[1]}
+              src={getOptimizedCloudinaryUrl(product.images[1], 'card')}
               alt={`${product.name} alternate view`}
               loading="lazy"
               decoding="async"

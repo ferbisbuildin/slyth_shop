@@ -5,6 +5,21 @@ import { revalidatePath, revalidateTag } from 'next/cache';
 import { requireAdmin, audit } from '@/lib/admin';
 import { createServiceClient } from '@/lib/supabase/server';
 import { rupeesToPaise, assertPaise } from '@/lib/money';
+import { deleteCloudinaryImage } from '@/lib/cloudinary';
+
+function extractImageUrls(raw) {
+  if (!raw || typeof raw !== 'string') return [];
+  const trimmed = raw.trim();
+  if (trimmed.startsWith('[') && trimmed.endsWith(']')) {
+    try {
+      const arr = JSON.parse(trimmed);
+      if (Array.isArray(arr)) return arr.map((s) => String(s).trim()).filter(Boolean);
+    } catch {}
+  }
+  if (trimmed.includes('\n')) return trimmed.split('\n').map((s) => s.trim()).filter(Boolean);
+  if (trimmed.includes(',') && !trimmed.startsWith('data:')) return trimmed.split(',').map((s) => s.trim()).filter(Boolean);
+  return [trimmed];
+}
 
 /**
  * Product actions.
@@ -46,7 +61,7 @@ export async function updateProduct(_prev, formData) {
 
   const { data: before } = await supabase
     .from('products')
-    .select('name, price_paise, active')
+    .select('name, price_paise, active, image_url')
     .eq('id', id)
     .maybeSingle();
 
@@ -94,6 +109,21 @@ export async function updateProduct(_prev, formData) {
       supabase.from('variants').update({ stock_qty: qty }).eq('id', variantId).eq('product_id', id),
     ),
   );
+
+  // Clean up replaced or removed Cloudinary images to prevent orphaned storage bloat
+  const beforeUrls = extractImageUrls(before?.image_url);
+  const patchUrls = new Set(extractImageUrls(patch.image_url));
+  const removedCloudinaryUrls = beforeUrls.filter(
+    (u) => !patchUrls.has(u) && u.includes('res.cloudinary.com'),
+  );
+
+  for (const url of removedCloudinaryUrls) {
+    try {
+      await deleteCloudinaryImage(url);
+    } catch (err) {
+      console.warn('[updateProduct] Failed to cleanup replaced Cloudinary image:', err?.message ?? err);
+    }
+  }
 
   await audit(admin, 'product.update', {
     targetType: 'product',
@@ -244,6 +274,13 @@ export async function deleteProduct(_prev, formData) {
 
   const supabase = createServiceClient();
 
+  // Retrieve existing images to clean up Cloudinary assets
+  const { data: prod } = await supabase
+    .from('products')
+    .select('image_url')
+    .eq('id', id)
+    .maybeSingle();
+
   // Delete variants first
   await supabase.from('variants').delete().eq('product_id', id);
 
@@ -251,6 +288,18 @@ export async function deleteProduct(_prev, formData) {
   if (error) {
     console.error('[deleteProduct]', error.message);
     return { error: 'Could not delete product.' };
+  }
+
+  // Cleanup Cloudinary images to prevent orphaned storage in free tier
+  if (prod?.image_url) {
+    const urls = extractImageUrls(prod.image_url).filter((u) => u.includes('res.cloudinary.com'));
+    for (const url of urls) {
+      try {
+        await deleteCloudinaryImage(url);
+      } catch (err) {
+        console.warn('[deleteProduct] Failed to delete Cloudinary image:', err?.message ?? err);
+      }
+    }
   }
 
   await audit(admin, 'product.delete', {

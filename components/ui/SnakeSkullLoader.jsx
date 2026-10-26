@@ -67,7 +67,7 @@ export default function SnakeSkullLoader({ fullScreen = true, text = '' }) {
           />
         </svg>
 
-        {/* Custom Snake & Skull Image (/images/MIDDLE PART_.png) */}
+        {/* Custom Snake & Skull Image (/images/middle_part.webp) */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={middlePartImg}

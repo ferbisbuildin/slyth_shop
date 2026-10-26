@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Heart, Star, ExternalLink, Truck, ShieldCheck, ChevronDown, ChevronLeft, ChevronRight, ShoppingBag, Eye, Sparkles, Scale, Check } from 'lucide-react';
 import { formatPrice } from '@/utils/format';
 import { FREE_SHIPPING_THRESHOLD_PAISE, SHIPPING_FEE_PAISE } from '@/lib/shipping';
+import { getOptimizedCloudinaryUrl } from '@/lib/cloudinary-url';
 
 export default function ProductView({
   productId,
@@ -200,7 +201,7 @@ export default function ProductView({
           <div className="relative overflow-hidden rounded-modal border border-white/8 bg-black aspect-[4/5] flex items-center justify-center group shadow-2xl">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={gallery[activeImageIndex] || gallery[0] || product.image}
+              src={getOptimizedCloudinaryUrl(gallery[activeImageIndex] || gallery[0] || product.image, 'detail')}
               alt={product.name}
               fetchPriority="high"
               decoding="async"
@@ -264,7 +265,7 @@ export default function ProductView({
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={imgUrl}
+                    src={getOptimizedCloudinaryUrl(imgUrl, 'thumb')}
                     alt={`${product.name} view ${idx + 1}`}
                     className="h-full w-full object-cover"
                   />
@@ -513,7 +514,7 @@ export default function ProductView({
               prefetch={true}
               className="rounded-2xl border border-white/8 bg-black/45 p-3 text-left hover:border-red-500/40 transition flex gap-3 items-center"
             >
-              <img src={p.image} alt={p.name} className="h-14 w-12 object-cover rounded-lg bg-black border border-white/5" />
+              <img src={getOptimizedCloudinaryUrl(p.image, 'thumb')} alt={p.name} className="h-14 w-12 object-cover rounded-lg bg-black border border-white/5" />
               <div>
                 <p className="text-xs font-semibold text-white uppercase tracking-wide truncate max-w-[120px]">{p.name}</p>
                 <p className="text-label text-zinc-500 mt-0.5">{formatPrice(p.pricePaise)}</p>
@@ -558,7 +559,7 @@ export default function ProductView({
                   <Link href={`/product/${p.slug}`} prefetch={true} className="relative block w-full text-left">
                     <div className="relative aspect-[4/5] overflow-hidden bg-black">
                       <img
-                        src={p.image}
+                        src={getOptimizedCloudinaryUrl(p.image, 'card')}
                         alt={p.name}
                         loading="lazy"
                         decoding="async"

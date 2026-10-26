@@ -10,6 +10,7 @@ import SectionHeading from '@/components/ui/SectionHeading';
 import Price from '@/components/ui/Price';
 import Badge from '@/components/ui/Badge';
 import OrderActions from '@/components/admin/OrderActions';
+import { getOptimizedCloudinaryUrl } from '@/lib/cloudinary';
 
 export const dynamic = 'force-dynamic';
 
@@ -57,7 +58,7 @@ export default async function AdminOrderDetail({ params }) {
                   <span className="flex min-w-0 items-center gap-3">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={it.image_url_snapshot}
+                      src={getOptimizedCloudinaryUrl(it.image_url_snapshot, 'thumb')}
                       alt=""
                       className="h-12 w-10 shrink-0 rounded-lg border border-white/5 bg-black object-cover"
                     />

@@ -10,6 +10,7 @@ import {
   FREE_SHIPPING_THRESHOLD_PAISE,
 } from '@/lib/shipping';
 import { discountPaise } from '@/lib/money';
+import { getOptimizedCloudinaryUrl } from '@/lib/cloudinary-url';
 
 /** Every money rule -- shipping, tax, gift wrap, discount -- comes from the
  *  same modules the server prices with, so the cart, the checkout, and the
@@ -169,7 +170,7 @@ export default function CartView({
                 >
                   <div className="flex gap-4 items-center">
                     <img
-                      src={item.image}
+                      src={getOptimizedCloudinaryUrl(item.image, 'thumb')}
                       alt={item.name}
                       className="h-20 w-16 rounded-xl object-cover bg-black border border-white/5"
                     />

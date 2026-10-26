@@ -75,11 +75,9 @@ export const metadata = {
   },
   icons: {
     icon: [
-      { url: '/favicon.svg', type: 'image/svg+xml' },
-      { url: '/favicon.png', type: 'image/png' },
+      { url: '/icon.svg', type: 'image/svg+xml' },
       { url: '/favicon.ico' },
     ],
-    shortcut: '/favicon.ico',
     apple: '/apple-touch-icon.png',
   },
 };
@@ -91,10 +89,6 @@ export default function RootLayout({ children }) {
       className={`${outfit.variable} ${cinzel.variable} ${cinzelDecorative.variable} ${metalMania.variable}`}
     >
       <head>
-        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-        <link rel="icon" href="/favicon.png" type="image/png" sizes="32x32" />
-        <link rel="shortcut icon" href="/favicon.ico" />
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         {/* Structured Data (JSON-LD) */}
         <script
           type="application/ld+json"

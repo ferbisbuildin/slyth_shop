@@ -10,7 +10,7 @@ const ALLOWED_MIME_TYPES = new Set([
   'image/avif',
 ]);
 
-const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10MB limit
+const MAX_FILE_SIZE_BYTES = 4 * 1024 * 1024; // 4MB limit (prevents Vercel 4.5MB payload limit crash)
 
 /**
  * Validates image buffer magic bytes to ensure file contents truly match
@@ -74,7 +74,7 @@ export const POST = withAdmin(async (request, { admin }) => {
 
     if (file.size > MAX_FILE_SIZE_BYTES) {
       return Response.json(
-        { error: 'Image size exceeds maximum limit of 10MB.' },
+        { error: 'Image size exceeds maximum limit of 4MB.' },
         { status: 400 }
       );
     }

@@ -21,13 +21,14 @@ export default function ImageUploader({
   const handleFile = async (file) => {
     if (!file) return;
 
-    if (!file.type.startsWith('image/')) {
-      setError('Please select an image file (JPEG, PNG, WebP, AVIF).');
+    const ALLOWED_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/avif']);
+    if (!ALLOWED_MIME_TYPES.has(file.type)) {
+      setError('Please select a valid image file (JPEG, PNG, WebP, or AVIF).');
       return;
     }
 
-    if (file.size > 10 * 1024 * 1024) {
-      setError('Image is larger than 10MB limit.');
+    if (file.size > 4 * 1024 * 1024) {
+      setError('Image is larger than 4MB limit (Vercel payload constraint).');
       return;
     }
 
@@ -225,7 +226,7 @@ export default function ImageUploader({
             {uploading ? 'Uploading to Cloudinary...' : 'Click to upload or drag & drop'}
           </p>
           <p className="mt-1 text-micro text-zinc-500">
-            JPEG, PNG, WebP or AVIF (up to 10MB)
+            JPEG, PNG, WebP or AVIF (up to 4MB)
           </p>
 
           <span className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-micro font-medium uppercase tracking-wider text-zinc-400 group-hover:border-white/20 group-hover:text-zinc-200 transition">

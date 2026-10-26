@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Search, ExternalLink, Edit, Package, Filter } from 'lucide-react';
 import Price from '@/components/ui/Price';
 import Badge from '@/components/ui/Badge';
+import { getOptimizedCloudinaryUrl } from '@/lib/cloudinary-url';
 
 export default function ProductListTable({ products = [] }) {
   const [search, setSearch] = useState('');
@@ -121,7 +122,7 @@ export default function ProductListTable({ products = [] }) {
                           <div className="relative h-12 w-10 shrink-0 overflow-hidden rounded-lg border border-white/10 bg-zinc-950">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
-                              src={p.image_url}
+                              src={getOptimizedCloudinaryUrl(p.image_url, 'thumb')}
                               alt=""
                               className="h-full w-full object-cover transition-transform group-hover:scale-105"
                             />

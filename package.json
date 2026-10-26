@@ -8,7 +8,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "node lib/__tests__/money.test.mjs && node lib/__tests__/navigate.test.mjs && node lib/__tests__/phonepe.test.mjs && node lib/__tests__/rate-limit.test.mjs && node lib/__tests__/shipping.test.mjs && node lib/__tests__/settle.test.mjs"
+    "test": "node lib/__tests__/money.test.mjs && node lib/__tests__/navigate.test.mjs && node lib/__tests__/phonepe.test.mjs && node lib/__tests__/rate-limit.test.mjs && node lib/__tests__/shipping.test.mjs && node lib/__tests__/settle.test.mjs && node lib/__tests__/cloudinary-url.test.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.0",

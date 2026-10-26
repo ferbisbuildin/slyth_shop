@@ -7,6 +7,7 @@ import { X, ShoppingBag, Trash2, CreditCard } from 'lucide-react';
 import Price from './ui/Price';
 import { taxPaise, shippingPaise } from '@/lib/shipping';
 import { useCart, useUI } from './providers';
+import { getOptimizedCloudinaryUrl } from '@/lib/cloudinary-url';
 
 export default function SlideCartDrawer() {
   const { cartDrawerOpen, closeCartDrawer } = useUI();
@@ -86,7 +87,7 @@ export default function SlideCartDrawer() {
                   <div className="flex items-center gap-3">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={item.image}
+                      src={getOptimizedCloudinaryUrl(item.image, 'thumb')}
                       alt=""
                       className="h-16 w-12 rounded-lg border border-white/5 bg-black object-cover"
                     />

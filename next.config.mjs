@@ -36,6 +36,9 @@ const nextConfig = {
   outputFileTracingRoot: process.cwd(),
 
   images: {
+    // Disable Next.js edge image proxy to prevent double-billing on Vercel and Cloudinary.
+    // Cloudinary CDN delivers pre-optimized f_auto,q_auto directly to users.
+    unoptimized: true,
     formats: ['image/avif', 'image/webp'],
     minimumCacheTTL: 31536000,
     remotePatterns: [

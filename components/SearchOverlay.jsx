@@ -7,6 +7,7 @@ import { Search, X } from 'lucide-react';
 
 import Price from './ui/Price';
 import { useUI } from './providers';
+import { getOptimizedCloudinaryUrl } from '@/lib/cloudinary-url';
 
 const POPULAR = ['hoodies', 'tees', 'drop 01', 'limited edition'];
 
@@ -178,7 +179,7 @@ export default function SearchOverlay() {
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={p.image}
+                      src={getOptimizedCloudinaryUrl(p.image, 'thumb')}
                       alt=""
                       className="h-16 w-14 shrink-0 rounded-xl border border-white/5 bg-black object-cover"
                     />

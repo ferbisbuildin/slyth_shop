@@ -56,9 +56,10 @@ export default function MultiImageUploader({
   const handleFiles = async (fileList) => {
     if (!fileList || fileList.length === 0) return;
 
-    const files = Array.from(fileList).filter((f) => f.type.startsWith('image/'));
+    const ALLOWED_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/avif']);
+    const files = Array.from(fileList).filter((f) => ALLOWED_MIME_TYPES.has(f.type));
     if (files.length === 0) {
-      setError('Please select valid image files (JPEG, PNG, WebP, AVIF).');
+      setError('Please select valid image files (JPEG, PNG, WebP, or AVIF).');
       return;
     }
 
@@ -70,8 +71,8 @@ export default function MultiImageUploader({
       const file = files[i];
       setUploadProgress(`Uploading ${i + 1} of ${files.length} to Cloudinary...`);
 
-      if (file.size > 10 * 1024 * 1024) {
-        setError(`"${file.name}" exceeds the 10MB limit and was skipped.`);
+      if (file.size > 4 * 1024 * 1024) {
+        setError(`"${file.name}" exceeds the 4MB limit (Vercel constraint) and was skipped.`);
         continue;
       }
 
@@ -226,7 +227,7 @@ export default function MultiImageUploader({
             : 'Click or drag & drop multiple images here'}
         </p>
         <p className="mt-1 text-micro text-zinc-500">
-          Upload Front, Back, Model & Detail views (JPEG, PNG, WebP, AVIF up to 10MB)
+          Upload Front, Back, Model & Detail views (JPEG, PNG, WebP, AVIF up to 4MB)
         </p>
 
         <span className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-zinc-400">

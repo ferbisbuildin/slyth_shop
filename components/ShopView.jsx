@@ -3,6 +3,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import { Filter, Star, ShoppingBag, X, ChevronLeft, ChevronRight, ChevronDown, Search, RotateCcw, SlidersHorizontal, Sparkles, Check } from 'lucide-react';
 import { formatPrice } from '@/utils/format';
+import { getOptimizedCloudinaryUrl } from '@/lib/cloudinary-url';
 
 const collectionOptions = ['All', 'Summer Collection', 'Drop 01', 'Drop 02', 'Limited Edition', 'Sale Collection'];
 const colorOptions = ['All', 'Black', 'Charcoal', 'Stone', 'Ash', 'Olive'];
@@ -487,7 +488,7 @@ export default function ShopView({
                   <div key={p.id} className="group relative overflow-hidden rounded-modal border border-white/8 bg-white/3 hover:border-red-500/40 transition hover:-translate-y-1 duration-300 flex flex-col justify-between shadow-md">
                     <Link href={`/product/${p.slug}`} prefetch={true} className="relative block w-full text-left">
                       <div className="relative aspect-[4/5] overflow-hidden">
-                        <img src={p.image} alt={p.name} className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
+                        <img src={getOptimizedCloudinaryUrl(p.image, 'card')} alt={p.name} className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
                         <div className="absolute inset-0 bg-gradient-to-t from-black via-black/25 to-transparent" />
                         <div className="absolute top-4 left-4 flex flex-wrap gap-1.5">
                           <span className="rounded-full border border-red-500/40 bg-red-500/10 px-3 py-1 text-micro uppercase tracking-widest text-red-400">

@@ -24,7 +24,7 @@ function safeNext(next) {
 /**
  * Isolated Admin Authentication Action.
  *
- * Dedicated to the Slith Staff Portal.
+ * Dedicated to the Slyth Staff Portal.
  * 1. Hard rate limit: max 5 attempts per 15 minutes per IP to eliminate brute force attacks.
  * 2. Authenticates credentials against Supabase Auth.
  * 3. Immediately checks the public.profiles table using the service role to ensure
@@ -36,7 +36,7 @@ function safeNext(next) {
 export async function adminSignIn(_prevState, formData) {
   const limit = check(await clientKey('admin-login'), { limit: 5, windowMs: 15 * 60_000 });
   if (!limit.ok) {
-    return { error: 'Too many failed login attempts. Slith Security lock active. Please wait 15 minutes.' };
+    return { error: 'Too many failed login attempts. Slyth Security lock active. Please wait 15 minutes.' };
   }
 
   const email = String(formData.get('email') ?? '').trim().toLowerCase();

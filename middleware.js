@@ -80,6 +80,10 @@ export async function middleware(request) {
     if (nextParam.startsWith('/admin') || nextParam.startsWith('%2Fadmin')) {
       const url = request.nextUrl.clone();
       url.pathname = '/admin/login';
+      url.search = '';
+      if (nextParam !== '/admin' && nextParam !== '%2Fadmin') {
+        url.searchParams.set('next', nextParam);
+      }
       return NextResponse.redirect(url);
     }
   }
@@ -104,7 +108,11 @@ export async function middleware(request) {
     if (!user) {
       const url = request.nextUrl.clone();
       url.pathname = '/admin/login';
-      url.searchParams.set('next', pathname);
+      url.search = '';
+      // Only append ?next= for specific nested admin URLs, keeping root /admin login clean
+      if (pathname !== '/admin') {
+        url.searchParams.set('next', pathname);
+      }
       return NextResponse.redirect(url);
     }
 

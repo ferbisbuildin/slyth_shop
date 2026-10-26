@@ -5,8 +5,8 @@ import { createServiceClient } from '@/lib/supabase/server';
 import AdminLoginForm from '@/components/admin/AdminLoginForm';
 
 export const metadata = {
-  title: 'Staff Portal | Slith Security',
-  description: 'Internal console authentication for Slith staff members.',
+  title: 'Staff Portal | Slyth Security',
+  description: 'Internal console authentication for Slyth staff members.',
   robots: { index: false, follow: false },
 };
 

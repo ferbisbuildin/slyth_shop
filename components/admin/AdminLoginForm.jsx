@@ -27,7 +27,7 @@ export default function AdminLoginForm() {
             Restricted Access
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-white font-sans">
-            Slith Staff Portal
+            Slyth Staff Portal
           </h1>
           <p className="text-xs text-zinc-400">
             Internal console authentication for authorized team members.
@@ -115,7 +115,7 @@ export default function AdminLoginForm() {
         {/* Security Notice Footer */}
         <div className="mt-8 pt-6 border-t border-white/5 text-center">
           <p className="text-[11px] text-zinc-400 leading-relaxed">
-            All system access and actions are logged and audited in accordance with Slith Information Security Protocol.
+            All system access and actions are logged and audited in accordance with Slyth Information Security Protocol.
           </p>
         </div>
       </div>

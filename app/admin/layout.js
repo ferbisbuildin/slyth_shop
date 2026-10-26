@@ -1,5 +1,5 @@
 export const metadata = {
-  title: 'Staff Management | Slith',
+  title: 'Staff Management | Slyth',
   robots: {
     index: false,
     follow: false,

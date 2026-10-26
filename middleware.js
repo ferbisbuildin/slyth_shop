@@ -74,6 +74,16 @@ export async function middleware(request) {
     data: { user },
   } = await supabase.auth.getUser();
 
+  // Redirect /login?next=/admin directly to isolated staff portal
+  if (pathname === '/login') {
+    const nextParam = request.nextUrl.searchParams.get('next') || '';
+    if (nextParam.startsWith('/admin') || nextParam.startsWith('%2Fadmin')) {
+      const url = request.nextUrl.clone();
+      url.pathname = '/admin/login';
+      return NextResponse.redirect(url);
+    }
+  }
+
   // Customer Account Gate
   if (pathname.startsWith('/account')) {
     if (!user) {

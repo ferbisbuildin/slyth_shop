@@ -10,7 +10,13 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function LoginPage() {
+export default async function LoginPage({ searchParams }) {
+  const params = await searchParams;
+  const next = params?.next || '';
+  if (next.startsWith('/admin') || next.startsWith('%2Fadmin')) {
+    redirect('/admin/login');
+  }
+
   // Already signed in: nothing to do here.
   const user = await getCurrentUser();
   if (user) redirect('/account');

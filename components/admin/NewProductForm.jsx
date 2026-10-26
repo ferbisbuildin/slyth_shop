@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Plus, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 
-import { createProduct } from '@/app/admin/products/actions';
+import { createProduct } from '@/app/admin/(dashboard)/products/actions';
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
 import Panel from '@/components/ui/Panel';

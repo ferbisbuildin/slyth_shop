@@ -3,7 +3,7 @@
 import { useActionState } from 'react';
 import { Check, X } from 'lucide-react';
 
-import { fulfilOrder, cancelOrder } from '@/app/admin/orders/[merchantOrderId]/actions';
+import { fulfilOrder, cancelOrder } from '@/app/admin/(dashboard)/orders/[merchantOrderId]/actions';
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
 

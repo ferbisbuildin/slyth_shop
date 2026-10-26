@@ -15,7 +15,7 @@ import {
   ShieldCheck,
   ChevronRight,
 } from 'lucide-react';
-import { signOut } from '@/app/(shop)/login/actions';
+import { adminSignOut } from '@/app/admin/login/actions';
 
 const NAV = [
   { href: '/admin', label: 'Dashboard', Icon: LayoutDashboard },
@@ -96,7 +96,7 @@ export default function AdminNavigation({ adminEmail }) {
               <ShieldCheck className="h-3.5 w-3.5 text-red-400 shrink-0" />
               <span className="truncate">{adminEmail}</span>
             </div>
-            <form action={signOut}>
+            <form action={adminSignOut}>
               <button
                 type="submit"
                 className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold uppercase tracking-wider text-zinc-400 hover:text-red-400"
@@ -168,7 +168,7 @@ export default function AdminNavigation({ adminEmail }) {
             <ExternalLink className="h-3.5 w-3.5 text-zinc-500" />
           </Link>
 
-          <form action={signOut}>
+          <form action={adminSignOut}>
             <button
               type="submit"
               className="focus-ring flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold uppercase tracking-wider text-zinc-400 hover:bg-red-500/10 hover:text-red-400 transition"

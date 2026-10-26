@@ -4,7 +4,7 @@ import { useActionState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Save, Trash2 } from 'lucide-react';
 
-import { updateProduct, deleteProduct } from '@/app/admin/products/actions';
+import { updateProduct, deleteProduct } from '@/app/admin/(dashboard)/products/actions';
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
 import Panel from '@/components/ui/Panel';

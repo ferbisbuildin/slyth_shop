@@ -3,7 +3,7 @@
 import { useActionState, useState } from 'react';
 import { Plus } from 'lucide-react';
 
-import { createCoupon } from '@/app/admin/coupons/actions';
+import { createCoupon } from '@/app/admin/(dashboard)/coupons/actions';
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
 import Panel from '@/components/ui/Panel';

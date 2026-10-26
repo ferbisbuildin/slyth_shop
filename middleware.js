@@ -2,22 +2,54 @@ import { NextResponse } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 
 /**
- * Two jobs:
+ * Root Security & Routing Middleware.
  *
- *   1. Refresh the Supabase session on every request. Access tokens are
- *      short-lived; without this the user is silently signed out mid-session.
- *   2. Redirect a browser away from /admin when it has no admin session.
- *
- * Job 2 is a *convenience*, not the security boundary. Every admin Route
- * Handler independently calls requireAdmin() (lib/admin.js), because a
- * middleware matcher is one typo away from letting a path through, and a
- * request can reach a handler by routes the matcher never sees. If you ever
- * find yourself removing a requireAdmin() call because "the middleware already
- * checks", that is the bug.
+ * Responsibilities:
+ * 1. Subdomain Isolation:
+ *    If `ADMIN_HOST` is configured (e.g., admin.slyth.shop), requests to /admin/*
+ *    on the public storefront return a 404 to hide the console's existence.
+ *    On the admin host, root requests automatically route to /admin.
+ * 2. Search Engine Blocking:
+ *    Injects `X-Robots-Tag: noindex, nofollow` on all administrative paths.
+ * 3. Session Refresh & Admin Access Gate:
+ *    Refreshes Supabase session tokens and enforces instant redirect to
+ *    the isolated /admin/login portal for unauthenticated callers.
  */
 export async function middleware(request) {
   let response = NextResponse.next({ request });
 
+  const { pathname } = request.nextUrl;
+  const host = (
+    request.headers.get('x-forwarded-host') ||
+    request.headers.get('host') ||
+    ''
+  ).toLowerCase();
+
+  const adminHost = (process.env.ADMIN_HOST || '').toLowerCase().trim();
+
+  // ─── 1. Subdomain / Host Isolation ──────────────────────────────────────────
+  if (adminHost) {
+    const isMatchingAdminHost = host === adminHost || host.startsWith(`${adminHost}:`);
+
+    // Attempting to access /admin on the public domain -> Hide with 404
+    if (!isMatchingAdminHost && pathname.startsWith('/admin')) {
+      return new NextResponse(null, { status: 404 });
+    }
+
+    // Browsing root on the admin subdomain -> Send to /admin console
+    if (isMatchingAdminHost && pathname === '/') {
+      const url = request.nextUrl.clone();
+      url.pathname = '/admin';
+      return NextResponse.redirect(url);
+    }
+  }
+
+  // ─── 2. Search Engine Bot Blocking ──────────────────────────────────────────
+  if (pathname.startsWith('/admin') || pathname.startsWith('/api/admin')) {
+    response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+  }
+
+  // ─── 3. Supabase Auth & Session Refresh ────────────────────────────────────
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
@@ -37,15 +69,12 @@ export async function middleware(request) {
     },
   );
 
-  // getUser, not getSession: this revalidates the JWT rather than trusting the
-  // cookie. It also performs the token refresh, which is why it runs on every
-  // request and not only on /admin.
+  // Authenticate token cryptographically
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const { pathname } = request.nextUrl;
-
+  // Customer Account Gate
   if (pathname.startsWith('/account')) {
     if (!user) {
       const url = request.nextUrl.clone();
@@ -55,10 +84,16 @@ export async function middleware(request) {
     }
   }
 
+  // Admin Console Gate
   if (pathname.startsWith('/admin')) {
+    // Allow the isolated staff login portal to render without redirect loop
+    if (pathname === '/admin/login') {
+      return response;
+    }
+
     if (!user) {
       const url = request.nextUrl.clone();
-      url.pathname = '/login';
+      url.pathname = '/admin/login';
       url.searchParams.set('next', pathname);
       return NextResponse.redirect(url);
     }
@@ -70,10 +105,10 @@ export async function middleware(request) {
       .maybeSingle();
 
     if (!profile?.is_admin) {
-      // Signed in but not an admin. Send them to the storefront rather than
-      // looping them through /login, which they would pass and bounce again.
+      // Signed in as non-admin customer: redirect to staff login with unauthorized notice
       const url = request.nextUrl.clone();
-      url.pathname = '/';
+      url.pathname = '/admin/login';
+      url.searchParams.set('error', 'unauthorized');
       return NextResponse.redirect(url);
     }
   }
@@ -84,9 +119,8 @@ export async function middleware(request) {
 export const config = {
   matcher: [
     /*
-     * Everything except static assets and images -- the session refresh needs to
-     * run on real page requests, and running it on every .png is waste.
+     * Run on all paths except static assets, images, and favicons
      */
-    '/((?!_next/static|_next/image|favicon.ico|images/).*)',
+    '/((?!_next/static|_next/image|favicon.ico|favicon.png|favicon.svg|apple-touch-icon.png|images/).*)',
   ],
 };

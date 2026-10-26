@@ -10,6 +10,7 @@ import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
 import Panel from '@/components/ui/Panel';
 import SectionHeading from '@/components/ui/SectionHeading';
+import ImageUploader from '@/components/admin/ImageUploader';
 
 export default function NewProductForm() {
   const router = useRouter();
@@ -58,9 +59,17 @@ export default function NewProductForm() {
           <Input label="Collection" name="collection" placeholder="Drop 01, Riders Club, Lifters Club..." defaultValue="Drop 01" required />
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div>
           <Input label="Badge" name="badge" placeholder="e.g. New Arrival, Limited Edition" />
-          <Input label="Image URL" name="imageUrl" placeholder="/images/slyth_original.png or https://..." required />
+        </div>
+
+        <div className="pt-2">
+          <ImageUploader
+            name="imageUrl"
+            label="Product Image"
+            defaultValue=""
+            required
+          />
         </div>
       </Panel>
 

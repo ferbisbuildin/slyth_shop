@@ -9,6 +9,7 @@ import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
 import Panel from '@/components/ui/Panel';
 import SectionHeading from '@/components/ui/SectionHeading';
+import ImageUploader from '@/components/admin/ImageUploader';
 
 export default function ProductForm({ product }) {
   const router = useRouter();
@@ -57,9 +58,17 @@ export default function ProductForm({ product }) {
             <Input label="Collection" name="collection" defaultValue={product.collection} required />
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div>
             <Input label="Badge" name="badge" defaultValue={product.badge ?? ''} placeholder="e.g. New Arrival" />
-            <Input label="Image URL" name="imageUrl" defaultValue={product.image_url} required />
+          </div>
+
+          <div className="pt-2">
+            <ImageUploader
+              name="imageUrl"
+              label="Product Image"
+              defaultValue={product.image_url}
+              required
+            />
           </div>
         </Panel>
 

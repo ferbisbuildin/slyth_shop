@@ -150,35 +150,31 @@ export default function HomeView({
     },
   ];
 
-  // Community Instagram Posts
-  const posts = [
+  // Official Instagram Dispatches
+  const instaPosts = [
     {
       id: 1,
-      username: '@slyth.rider',
-      likes: '1,240',
-      comments: '42',
-      image: ridersClub,
+      image: '/images/insta/1.webp',
+      link: 'https://www.instagram.com/slyth_official',
+      alt: 'Slyth Archive Post 1',
     },
     {
       id: 2,
-      username: '@iron_rebel',
-      likes: '2,510',
-      comments: '88',
-      image: liftersClub,
+      image: '/images/insta/2.webp',
+      link: 'https://www.instagram.com/slyth_official',
+      alt: 'Slyth Archive Post 2',
     },
     {
       id: 3,
-      username: '@unusual_lift',
-      likes: '980',
-      comments: '24',
-      image: rebelsClub,
+      image: '/images/insta/3.webp',
+      link: 'https://www.instagram.com/slyth_official',
+      alt: 'Slyth Archive Post 3',
     },
     {
       id: 4,
-      username: '@slyth_official',
-      likes: '4,820',
-      comments: '156',
-      image: slythOriginal,
+      image: '/images/insta/4.webp',
+      link: 'https://www.instagram.com/slyth_official',
+      alt: 'Slyth Archive Post 4',
     },
   ];
 
@@ -552,67 +548,86 @@ export default function HomeView({
         </div>
       </section>
 
-      {/* Community Instagram Grid */}
+      {/* Official Instagram Archive Grid */}
       <section id="community" className="py-24 bg-black border-t border-zinc-950">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Section Header */}
-          <div className="text-left mb-16 border-l-2 border-red-600 pl-4">
-            <span className="font-cinzel text-xs text-red-500 tracking-widest block uppercase mb-2">
-              THE
-            </span>
-            <h2 className="font-gothic text-4xl md:text-5xl text-white tracking-wide uppercase">
-              COMMUNITY
-            </h2>
-            <p className="font-sans text-sm text-zinc-400 mt-2 max-w-md">
-              Join the Slyth Army. Share your journey in silence, wear your respect forever.
-            </p>
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16 border-l-2 border-red-600 pl-4">
+            <div>
+              <span className="font-cinzel text-xs text-red-500 tracking-widest block uppercase mb-2">
+                OFFICIAL FEED
+              </span>
+              <h2 className="font-gothic text-4xl md:text-5xl text-white tracking-wide uppercase">
+                THE ARCHIVE
+              </h2>
+              <p className="font-sans text-sm text-zinc-400 mt-2 max-w-lg leading-relaxed">
+                Raw dispatches, athlete culture, and unreleased cuts from the shadows. Follow @slyth_official for real-time drop notifications.
+              </p>
+            </div>
+
+            <a
+              href="https://www.instagram.com/slyth_official"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-sm border border-zinc-800 bg-zinc-950 px-5 py-3 text-xs font-semibold font-cinzel tracking-widest text-zinc-200 hover:border-red-600 hover:text-white transition shadow-sm self-start md:self-auto shrink-0 uppercase"
+            >
+              <svg className="w-4 h-4 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+              </svg>
+              <span>Follow @slyth_official</span>
+            </a>
           </div>
 
           {/* 4 Column Social Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
-            {posts.map((post) => (
-              <div
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {instaPosts.map((post) => (
+              <a
                 key={post.id}
-                className="group relative h-[320px] rounded-lg overflow-hidden border border-zinc-900 bg-zinc-950 cursor-pointer"
+                href={post.link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group relative h-[380px] rounded-lg overflow-hidden border border-zinc-900 bg-zinc-950 cursor-pointer block transition-all duration-500 hover:border-red-900/60 hover:shadow-[0_10px_30px_rgba(239,68,68,0.15)]"
               >
                 {/* Post Image */}
                 <img
                   src={post.image}
-                  alt={post.username}
-                  className="w-full h-full object-cover object-center filter grayscale group-hover:filter-none group-hover:scale-105 transition-all duration-500"
+                  alt={post.alt}
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full h-full object-cover object-center filter grayscale contrast-110 brightness-90 group-hover:filter-none group-hover:scale-105 transition-all duration-700"
                 />
 
-                {/* Gradient overlay */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent opacity-80 group-hover:opacity-90 transition-opacity duration-300 z-10"></div>
+                {/* Subtle Gradient overlay */}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-60 group-hover:opacity-40 transition-opacity duration-300 z-10 pointer-events-none"></div>
 
-                {/* Instagram Icon (Top Right) */}
-                <div className="absolute top-4 right-4 z-20 text-zinc-400 group-hover:text-red-500 transition-colors duration-300">
-                  <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                {/* Instagram Icon Badge (Top Right) */}
+                <div className="absolute top-4 right-4 z-20 rounded-full bg-black/60 p-2 text-zinc-400 group-hover:bg-red-600 group-hover:text-white transition-all duration-300 backdrop-blur-sm shadow-md">
+                  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
                     <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
                     <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
                   </svg>
                 </div>
 
-                {/* Hover overlay stats */}
-                <div className="absolute inset-0 bg-black/80 opacity-0 group-hover:opacity-100 flex items-center justify-center gap-6 z-20 transition-all duration-300">
-                  <div className="flex items-center gap-2 text-white">
-                    <Heart className="w-5 h-5 fill-red-500 text-red-500" />
-                    <span className="font-bold text-sm">{post.likes}</span>
+                {/* Hover overlay with CTA */}
+                <div className="absolute inset-0 bg-black/75 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center gap-3 z-20 transition-all duration-300 p-4 text-center">
+                  <div className="w-10 h-10 rounded-full bg-red-600/20 border border-red-500/40 flex items-center justify-center text-red-500 shadow-[0_0_15px_rgba(239,68,68,0.3)]">
+                    <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                      <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                    </svg>
                   </div>
-                  <div className="flex items-center gap-2 text-white">
-                    <MessageCircle className="w-5 h-5 fill-white text-white" />
-                    <span className="font-bold text-sm">{post.comments}</span>
-                  </div>
-                </div>
-
-                {/* Username at bottom */}
-                <div className="absolute bottom-4 left-4 z-20 text-left">
-                  <span className="font-cinzel text-xs text-white tracking-widest block font-semibold hover:text-red-500 transition-colors duration-300">
-                    {post.username}
+                  <span className="font-cinzel text-xs tracking-widest uppercase text-white font-semibold">
+                    View on Instagram
+                  </span>
+                  <span className="text-[11px] text-zinc-400 font-mono">
+                    @slyth_official
                   </span>
                 </div>
-              </div>
+              </a>
             ))}
           </div>
         </div>

@@ -48,7 +48,16 @@ export default function ProductCard({
             decoding="async"
             className="h-full w-full object-cover transition duration-700 group-hover:scale-105 object-center"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent" />
+          {product.images && product.images.length > 1 && (
+            <img
+              src={product.images[1]}
+              alt={`${product.name} alternate view`}
+              loading="lazy"
+              decoding="async"
+              className="absolute inset-0 h-full w-full object-cover transition-opacity duration-500 opacity-0 group-hover:opacity-100 object-center pointer-events-none"
+            />
+          )}
+          <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent pointer-events-none" />
           <div className="absolute top-4 left-4 flex flex-wrap gap-1.5">
             <span className="rounded-full border border-red-500/40 bg-red-500/10 px-3 py-1 text-micro uppercase tracking-widest text-red-400">
               {product.badge}

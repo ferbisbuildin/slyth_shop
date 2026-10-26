@@ -9,7 +9,7 @@ import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
 import Panel from '@/components/ui/Panel';
 import SectionHeading from '@/components/ui/SectionHeading';
-import ImageUploader from '@/components/admin/ImageUploader';
+import MultiImageUploader from '@/components/admin/MultiImageUploader';
 
 export default function ProductForm({ product }) {
   const router = useRouter();
@@ -63,9 +63,10 @@ export default function ProductForm({ product }) {
           </div>
 
           <div className="pt-2">
-            <ImageUploader
+            <MultiImageUploader
               name="imageUrl"
-              label="Product Image"
+              label="Product Images Gallery"
+              defaultImages={product.images}
               defaultValue={product.image_url}
               required
             />

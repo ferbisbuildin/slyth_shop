@@ -11,8 +11,7 @@ export const metadata = {
  * The admin shell.
  *
  * requireAdmin() here is the authorization boundary. The middleware redirects
- * browsers as a convenience, but every route and handler re-checks, because a
- * matcher is one typo away from letting a path through.
+ * browsers as a convenience, but every route and handler re-checks.
  */
 export default async function AdminLayout({ children }) {
   let admin;
@@ -24,11 +23,13 @@ export default async function AdminLayout({ children }) {
   }
 
   return (
-    <div className="min-h-screen bg-canvas text-zinc-100 pb-16 lg:pb-0">
+    <div className="min-h-screen bg-[#070709] text-zinc-100 flex flex-col">
+      {/* Navigation (Fixed Left Sidebar on Desktop, Top & Bottom bars on Mobile) */}
       <AdminNavigation adminEmail={admin.email} />
 
-      <div className="mx-auto flex max-w-7xl gap-8 px-4 py-6 sm:px-6 lg:px-8">
-        <main id="main" className="min-w-0 flex-1">
+      {/* Main Content Area offset by the fixed sidebar */}
+      <div className="flex-1 min-w-0 lg:pl-64 flex flex-col">
+        <main id="main" className="flex-1 p-4 sm:p-6 lg:p-10 max-w-7xl w-full mx-auto pb-24 lg:pb-12">
           {children}
         </main>
       </div>

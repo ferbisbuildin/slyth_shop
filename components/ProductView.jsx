@@ -1,7 +1,7 @@
 'use client';
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import Link from 'next/link';
-import { Heart, Star, ExternalLink, Truck, ShieldCheck, ChevronDown, ShoppingBag, Eye, Sparkles, Scale, Check } from 'lucide-react';
+import { Heart, Star, ExternalLink, Truck, ShieldCheck, ChevronDown, ChevronLeft, ChevronRight, ShoppingBag, Eye, Sparkles, Scale, Check } from 'lucide-react';
 import { formatPrice } from '@/utils/format';
 import { FREE_SHIPPING_THRESHOLD_PAISE, SHIPPING_FEE_PAISE } from '@/lib/shipping';
 
@@ -40,11 +40,23 @@ export default function ProductView({
   }, [product, variantBySize]);
 
   const [selectedSize, setSelectedSize] = useState(defaultSize);
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [qty, setQty] = useState(1);
   const [copied, setCopied] = useState(false);
   const [showSizeGuide, setShowSizeGuide] = useState(false);
   const [addError, setAddError] = useState('');
   const sizeSelectorRef = useRef(null);
+
+  const gallery = useMemo(() => {
+    if (Array.isArray(product?.images) && product.images.length > 0) {
+      return product.images;
+    }
+    return product?.image ? [product.image] : [];
+  }, [product]);
+
+  useEffect(() => {
+    setActiveImageIndex(0);
+  }, [product?.id]);
 
   useEffect(() => {
     if (defaultSize && !selectedSize) {
@@ -183,37 +195,88 @@ export default function ProductView({
       </div>
 
       <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
-        {/* Left Gallery Panel.
-
-            The thumbnail strip was `[product.image, product.image,
-            product.image]` -- the same photo three times, so clicking a
-            thumbnail appeared broken. The catalog stores one image per
-            product, so one image is shown. Restore the strip when products
-            carry a real image array. */}
+        {/* Left Gallery Panel with Multi-Image Support */}
         <div className="space-y-4">
-          <div className="relative overflow-hidden rounded-modal border border-white/8 bg-black aspect-[4/5] flex items-center justify-center group">
+          <div className="relative overflow-hidden rounded-modal border border-white/8 bg-black aspect-[4/5] flex items-center justify-center group shadow-2xl">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={product.image}
+              src={gallery[activeImageIndex] || gallery[0] || product.image}
               alt={product.name}
               fetchPriority="high"
               decoding="async"
-              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110 object-center"
+              className="h-full w-full object-cover transition-all duration-500 object-center"
             />
             {product.badge && (
-              <div className="absolute top-4 left-4 flex gap-2">
+              <div className="absolute top-4 left-4 flex gap-2 z-10">
                 <span className="rounded-full border border-red-500/40 bg-red-500/10 px-3 py-1 text-micro uppercase tracking-widest text-red-400">
                   {product.badge}
                 </span>
               </div>
             )}
             {soldOut && (
-              <div className="absolute inset-0 flex items-center justify-center bg-black/70">
+              <div className="absolute inset-0 flex items-center justify-center bg-black/70 z-10">
                 <span className="rounded-full border border-white/20 px-5 py-2 text-xs font-bold uppercase tracking-[0.3em] text-white">
                   Sold Out
                 </span>
               </div>
             )}
+
+            {/* Gallery Navigation Arrows (when multiple images are available) */}
+            {gallery.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  aria-label="Previous image"
+                  onClick={() =>
+                    setActiveImageIndex((prev) => (prev > 0 ? prev - 1 : gallery.length - 1))
+                  }
+                  className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full border border-white/10 bg-black/60 p-2 text-white/80 opacity-0 group-hover:opacity-100 hover:bg-black/90 hover:text-white transition-all duration-300 z-10 focus:opacity-100"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Next image"
+                  onClick={() =>
+                    setActiveImageIndex((prev) => (prev < gallery.length - 1 ? prev + 1 : 0))
+                  }
+                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full border border-white/10 bg-black/60 p-2 text-white/80 opacity-0 group-hover:opacity-100 hover:bg-black/90 hover:text-white transition-all duration-300 z-10 focus:opacity-100"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </>
+            )}
           </div>
+
+          {/* Interactive Thumbnails Carousel Strip */}
+          {gallery.length > 1 && (
+            <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-thin">
+              {gallery.map((imgUrl, idx) => (
+                <button
+                  key={`${imgUrl}-${idx}`}
+                  type="button"
+                  onClick={() => setActiveImageIndex(idx)}
+                  className={`relative h-20 w-16 shrink-0 overflow-hidden rounded-lg border transition-all duration-200 ${
+                    activeImageIndex === idx
+                      ? 'border-red-500 shadow-[0_0_12px_rgba(239,68,68,0.5)] scale-105'
+                      : 'border-white/10 opacity-60 hover:opacity-100 hover:border-white/30'
+                  }`}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={imgUrl}
+                    alt={`${product.name} view ${idx + 1}`}
+                    className="h-full w-full object-cover"
+                  />
+                  {idx === 0 && (
+                    <span className="absolute bottom-0 inset-x-0 bg-red-600/90 text-[8px] font-bold uppercase tracking-wider text-white text-center py-0.5">
+                      Front
+                    </span>
+                  )}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Right Info Details Panel */}

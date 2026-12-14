@@ -1,0 +1,46 @@
+<!-- Subject: Your Slyth sign-in link -->
+<!DOCTYPE html>
+<html>
+<body style="margin:0;padding:0;background:#050507;font-family:Helvetica,Arial,sans-serif;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#050507;padding:40px 16px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#0c0c10;border:1px solid #1f1f25;border-radius:16px;">
+          <tr>
+            <td style="padding:36px 32px 8px;text-align:center;">
+              <div style="font-size:28px;letter-spacing:8px;font-weight:700;color:#ffffff;">SLYTH</div>
+              <div style="width:40px;height:2px;background:#dc2626;margin:14px auto 0;"></div>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:24px 32px 8px;text-align:center;">
+              <h1 style="margin:0 0 12px;font-size:20px;letter-spacing:2px;text-transform:uppercase;color:#ffffff;">Sign in to Slyth</h1>
+              <p style="margin:0;font-size:14px;line-height:22px;color:#a1a1aa;">
+                Tap below to sign in. This link works once and expires shortly.
+              </p>
+            </td>
+          </tr>
+          <tr>
+            <td align="center" style="padding:28px 32px;">
+              <a href="{{ .ConfirmationURL }}"
+                 style="display:inline-block;background:#dc2626;color:#ffffff;text-decoration:none;font-size:13px;font-weight:700;letter-spacing:3px;text-transform:uppercase;padding:14px 32px;border-radius:999px;">
+                Sign In
+              </a>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:0 32px 32px;text-align:center;">
+              <p style="margin:0;font-size:12px;line-height:18px;color:#71717a;">
+                Didn't request this? You can ignore this email.<br>
+                Button not working? Copy this link into your browser:<br>
+                <a href="{{ .ConfirmationURL }}" style="color:#ef4444;word-break:break-all;">{{ .ConfirmationURL }}</a>
+              </p>
+            </td>
+          </tr>
+        </table>
+        <p style="margin:20px 0 0;font-size:11px;color:#52525b;">© Slyth · Built in silence.</p>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

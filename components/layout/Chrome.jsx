@@ -12,9 +12,9 @@ import { SiteProvider } from '@/components/providers/SiteProvider';
  * The persistent shell: navbar, footer, and overlays.
  * Includes initial page load and route navigation loader.
  */
-export default function Chrome({ children, banner, categories, shipping, content }) {
+export default function Chrome({ children, banner, categories, shipping }) {
   return (
-    <SiteProvider shipping={shipping} content={content}>
+    <SiteProvider shipping={shipping}>
     <div className="min-h-screen bg-canvas text-zinc-100 selection:bg-red-500 selection:text-white overflow-x-hidden max-w-full">
       <Navbar banner={banner} categories={categories} />
 

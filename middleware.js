@@ -135,9 +135,10 @@ export async function middleware(request) {
     },
   );
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // getClaims refreshes an expired session (writing new cookies above) and
+  // verifies the JWT locally, instead of a network round-trip on every page.
+  const { data } = await supabase.auth.getClaims();
+  const user = data?.claims?.sub ? data.claims : null;
 
   // Customer Account Gate
   if (pathname.startsWith('/account')) {

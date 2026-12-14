@@ -1,13 +1,10 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 
 import { requireAdmin } from '@/lib/admin';
 import { setSetting } from '@/lib/settings';
 import { rupeesToPaise } from '@/lib/money';
-import { CONTENT_FIELDS } from '@/lib/site-content';
-
-const MAX_TEXT = 10_000;
 
 export async function saveShipping(_prev, formData) {
   const admin = await requireAdmin();
@@ -25,24 +22,7 @@ export async function saveShipping(_prev, formData) {
     console.error('[saveShipping]', err.message);
     return { error: 'Could not save shipping settings.' };
   }
-  revalidatePath('/', 'layout');
-  return { ok: true };
-}
-
-export async function saveContent(_prev, formData) {
-  const admin = await requireAdmin();
-  const value = {};
-  for (const [key, label] of CONTENT_FIELDS) {
-    const v = String(formData.get(key) ?? '').trim();
-    if (v.length > MAX_TEXT) return { error: `${label} is too long.` };
-    if (v) value[key] = v; // blank = fall back to the default text
-  }
-  try {
-    await setSetting(admin, 'content', value);
-  } catch (err) {
-    console.error('[saveContent]', err.message);
-    return { error: 'Could not save site text.' };
-  }
+  revalidateTag('shipping');
   revalidatePath('/', 'layout');
   return { ok: true };
 }

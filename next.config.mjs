@@ -30,7 +30,7 @@ const nextConfig = {
   // when the package is absent, emits a module that throws MODULE_NOT_FOUND as
   // soon as the route file loads — before any env guard can skip the import.
   // Supabase is installed in Phase 2; until then /api/health must not 500.
-  serverExternalPackages: ['@supabase/supabase-js', '@supabase/ssr'],
+  serverExternalPackages: ['@supabase/supabase-js', '@supabase/ssr', 'nodemailer'],
   // Monorepo stray lockfile at C:\Users\varda\package-lock.json makes Next
   // infer the wrong workspace root. Pin it to this project so tracing is correct.
   outputFileTracingRoot: process.cwd(),

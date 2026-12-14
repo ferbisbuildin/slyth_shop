@@ -29,7 +29,7 @@ export const dynamic = 'force-dynamic';
 export async function POST(request) {
   // An id is unguessable, but an email is not. Throttle so this cannot be used
   // to test addresses against a known order id.
-  const limited = rateLimit(request, { name: 'order-lookup', limit: 10, windowMs: 60_000 });
+  const limited = await rateLimit(request, { name: 'order-lookup', limit: 10, windowMs: 60_000 });
   if (limited) return limited;
 
   let body;
@@ -104,6 +104,9 @@ function toTrackingView(order) {
     shippingCity: address.city ?? null,
     shippingState: address.state ?? null,
     recipientName: address.name ?? null,
+    courier: order.courier_name ?? null,
+    trackingNumber: order.tracking_number ?? null,
+    trackingUrl: order.tracking_url ?? null,
     items: (order.order_items ?? []).map((i) => ({
       name: i.name_snapshot,
       size: i.size_snapshot,

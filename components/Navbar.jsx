@@ -1,5 +1,6 @@
 'use client';
 
+import { useSite } from '@/components/providers/SiteProvider';
 import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -9,7 +10,6 @@ import CountdownTimer from './CountdownTimer';
 import Price from './ui/Price';
 import { useCart, useUI, useWishlist } from './providers';
 
-import { FREE_SHIPPING_THRESHOLD_PAISE } from '@/lib/shipping';
 
 const logoImg = '/images/logo.webp';
 
@@ -33,6 +33,7 @@ const DESKTOP_LINKS = [
 ];
 
 export default function Navbar({ banner, categories = [] }) {
+  const { shipping: shippingRates } = useSite();
   const pathname = usePathname();
   const cart = useCart();
   const wishlist = useWishlist();
@@ -121,7 +122,7 @@ export default function Navbar({ banner, categories = [] }) {
             </Link>
             <CountdownTimer targetDate={banner?.targetDate || '2026-12-31T23:59:59'} />
             <span className="hidden md:inline font-semibold text-zinc-300">
-              · {banner?.highlight || <>Free Shipping Over <Price paise={FREE_SHIPPING_THRESHOLD_PAISE} /></>}
+              · {banner?.highlight || <>Free Shipping Over <Price paise={shippingRates.thresholdPaise} /></>}
             </span>
             <button
               type="button"

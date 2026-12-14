@@ -1,4 +1,6 @@
 'use client';
+import { useSite } from '@/components/providers/SiteProvider';
+import { paragraphs, parseHeroSlides } from '@/lib/site-content';
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { ChevronRight, ArrowDown, Plus, Heart, MessageCircle, Star, ChevronLeft, Droplets, Skull, RefreshCw, Shield } from 'lucide-react';
@@ -30,6 +32,7 @@ export default function HomeView({
   onToggleWishlist,
   onOpenBundleBuilder,
 }) {
+  const { content } = useSite();
   const categoryHref = (targetCat) => {
     if (!Array.isArray(categories) || categories.length === 0) return '/shop';
     const exists = categories.some((c) => c.toLowerCase() === targetCat.toLowerCase());
@@ -37,7 +40,7 @@ export default function HomeView({
   };
 
   // Slides data
-  const slides = [
+  const baseSlides = [
     {
       id: 0,
       badge: "SLYTH ORIGINAL",
@@ -75,6 +78,9 @@ export default function HomeView({
       align: "right"
     }
   ];
+  // Slide text is admin-editable (Settings → Home hero slides); images stay.
+  const heroText = parseHeroSlides(content.heroSlides);
+  const slides = baseSlides.map((sl, i) => ({ ...sl, ...(heroText[i] ?? {}) }));
 
   // Hero slide state
   const [activeSlide, setActiveSlide] = useState(0);
@@ -209,32 +215,14 @@ export default function HomeView({
     },
   ];
 
-  // Testimonials Review definitions
-  const testimonials = [
-    {
-      id: 1,
-      name: 'HIMANSHU',
-      rating: 5,
-      avatar: userAvatar,
-      text: "The quality of these t-shirts is insane. Built to last through the toughest workouts. The fit accentuates the shoulders and chest perfectly, and the gothic designs are unmatched.",
-    },
-    {
-      id: 2,
-      name: 'ARJUN K.',
-      rating: 5,
-      avatar: userAvatar,
-      text: "Excellent gear for riders. The fabric keeps the wind off, and the prints haven't faded or cracked even after dozens of washes. Slyth is my absolute go-to brand now.",
-    },
-    {
-      id: 3,
-      name: 'MARCUS R.',
-      rating: 5,
-      avatar: userAvatar,
-      text: "Uncompromising fit and premium thick-cotton texture. It feels heavy, sturdy, and raw. Truly designed for those who grind in silence. I highly recommend it.",
-    },
-  ];
+  // Admin-editable (Settings → Home testimonials).
+  const testimonials = paragraphs(content.testimonials).map((p, i) => {
+    const [name, ...rest] = p.split('|');
+    return { id: i, name: name.trim(), rating: 5, avatar: userAvatar, text: rest.join('|').trim() };
+  }).filter((t) => t.name && t.text);
 
-  const [curr, setCurr] = useState(0);
+  const [currRaw, setCurr] = useState(0);
+  const curr = Math.min(currRaw, Math.max(0, testimonials.length - 1));
 
   const prev = () => setCurr((current) => (current === 0 ? testimonials.length - 1 : current - 1));
   const next = () => setCurr((current) => (current === testimonials.length - 1 ? 0 : current + 1));
@@ -425,7 +413,7 @@ export default function HomeView({
               THE UNUSUALS
             </h2>
             <p className="font-sans text-sm text-zinc-400 mt-2 max-w-md">
-              Uncompromising premium apparel designed for those who carve their own path.
+              {content.homeUnusualsIntro}
             </p>
           </div>
 
@@ -507,7 +495,7 @@ export default function HomeView({
               MINDSET
             </h2>
             <p className="font-sans text-sm text-zinc-400 mt-2 ml-auto max-w-md">
-              The values that drive us to push past limits and live as the unusuals.
+              {content.homeMindsetIntro}
             </p>
           </div>
 
@@ -568,7 +556,7 @@ export default function HomeView({
                 THE ARCHIVE
               </h2>
               <p className="font-sans text-sm text-zinc-400 mt-2 max-w-lg leading-relaxed">
-                Raw dispatches, athlete culture, and unreleased cuts from the shadows. Follow @slyth.shop for real-time drop notifications.
+                {content.homeArchiveIntro}
               </p>
             </div>
 
@@ -665,12 +653,9 @@ export default function HomeView({
                 SLYTH?
               </h2>
               <div className="space-y-4 font-sans text-sm text-zinc-400 mb-8 max-w-lg leading-relaxed">
-                <p>
-                  SLYTH isn’t just activewear. It’s a declaration of war on your limits. Built for those who find peace in the pain of the iron game, SLYTH blends high-performance fabrics with a dark, unapologetic aesthetic.
-                </p>
-                <p>
-                  Our gear is engineered to handle your heaviest sessions while delivering a dark, unapologetic aesthetic that commands respect the second you step onto the gym floor.
-                </p>
+                {paragraphs(content.homeWhySlyth).map((p, i) => (
+                  <p key={i}>{p}</p>
+                ))}
               </div>
 
               {/* Benefits List */}
@@ -713,6 +698,7 @@ export default function HomeView({
       </section>
 
       {/* Testimonials Review Slider */}
+      {testimonials.length > 0 && (
       <section className="py-24 bg-black border-t border-zinc-950 relative overflow-hidden">
         {/* Background Decorative Accent */}
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 select-none pointer-events-none opacity-5 font-gothic text-[25vw] text-zinc-400 leading-none">
@@ -805,6 +791,7 @@ export default function HomeView({
           </div>
         </div>
       </section>
+      )}
     </div>
   );
 }

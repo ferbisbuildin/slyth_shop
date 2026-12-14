@@ -43,6 +43,25 @@ export async function createCoupon(_prev, formData) {
   }
 
   const minOrderPaise = minOrder ? rupeesToPaise(Number(minOrder)) : 0;
+
+  // Optional limits: blank = unlimited.
+  const optInt = (name) => {
+    const raw = String(formData.get(name) ?? '').trim();
+    if (!raw) return null;
+    const v = Number(raw);
+    return Number.isInteger(v) && v > 0 ? v : NaN;
+  };
+  const maxUses = optInt('maxUses');
+  const maxUsesPerEmail = optInt('maxUsesPerEmail');
+  if (Number.isNaN(maxUses) || Number.isNaN(maxUsesPerEmail)) {
+    return { error: 'Usage limits must be whole numbers above 0, or left blank.' };
+  }
+  const expiresRaw = String(formData.get('expiresAt') ?? '').trim();
+  // datetime-local has no zone; the admin means India time.
+  const expiresAt = expiresRaw ? new Date(`${expiresRaw}:00+05:30`) : null;
+  if (expiresAt && (Number.isNaN(expiresAt.getTime()) || expiresAt <= new Date())) {
+    return { error: 'Expiry must be a future date.' };
+  }
   if (!Number.isInteger(minOrderPaise) || minOrderPaise < 0) {
     return { error: 'Minimum order must be a number.' };
   }
@@ -53,6 +72,9 @@ export async function createCoupon(_prev, formData) {
     type,
     value,
     min_order_paise: minOrderPaise,
+    max_uses: maxUses,
+    max_uses_per_email: maxUsesPerEmail,
+    expires_at: expiresAt ? expiresAt.toISOString() : null,
     active: true,
   });
 
@@ -65,7 +87,7 @@ export async function createCoupon(_prev, formData) {
   await audit(admin, 'coupon.create', {
     targetType: 'coupon',
     targetId: code,
-    detail: { type, value, min_order_paise: minOrderPaise },
+    detail: { type, value, min_order_paise: minOrderPaise, max_uses: maxUses, max_uses_per_email: maxUsesPerEmail, expires_at: expiresAt },
   });
 
   revalidatePath('/admin/coupons');

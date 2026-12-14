@@ -14,6 +14,8 @@ import {
   ExternalLink,
   ShieldCheck,
   ChevronRight,
+  Settings,
+  Inbox,
 } from 'lucide-react';
 import { adminSignOut } from '@/app/admin/login/actions';
 
@@ -22,6 +24,8 @@ const NAV = [
   { href: '/admin/orders', label: 'Orders', Icon: ShoppingBag },
   { href: '/admin/products', label: 'Products', Icon: Package },
   { href: '/admin/coupons', label: 'Coupons', Icon: Ticket },
+  { href: '/admin/messages', label: 'Messages', Icon: Inbox },
+  { href: '/admin/settings', label: 'Settings', Icon: Settings },
 ];
 
 export default function AdminNavigation({ adminEmail }) {

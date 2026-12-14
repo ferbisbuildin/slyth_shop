@@ -309,6 +309,28 @@ function OrderRow({ order, onReorderItems, onNavigate }) {
         ))}
       </div>
 
+      {order.trackingNumber && (
+        <div className="rounded-xl border border-red-500/20 bg-red-500/5 p-3 text-xs text-zinc-300 space-y-1">
+          <p>
+            <span className="text-zinc-500">Shipped via </span>
+            <strong className="text-white">{order.courier}</strong>
+          </p>
+          <p>
+            <span className="text-zinc-500">Tracking no. </span>
+            <span className="font-mono text-white break-all select-all">{order.trackingNumber}</span>
+          </p>
+          {order.trackingUrl && (
+            <a
+              href={order.trackingUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-block pt-1 font-semibold uppercase tracking-wider text-red-400 hover:text-white"
+            >
+              Track on courier site →
+            </a>
+          )}
+        </div>
+      )}
       <div className="flex flex-wrap gap-2 pt-1">
         <button
           type="button"

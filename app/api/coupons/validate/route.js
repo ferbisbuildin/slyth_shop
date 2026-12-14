@@ -23,7 +23,7 @@ export const dynamic = 'force-dynamic';
 export async function POST(request) {
   // Each call is a DB lookup; a coupon field firing per keystroke, or an
   // attacker guessing codes, should not become unbounded queries.
-  const limited = rateLimit(request, { name: 'coupon', limit: 20, windowMs: 60_000 });
+  const limited = await rateLimit(request, { name: 'coupon', limit: 20, windowMs: 60_000 });
   if (limited) return limited;
 
   let body;
@@ -46,7 +46,7 @@ export async function POST(request) {
   const supabase = createServiceClient();
   const { data: coupon, error } = await supabase
     .from('coupons')
-    .select('code, type, value, min_order_paise, active, expires_at')
+    .select('code, type, value, min_order_paise, active, expires_at, max_uses')
     .eq('code', code)
     .maybeSingle();
 
@@ -59,6 +59,17 @@ export async function POST(request) {
   }
   if (coupon.expires_at && new Date(coupon.expires_at) <= new Date()) {
     return NextResponse.json({ valid: false, error: 'That coupon has expired.' });
+  }
+  // Total-use cap (per-email caps are enforced when the order is placed).
+  if (coupon.max_uses != null) {
+    const { count } = await supabase
+      .from('orders')
+      .select('id', { count: 'exact', head: true })
+      .eq('coupon_code', coupon.code)
+      .not('status', 'in', '(FAILED,EXPIRED,CANCELLED)');
+    if ((count ?? 0) >= coupon.max_uses) {
+      return NextResponse.json({ valid: false, error: 'This coupon has been fully redeemed.' });
+    }
   }
   if (subtotalPaise < Number(coupon.min_order_paise)) {
     const min = formatPaise(Number(coupon.min_order_paise));

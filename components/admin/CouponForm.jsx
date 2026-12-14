@@ -58,6 +58,13 @@ export default function CouponForm() {
           placeholder="0"
         />
 
+        <div className="grid grid-cols-2 gap-3">
+          <Input label="Total uses" name="maxUses" type="number" min="1" step="1" placeholder="Unlimited" />
+          <Input label="Uses per customer" name="maxUsesPerEmail" type="number" min="1" step="1" placeholder="Unlimited" />
+        </div>
+
+        <Input label="Expires (optional)" name="expiresAt" type="datetime-local" />
+
         {state?.error && (
           <p role="alert" className="text-micro text-red-400">
             {state.error}

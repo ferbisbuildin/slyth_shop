@@ -1,43 +1,36 @@
 'use client';
-import React, { useState } from 'react';
-import { MessageCircle, Mail, Phone, HelpCircle, Check, ShieldCheck } from 'lucide-react';
+import { useState } from 'react';
+import { MessageCircle, Mail, Phone, ShieldCheck } from 'lucide-react';
+import { useSite } from '@/components/providers/SiteProvider';
+import { phoneDigits } from '@/lib/site-content';
 
 export default function SupportView() {
-  // Contact Form state
-  const [contactName, setContactName] = useState('');
-  const [contactEmail, setContactEmail] = useState('');
-  const [contactMsg, setContactMsg] = useState('');
-  const [contactSubmitted, setContactSubmitted] = useState(false);
+  const { content } = useSite();
+  const digits = phoneDigits(content.contactPhone);
+  const [status, setStatus] = useState('idle'); // idle | sending | sent | error
+  const [error, setError] = useState('');
 
-  // Tickets state
-  const [tickets, setTickets] = useState([]);
-  const [ticketSubject, setTicketSubject] = useState('');
-  const [ticketMsg, setTicketMsg] = useState('');
-  const [ticketSuccess, setTicketSuccess] = useState(false);
-
-  const handleContactSubmit = (e) => {
+  // Saved server-side to support_messages (admin → Messages) and emailed to
+  // the store if email is configured. It used to go nowhere.
+  const handleContactSubmit = async (e) => {
     e.preventDefault();
-    setContactSubmitted(true);
-    setContactName('');
-    setContactEmail('');
-    setContactMsg('');
-    setTimeout(() => setContactSubmitted(false), 5000);
-  };
-
-  const handleCreateTicket = (e) => {
-    e.preventDefault();
-    if (!ticketSubject) return;
-    const newTkt = {
-      id: `TKT-${Math.floor(1000 + Math.random() * 9000)}`,
-      subject: ticketSubject,
-      status: 'Open',
-      date: 'Just now',
-    };
-    setTickets((prev) => [newTkt, ...prev]);
-    setTicketSubject('');
-    setTicketMsg('');
-    setTicketSuccess(true);
-    setTimeout(() => setTicketSuccess(false), 4000);
+    const form = e.currentTarget;
+    setStatus('sending');
+    setError('');
+    try {
+      const res = await fetch('/api/support', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(Object.fromEntries(new FormData(form))),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Could not send your message.');
+      form.reset();
+      setStatus('sent');
+    } catch (err) {
+      setError(err.message);
+      setStatus('error');
+    }
   };
 
   return (
@@ -49,136 +42,51 @@ export default function SupportView() {
         </span>
         <h2 className="font-gothic text-3xl md:text-5xl uppercase tracking-wide text-white">Support & Contact</h2>
         <p className="mt-2 text-sm text-zinc-400 max-w-xl">
-          Submit support tickets, connect via WhatsApp, or send inquiries directly to SLYTH helpdesk.
+          Message us below, or reach us directly on WhatsApp, phone or email.
         </p>
       </div>
 
       <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
-        {/* Left Side: Contact Form / Ticket creator */}
-        <div className="space-y-6">
-          <div className="rounded-panel border border-white/8 bg-white/3 p-6 sm:p-8 space-y-4">
-            <h3 className="font-cinzel text-xs uppercase tracking-[0.2em] text-white font-bold pb-2 border-b border-white/5">
-              Email Helpline Form
-            </h3>
-            {contactSubmitted ? (
-              <div className="rounded-2xl border border-green-500/25 bg-green-500/10 px-4 py-3 text-xs text-green-200">
-                Message delivered successfully! SLYTH helpdesk agents will reply within 4 hours.
-              </div>
-            ) : (
-              <form onSubmit={handleContactSubmit} className="space-y-4">
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div>
-                    <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">Your Name</label>
-                    <input
-                      type="text"
-                      required
-                      value={contactName}
-                      onChange={(e) => setContactName(e.target.value)}
-                      placeholder="Your full name"
-                      className="w-full rounded-xl border border-white/10 bg-black/45 px-3.5 py-3 text-xs sm:text-sm text-white outline-none focus:border-red-500/40"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">Email Address</label>
-                    <input
-                      type="email"
-                      required
-                      value={contactEmail}
-                      onChange={(e) => setContactEmail(e.target.value)}
-                      placeholder="name@email.com"
-                      className="w-full rounded-xl border border-white/10 bg-black/45 px-3.5 py-3 text-xs sm:text-sm text-white outline-none focus:border-red-500/40"
-                    />
-                  </div>
-                </div>
-                <div>
-                  <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">Message Description</label>
-                  <textarea
-                    rows={5}
-                    required
-                    value={contactMsg}
-                    onChange={(e) => setContactMsg(e.target.value)}
-                    placeholder="Enter details about shipping discrepancies, custom drops or general help..."
-                    className="w-full rounded-xl border border-white/10 bg-black/45 px-3.5 py-3 text-xs sm:text-sm text-white outline-none focus:border-red-500/40 resize-none"
-                  />
-                </div>
-                <button
-                  type="submit"
-                  className="rounded-full bg-red-600 px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.2em] text-white hover:bg-red-500"
-                >
-                  Send Inquiry
-                </button>
-              </form>
-            )}
-          </div>
-
-          {/* Ticket System */}
-          <div className="rounded-panel border border-white/8 bg-white/3 p-6 sm:p-8 space-y-4">
-            <h3 className="font-cinzel text-xs uppercase tracking-[0.2em] text-white font-bold pb-2 border-b border-white/5">
-              Submit Helpdesk Support Ticket
-            </h3>
-            {ticketSuccess ? (
-              <div className="rounded-2xl border border-green-500/25 bg-green-500/10 px-4 py-3 text-xs text-green-200">
-                Ticket filed successfully. Check details inside list below.
-              </div>
-            ) : (
-              <form onSubmit={handleCreateTicket} className="space-y-4">
-                <div>
-                  <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">Ticket Subject</label>
-                  <input
-                    type="text"
-                    required
-                    value={ticketSubject}
-                    onChange={(e) => setTicketSubject(e.target.value)}
-                    placeholder="e.g. Return of Snakeprint Tee"
-                    className="w-full rounded-xl border border-white/10 bg-black/45 px-3.5 py-3 text-xs sm:text-sm text-white outline-none focus:border-red-500/40"
-                  />
-                </div>
-                <div>
-                  <label className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">Details</label>
-                  <textarea
-                    rows={3}
-                    value={ticketMsg}
-                    onChange={(e) => setTicketMsg(e.target.value)}
-                    placeholder="Describe issue (order id, fit mismatch)..."
-                    className="w-full rounded-xl border border-white/10 bg-black/45 px-3.5 py-3 text-xs sm:text-sm text-white outline-none focus:border-red-500/40 resize-none"
-                  />
-                </div>
-                <button
-                  type="submit"
-                  className="rounded-full bg-white px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-black hover:bg-zinc-200"
-                >
-                  File Ticket
-                </button>
-              </form>
-            )}
-
-            {/* Ticket List */}
-            <div className="space-y-3 pt-4 border-t border-white/5">
-              <span className="block text-micro uppercase tracking-widest text-zinc-400 font-bold mb-1">
-                Your Support Tickets
-              </span>
-              {tickets.length === 0 ? (
-                <p className="text-xs text-zinc-400 italic bg-black/20 p-3 rounded-xl border border-white/5">
-                  No active support tickets. Submit a ticket above if you need help with an order or product.
-                </p>
-              ) : (
-                tickets.map((t) => (
-                  <div key={t.id} className="rounded-2xl border border-white/8 bg-black/45 p-4 flex justify-between items-center text-xs">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <strong className="text-white">#{t.id}</strong>
-                        <span className="text-label text-zinc-400 font-medium truncate max-w-[150px]">{t.subject}</span>
-                      </div>
-                      <span className="block text-micro text-zinc-400 mt-1">Created: {t.date}</span>
-                    </div>
-                    <span className="rounded bg-yellow-500/10 border border-yellow-500/20 px-2 py-0.5 text-micro uppercase tracking-wider text-yellow-300">
-                      {t.status}
-                    </span>
-                  </div>
-                ))
-              )}
+        <div className="rounded-panel border border-white/8 bg-white/3 p-6 sm:p-8 space-y-4 h-fit">
+          <h3 className="font-cinzel text-xs uppercase tracking-[0.2em] text-white font-bold pb-2 border-b border-white/5">
+            Send Us a Message
+          </h3>
+          {status === 'sent' ? (
+            <div role="status" className="rounded-2xl border border-green-500/25 bg-green-500/10 px-4 py-3 text-xs text-green-200">
+              Message received. We will reply to your email soon.
             </div>
-          </div>
+          ) : (
+            <form onSubmit={handleContactSubmit} className="space-y-4">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="support-name" className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">Your Name</label>
+                  <input id="support-name" name="name" type="text" required maxLength={80} placeholder="Your full name" className="w-full rounded-xl border border-white/10 bg-black/45 px-3.5 py-3 text-xs sm:text-sm text-white outline-none focus:border-red-500/40" />
+                </div>
+                <div>
+                  <label htmlFor="support-email" className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">Email Address</label>
+                  <input id="support-email" name="email" type="email" required maxLength={200} placeholder="name@email.com" className="w-full rounded-xl border border-white/10 bg-black/45 px-3.5 py-3 text-xs sm:text-sm text-white outline-none focus:border-red-500/40" />
+                </div>
+              </div>
+              <div>
+                <label htmlFor="support-order" className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">Order Reference (optional)</label>
+                <input id="support-order" name="orderRef" type="text" maxLength={63} placeholder="SLYTH_..." className="w-full rounded-xl border border-white/10 bg-black/45 px-3.5 py-3 text-xs sm:text-sm text-white outline-none focus:border-red-500/40" />
+              </div>
+              <div>
+                <label htmlFor="support-message" className="block text-label uppercase tracking-wider text-zinc-400 mb-1 font-semibold">Message</label>
+                <textarea id="support-message" name="message" rows={5} required maxLength={2000} placeholder="Returns, exchanges, sizing, delivery questions..." className="w-full rounded-xl border border-white/10 bg-black/45 px-3.5 py-3 text-xs sm:text-sm text-white outline-none focus:border-red-500/40 resize-none" />
+              </div>
+              {status === 'error' && (
+                <p role="alert" className="text-xs text-red-400">{error}</p>
+              )}
+              <button
+                type="submit"
+                disabled={status === 'sending'}
+                className="rounded-full bg-red-600 px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.2em] text-white hover:bg-red-500 disabled:opacity-50"
+              >
+                {status === 'sending' ? 'Sending…' : 'Send Message'}
+              </button>
+            </form>
+          )}
         </div>
 
         {/* Right side helper info column */}
@@ -190,7 +98,7 @@ export default function SupportView() {
 
             <div className="space-y-4">
               <a
-                href="https://wa.me/918439252717"
+                href={`https://wa.me/${digits}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="rounded-2xl border border-white/5 bg-black/45 p-4 flex gap-3 items-center hover:border-red-500/40 transition text-left block w-full focus-ring"
@@ -200,12 +108,12 @@ export default function SupportView() {
                 </div>
                 <div>
                   <h4 className="text-xs font-bold text-white uppercase tracking-wide">WhatsApp Support</h4>
-                  <p className="text-label text-zinc-400 mt-0.5">+91 84392 52717 (Instant response)</p>
+                  <p className="text-label text-zinc-400 mt-0.5">{content.contactPhone}</p>
                 </div>
               </a>
 
               <a
-                href="tel:+918439252717"
+                href={`tel:+${digits}`}
                 className="rounded-2xl border border-white/5 bg-black/45 p-4 flex gap-3 items-center hover:border-red-500/40 transition text-left block w-full focus-ring"
               >
                 <div className="h-10 w-10 rounded-full bg-blue-500/10 text-blue-400 flex items-center justify-center shrink-0">
@@ -213,12 +121,12 @@ export default function SupportView() {
                 </div>
                 <div>
                   <h4 className="text-xs font-bold text-white uppercase tracking-wide">Phone Helpline</h4>
-                  <p className="text-label text-zinc-400 mt-0.5">+91 84392 52717 (Tap to call)</p>
+                  <p className="text-label text-zinc-400 mt-0.5">{content.contactPhone}</p>
                 </div>
               </a>
 
               <a
-                href="mailto:slyth2024@gmail.com"
+                href={`mailto:${content.contactEmail}`}
                 className="rounded-2xl border border-white/5 bg-black/45 p-4 flex gap-3 items-center hover:border-red-500/40 transition text-left block w-full focus-ring"
               >
                 <div className="h-10 w-10 rounded-full bg-red-500/10 text-red-400 flex items-center justify-center shrink-0">
@@ -226,7 +134,7 @@ export default function SupportView() {
                 </div>
                 <div>
                   <h4 className="text-xs font-bold text-white uppercase tracking-wide">Direct Email</h4>
-                  <p className="text-label text-zinc-400 mt-0.5">slyth2024@gmail.com</p>
+                  <p className="text-label text-zinc-400 mt-0.5">{content.contactEmail}</p>
                 </div>
               </a>
             </div>
@@ -235,7 +143,7 @@ export default function SupportView() {
           <div className="rounded-modal border border-white/8 bg-white/3 p-5 flex gap-2">
             <ShieldCheck className="h-5 w-5 text-red-500 shrink-0 mt-0.5" />
             <p className="text-label text-zinc-500 leading-normal">
-              Ticket requests are processed chronologically. For rapid resolutions regarding drops or payment transactions, we recommend utilizing live WhatsApp channels.
+              Messages are answered in the order they arrive. For anything urgent about an order or payment, WhatsApp is fastest.
             </p>
           </div>
         </div>

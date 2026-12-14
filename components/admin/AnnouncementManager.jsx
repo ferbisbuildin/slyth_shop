@@ -16,7 +16,7 @@ export default function AnnouncementManager({ initialSettings }) {
     initialSettings?.targetDate ? initialSettings.targetDate.slice(0, 16) : '2026-12-31T23:59'
   );
   const [link, setLink] = useState(initialSettings?.link || '/shop?collection=Drop+01');
-  const [highlight, setHighlight] = useState(initialSettings?.highlight || 'Free Shipping Over ₹999');
+  const [highlight, setHighlight] = useState(initialSettings?.highlight || '');
   const [enabled, setEnabled] = useState(initialSettings?.enabled ?? true);
 
   return (
@@ -161,7 +161,7 @@ export default function AnnouncementManager({ initialSettings }) {
               name="highlight"
               value={highlight}
               onChange={(e) => setHighlight(e.target.value)}
-              placeholder="e.g. Free Shipping Over ₹999"
+              placeholder="Leave empty to show the free-shipping threshold automatically"
               className="focus-ring w-full rounded-xl border border-white/10 bg-black/45 px-3.5 py-2.5 text-xs text-white sm:text-sm placeholder-zinc-500"
             />
           </div>

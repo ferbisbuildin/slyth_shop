@@ -1,5 +1,6 @@
 'use client';
 
+import { useSite } from '@/components/providers/SiteProvider';
 import { useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { X, ShoppingBag, Trash2, CreditCard } from 'lucide-react';
@@ -10,6 +11,7 @@ import { useCart, useUI } from './providers';
 import { getOptimizedCloudinaryUrl } from '@/lib/cloudinary-url';
 
 export default function SlideCartDrawer() {
+  const { shipping: shippingRates } = useSite();
   const { cartDrawerOpen, closeCartDrawer } = useUI();
   const { items, count, subtotalPaise, updateQty, removeItem } = useCart();
 
@@ -17,7 +19,7 @@ export default function SlideCartDrawer() {
   // ₹49 below what the cart page and checkout showed for the same basket --
   // three surfaces, three answers. Both now come from lib/shipping.js.
   const taxesPaise = useMemo(() => taxPaise(subtotalPaise), [subtotalPaise]);
-  const shippingFeePaise = useMemo(() => shippingPaise(subtotalPaise), [subtotalPaise]);
+  const shippingFeePaise = useMemo(() => shippingPaise(subtotalPaise, shippingRates), [subtotalPaise, shippingRates]);
   const totalPaise = subtotalPaise + taxesPaise + shippingFeePaise;
 
   // Escape closes the drawer. It previously had no keyboard dismissal at all.

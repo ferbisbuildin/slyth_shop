@@ -1,6 +1,7 @@
 import Chrome from '@/components/layout/Chrome';
 import { getAnnouncementBanner } from '@/lib/announcement';
 import { getActiveCategories } from '@/lib/categories';
+import { getShippingRates, getSiteContent } from '@/lib/settings';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -13,9 +14,15 @@ export const revalidate = 0;
  * them down to Chrome, Navbar, and Footer without client-side lag.
  */
 export default async function ShopLayout({ children }) {
-  const [banner, categories] = await Promise.all([
+  const [banner, categories, shipping, content] = await Promise.all([
     getAnnouncementBanner(),
     getActiveCategories(),
+    getShippingRates(),
+    getSiteContent(),
   ]);
-  return <Chrome banner={banner} categories={categories}>{children}</Chrome>;
+  return (
+    <Chrome banner={banner} categories={categories} shipping={shipping} content={content}>
+      {children}
+    </Chrome>
+  );
 }

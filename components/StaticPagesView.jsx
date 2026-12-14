@@ -1,16 +1,19 @@
 'use client';
-import React, { useState } from 'react';
-import { ChevronRight, ShieldCheck, Mail, Info, FileText } from 'lucide-react';
+import { useState } from 'react';
+import { ChevronRight } from 'lucide-react';
+import { useSite } from '@/components/providers/SiteProvider';
+import { paragraphs, parseFaqs } from '@/lib/site-content';
 
-const faqList = [
-  { q: 'How long do limited drops take to deliver?', a: 'Standard deliveries arrive in 3-5 business days. Express couriers arrive in 1-3 business days. You can track logistics timelines inside the Order Tracking tab.' },
-  { q: 'What is your refund and return policy?', a: 'We accept unwashed, unworn merchandise with original tags intact for return or exchange within 7 days of delivery. Log your ticket inside Support -> Support Ticket.' },
-  { q: 'How should I wash my heavy activewear?', a: 'Wash inside-out in cold water. Do not tumble dry or bleach. Wash black graphics separately. Full washing details are inside the Care Instructions tab.' },
-  { q: 'When will Drop 02 restock?', a: 'SLYTH drops are manufactured in limited numbers. Once sold out, they rarely restock. Follow our Collections page for notifications on next drop events.' },
-];
+function Prose({ text }) {
+  return paragraphs(text).map((p, i) => (
+    <p key={i} className="whitespace-pre-line">{p}</p>
+  ));
+}
 
 export default function StaticPagesView({ initialTab = 'About us' }) {
   const [activeTab, setActiveTab] = useState(initialTab);
+  const { content } = useSite();
+  const faqList = parseFaqs(content.faqs);
 
   const menuItems = [
     'About us',
@@ -65,18 +68,7 @@ export default function StaticPagesView({ initialTab = 'About us' }) {
               <h3 className="font-cinzel text-base uppercase text-white font-bold tracking-widest border-b border-white/5 pb-2">
                 Our Philosophy
               </h3>
-              <p>
-                Slyth was founded on the gym floor in 2026. Designed for athletes, riders, and rebels who train in the shadows, let performance write history, and respect speak for itself.
-              </p>
-              <p>
-                We do not compromise. Our fabrics are custom sourced at 240+ GSM for tees and 380+ GSM for hoodies to supply structure, breathability, and heavy aesthetics.
-              </p>
-              <div className="rounded-2xl border border-white/8 bg-white/3 p-4 flex gap-3 mt-6">
-                <ShieldCheck className="h-5 w-5 text-red-500 shrink-0 mt-0.5" />
-                <p className="text-xs text-zinc-500">
-                  Every product drops in finite volumes. We do not participate in mass production. Rarity is integrated into every fiber of the SLYTH design uniform.
-                </p>
-              </div>
+              <Prose text={content.aboutUs} />
             </div>
           )}
 
@@ -108,9 +100,9 @@ export default function StaticPagesView({ initialTab = 'About us' }) {
               <h3 className="font-cinzel text-base uppercase text-white font-bold tracking-widest border-b border-white/5 pb-2">
                 Fitting Size Chart
               </h3>
-              <p className="text-xs text-zinc-400 leading-normal">
-                Slyth cuts feature an oversized shoulder silhouette. If you prefer a regular fit, consider scaling down one size.
-              </p>
+              <div className="text-xs text-zinc-400 leading-normal space-y-2">
+                <Prose text={content.sizeGuideIntro} />
+              </div>
               <div className="mt-4 overflow-hidden rounded-2xl border border-white/8">
                 <table className="w-full text-left text-xs sm:text-sm text-zinc-300">
                   <thead className="bg-white/5 text-zinc-300 uppercase tracking-wider text-label">
@@ -147,15 +139,7 @@ export default function StaticPagesView({ initialTab = 'About us' }) {
               <h3 className="font-cinzel text-base uppercase text-white font-bold tracking-widest border-b border-white/5 pb-2">
                 Garment Care Instructions
               </h3>
-              <p>
-                To preserve print elasticity and combed cotton grains over repeat training logs:
-              </p>
-              <ul className="list-disc list-inside space-y-2 text-xs pt-2">
-                <li><strong className="text-white">Cold Wash:</strong> Machine wash cold (30°C or below) on gentle cycles.</li>
-                <li><strong className="text-white">Inside Out:</strong> Always flip graphics inside out before wash cycles.</li>
-                <li><strong className="text-white">No Dryer:</strong> Hang dry in shade. Air drying preserves knit structures.</li>
-                <li><strong className="text-white">Iron Safeguard:</strong> Never iron directly onto screen prints or puff labels.</li>
-              </ul>
+              <Prose text={content.careInstructions} />
             </div>
           )}
 
@@ -165,12 +149,7 @@ export default function StaticPagesView({ initialTab = 'About us' }) {
               <h3 className="font-cinzel text-base uppercase text-white font-bold tracking-widest border-b border-white/5 pb-2">
                 Shipping & Logistical Details
               </h3>
-              <p>
-                We ship drop packages globally. Order processing takes 24 hours at Noida fulfillment centers.
-              </p>
-              <p>
-                Standard free shipping (orders over ₹4,000) takes 3-5 business days. Air Express couriers take 1-3 business days. Tracking details are generated immediately on shipping confirmation.
-              </p>
+              <Prose text={content.shippingPolicy} />
             </div>
           )}
 
@@ -180,12 +159,7 @@ export default function StaticPagesView({ initialTab = 'About us' }) {
               <h3 className="font-cinzel text-base uppercase text-white font-bold tracking-widest border-b border-white/5 pb-2">
                 Refunds & Exchanges Policy
               </h3>
-              <p>
-                Slyth provides a 7-day return/exchange window for drop items. Items must have tags attached, are unwashed, and are inside original pack pouches.
-              </p>
-              <p>
-                Returns are registered by submitting help tickets inside Support tab or direct WhatsApp helpline channels. Once inspected, refunds resolve to source accounts within 3 business days.
-              </p>
+              <Prose text={content.refundPolicy} />
             </div>
           )}
 
@@ -195,9 +169,7 @@ export default function StaticPagesView({ initialTab = 'About us' }) {
               <h3 className="font-cinzel text-base uppercase text-white font-bold tracking-widest border-b border-white/5 pb-2">
                 Privacy Protection Act
               </h3>
-              <p>
-                We respect your personal records. SLYTH does not distribute, rent or barter user details to advertising brokers. Personal address indices and checkout cards are stored under standard SSL encryption.
-              </p>
+              <Prose text={content.privacyPolicy} />
             </div>
           )}
 
@@ -207,9 +179,7 @@ export default function StaticPagesView({ initialTab = 'About us' }) {
               <h3 className="font-cinzel text-base uppercase text-white font-bold tracking-widest border-b border-white/5 pb-2">
                 Terms of Service
               </h3>
-              <p>
-                By placing orders on SLYTH design systems, you agree to drop limit guidelines (no automated bot checkout checkings, maximum 3 quantities of identical items per order) to guarantee fair distribution of limited runs.
-              </p>
+              <Prose text={content.termsOfService} />
             </div>
           )}
 

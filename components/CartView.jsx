@@ -1,4 +1,5 @@
 'use client';
+import { useSite } from '@/components/providers/SiteProvider';
 import React, { useState } from 'react';
 import { ShoppingBag, Minus, Plus, Trash2, Gift, Info, Check, ShieldCheck } from 'lucide-react';
 import { formatPrice } from '@/utils/format';
@@ -7,7 +8,6 @@ import {
   taxPaise,
   giftWrapPaise,
   GIFT_WRAP_PAISE,
-  FREE_SHIPPING_THRESHOLD_PAISE,
 } from '@/lib/shipping';
 import { discountPaise } from '@/lib/money';
 import { getOptimizedCloudinaryUrl } from '@/lib/cloudinary-url';
@@ -34,6 +34,7 @@ export default function CartView({
   orderNote,
   onOrderNoteChange,
 }) {
+  const { shipping: shippingRates } = useSite();
   const [couponCode, setCouponCode] = useState('');
   const [couponError, setCouponError] = useState('');
   const [couponSuccess, setCouponSuccess] = useState('');
@@ -57,8 +58,8 @@ export default function CartView({
   }, [cartSubtotal, appliedDiscount]);
 
   const shipping = React.useMemo(
-    () => shippingPaise(cartSubtotal - discountAmount),
-    [cartSubtotal, discountAmount],
+    () => shippingPaise(cartSubtotal - discountAmount, shippingRates),
+    [cartSubtotal, discountAmount, shippingRates],
   );
 
   const giftWrapFee = giftWrapPaise(giftWrap);
@@ -102,7 +103,7 @@ export default function CartView({
 
   const formatVal = (v) => formatPrice(v);
 
-  const remainingForFreeShipping = FREE_SHIPPING_THRESHOLD_PAISE - (cartSubtotal - discountAmount);
+  const remainingForFreeShipping = shippingRates.thresholdPaise - (cartSubtotal - discountAmount);
 
   return (
     <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 bg-[#050507]">

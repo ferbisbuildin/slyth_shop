@@ -76,7 +76,16 @@ export async function GET(request) {
     const { error } = await supabase.from('products').select('id').limit(1);
     if (error) throw error;
 
-    return NextResponse.json({ status: 'ok', db: 'reachable' });
+    // Release stock held by abandoned PhonePe checkouts (gateway session dies at
+    // 15 min; the RPC only touches orders older than 30). Nothing else calls it.
+    // shortcut: runs only as often as this cron (daily on Hobby); move to an
+    // hourly schedule or pg_cron if abandoned carts tie up scarce stock.
+    const { data: expired, error: expireError } = await supabase.rpc('expire_stale_orders');
+    if (expireError) console.error('[health] expire_stale_orders failed:', expireError.message);
+    // Housekeeping for the shared rate limiter's table.
+    await supabase.from('rate_limits').delete().lt('window_start', new Date(Date.now() - 86_400_000).toISOString());
+
+    return NextResponse.json({ status: 'ok', db: 'reachable', expired: expired ?? null });
   } catch (err) {
     // Log detail server-side; return a generic message. Supabase errors can
     // echo connection strings.

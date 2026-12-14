@@ -282,6 +282,26 @@ export default function TrackingView({ initialTrackingNum = '' }) {
                   {[order.shippingCity, order.shippingState].filter(Boolean).join(', ')}
                 </Detail>
               )}
+              {order.trackingNumber && (
+                <>
+                  <Detail label="Courier">{order.courier}</Detail>
+                  <Detail label="Tracking Number">
+                    <span className="font-mono break-all select-all text-white">{order.trackingNumber}</span>
+                  </Detail>
+                  {order.trackingUrl && (
+                    <Detail label="Live Tracking">
+                      <a
+                        href={order.trackingUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-semibold text-red-400 hover:text-white"
+                      >
+                        Track on courier site →
+                      </a>
+                    </Detail>
+                  )}
+                </>
+              )}
               <Detail label="Payment">
                 {order.paymentMethod === 'COD' ? 'Cash on Delivery' : 'Paid online'}
               </Detail>
@@ -296,7 +316,7 @@ export default function TrackingView({ initialTrackingNum = '' }) {
 
             <p className="flex items-start gap-2 border-t border-white/5 pt-4 text-micro text-zinc-500">
               <Truck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              This page reflects your order status. Courier scans are not shown.
+              Once shipped, copy the tracking number and follow the courier link for live updates.
             </p>
           </aside>
         )}

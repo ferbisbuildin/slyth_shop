@@ -149,7 +149,15 @@ export default async function AdminOrderDetail({ params }) {
 
         <Panel className="h-fit space-y-4 p-6">
           <SectionHeading>Actions</SectionHeading>
-          <OrderActions merchantOrderId={order.merchant_order_id} status={order.status} />
+          <OrderActions
+            merchantOrderId={order.merchant_order_id}
+            status={order.status}
+            tracking={{
+              courier: order.courier_name ?? "",
+              number: order.tracking_number ?? "",
+              url: order.tracking_url ?? "",
+            }}
+          />
         </Panel>
       </div>
     </div>

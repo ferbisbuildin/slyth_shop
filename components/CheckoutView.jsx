@@ -1,4 +1,5 @@
 'use client';
+import { useSite } from '@/components/providers/SiteProvider';
 import React, { useRef, useState } from 'react';
 import { CreditCard, Truck, Check, AlertTriangle, RefreshCw, ShoppingBag, ArrowRight } from 'lucide-react';
 import { formatPrice } from '@/utils/format';
@@ -32,6 +33,7 @@ export default function CheckoutView({
   onNavigate,
   onPlaceOrder,
 }) {
+  const { shipping: shippingRates, content } = useSite();
   // Address form states
   const [shippingName, setShippingName] = useState('');
   const [shippingEmail, setShippingEmail] = useState('');
@@ -82,8 +84,8 @@ export default function CheckoutView({
   // Same rule the server uses, from the same module. The displayed total and
   // the charged total cannot drift apart.
   const shippingFee = React.useMemo(
-    () => shippingPaise(cartSubtotal - discountAmount),
-    [cartSubtotal, discountAmount],
+    () => shippingPaise(cartSubtotal - discountAmount, shippingRates),
+    [cartSubtotal, discountAmount, shippingRates],
   );
 
   const giftWrapFee = giftWrapPaise(giftWrap);
@@ -274,7 +276,7 @@ export default function CheckoutView({
             </span>
             <h2 className="font-gothic text-3xl md:text-5xl uppercase tracking-wider text-white">Thank You For Your Order</h2>
             <p className="mt-2 text-xs text-zinc-400 max-w-md mx-auto">
-              Your order is confirmed. Save the reference below — it is how you track this order.
+              {content.orderSuccessMessage} Save the reference below — it is how you track this order.
             </p>
           </div>
 

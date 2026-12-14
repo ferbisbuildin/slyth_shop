@@ -54,7 +54,7 @@ function isValidImageBuffer(buffer) {
 
 export const POST = withAdmin(async (request, { admin }) => {
   // Cap upload rate to 30 requests per minute per IP
-  const limited = rateLimit(request, { name: 'admin-upload', limit: 30, windowMs: 60_000 });
+  const limited = await rateLimit(request, { name: 'admin-upload', limit: 30, windowMs: 60_000 });
   if (limited) return limited;
 
   try {

@@ -1,9 +1,9 @@
 'use client';
+import { useSite } from '@/components/providers/SiteProvider';
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import Link from 'next/link';
-import { Heart, Star, ExternalLink, Truck, ShieldCheck, ChevronDown, ChevronLeft, ChevronRight, ShoppingBag, Eye, Sparkles, Scale, Check } from 'lucide-react';
+import { Heart, ExternalLink, Truck, ShieldCheck, ChevronDown, ChevronLeft, ChevronRight, ShoppingBag, Eye, Sparkles, Scale, Check } from 'lucide-react';
 import { formatPrice } from '@/utils/format';
-import { FREE_SHIPPING_THRESHOLD_PAISE, SHIPPING_FEE_PAISE } from '@/lib/shipping';
 import { getOptimizedCloudinaryUrl } from '@/lib/cloudinary-url';
 
 export default function ProductView({
@@ -16,6 +16,7 @@ export default function ProductView({
   onOpenComparison,
   onOpenProduct,
 }) {
+  const { shipping: shippingRates } = useSite();
   // No `|| products[0]` fallback: rendering a different product than the URL
   // asked for is worse than rendering nothing, and if `products` were empty the
   // fallback was `undefined` and the next line threw on `product.color`.
@@ -302,18 +303,15 @@ export default function ProductView({
                 <Heart className={`h-4.5 w-4.5 ${wishlistIds.includes(product.id) ? 'fill-current' : ''}`} />
               </button>
             </div>
-            <div className="flex items-center gap-1.5 text-xs text-red-400 mt-2">
-              <Star className="h-4.5 w-4.5 fill-current" />
-              <span>{product.rating} / 5.0</span>
-              <span className="text-zinc-500 ml-1">· {product.stock}</span>
-            </div>
+            <div className="text-xs text-zinc-500 mt-2">{product.stock}</div>
           </div>
 
           {/* Pricing Row. compareAtPaise is null for a product with no sale
               price -- rendering it through formatPrice would throw (assertPaise
               rejects null) and crash the whole page, so the strike-through and
               "Save %" only appear when there is a genuine compare-at above the
-              price. */}          <div className="flex flex-wrap items-baseline gap-3 border-t border-white/5 pt-4">
+              price. */}
+          <div className="flex flex-wrap items-baseline gap-3 border-t border-white/5 pt-4">
             <span className="text-3xl font-bold text-white">{formatPrice(product.pricePaise)}</span>
             {product.compareAtPaise > product.pricePaise && (
               <>
@@ -457,7 +455,7 @@ export default function ProductView({
             <div className="flex gap-3 items-center">
               <Truck className="h-5 w-5 text-red-400 shrink-0" />
               <div className="text-xs text-zinc-400 leading-snug">
-                <span>Free delivery over {formatPrice(FREE_SHIPPING_THRESHOLD_PAISE)}</span>
+                <span>Free delivery over {formatPrice(shippingRates.thresholdPaise)}</span>
                 <span className="block text-label text-zinc-500 mt-0.5">Arriving by <strong className="text-zinc-300">{deliveryDate}</strong></span>
               </div>
             </div>
@@ -475,7 +473,7 @@ export default function ProductView({
             {[
               { title: 'Product Details', copy: product.description },
               { title: 'Fabric specifications', copy: 'Constructed from combed heavyweight cotton. Pre-shrunk loops, double stitched neck ribbing. Ideal for training or street styling.' },
-              { title: 'Shipping & Returns', copy: `Free shipping on orders above ${formatPrice(FREE_SHIPPING_THRESHOLD_PAISE)}. Flat rate ${formatPrice(SHIPPING_FEE_PAISE)} shipping fee for orders below. Hassle-free exchanges.` },
+              { title: 'Shipping & Returns', copy: `Free shipping on orders above ${formatPrice(shippingRates.thresholdPaise)}. Flat rate ${formatPrice(shippingRates.feePaise)} shipping fee for orders below. Hassle-free exchanges.` },
             ].map((sec) => (
               <details key={sec.title} className="group rounded-2xl border border-white/8 bg-black/45 p-4">
                 <summary className="flex cursor-pointer list-none items-center justify-between text-xs font-semibold uppercase tracking-wider text-white">

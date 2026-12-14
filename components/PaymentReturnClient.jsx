@@ -8,6 +8,7 @@ import { Check, AlertTriangle, RefreshCw } from 'lucide-react';
 import { formatPrice } from '@/utils/format';
 
 import { useCart } from './providers';
+import { useSite } from './providers/SiteProvider';
 
 /**
  * The outcome screen after PhonePe.
@@ -29,6 +30,7 @@ export default function PaymentReturnClient({
   pending,
   reason,
 }) {
+  const { content } = useSite();
   const cart = useCart();
   const router = useRouter();
   const [polls, setPolls] = useState(0);
@@ -72,7 +74,7 @@ export default function PaymentReturnClient({
               Thank You For Your Order
             </h1>
             <p className="mt-2 text-xs text-zinc-400">
-              Your payment is confirmed and your order is being prepared. Save the reference below — it is how you track this order.
+              {content.orderSuccessMessage} Save the reference below — it is how you track this order.
             </p>
           </div>
 

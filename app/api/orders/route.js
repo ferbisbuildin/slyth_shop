@@ -9,6 +9,7 @@ import { createServiceClient } from '@/lib/supabase/server';
 import { createPayment } from '@/lib/phonepe/client';
 import { absoluteUrl } from '@/lib/site-url';
 import { isChargeable } from '@/lib/money';
+import { sendOrderPlacedEmails } from '@/lib/order-emails';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -66,7 +67,7 @@ function validateAddress(input) {
 export async function POST(request) {
   // Order creation decrements real stock and (for COD) auto-confirms, so an
   // unthrottled loop could zero out the catalog for free. Cap it hard.
-  const limited = rateLimit(request, { name: 'orders', limit: 5, windowMs: 60_000 });
+  const limited = await rateLimit(request, { name: 'orders', limit: 5, windowMs: 60_000 });
   if (limited) return limited;
 
   let body;
@@ -149,6 +150,10 @@ export async function POST(request) {
       return bad('An item just went out of stock. Please review your cart.', 409);
     }
 
+    if (/coupon limit reached/i.test(detail)) {
+      return bad('This coupon has reached its usage limit. Remove it and try again.', 409);
+    }
+
     // The signature mismatch you get by deploying this code without running
     // migration 0008. It fails every checkout, and the generic message below
     // gives whoever is on call nothing to go on -- so name it explicitly.
@@ -165,7 +170,9 @@ export async function POST(request) {
 
   // COD confirms immediately -- no gateway involved.
   if (paymentMethod === 'COD') {
-    await transitionOrderStatus(created.merchantOrderId, 'CREATED', 'COD_CONFIRMED');
+    if (await transitionOrderStatus(created.merchantOrderId, 'CREATED', 'COD_CONFIRMED')) {
+      await sendOrderPlacedEmails(created.merchantOrderId);
+    }
 
     return NextResponse.json({
       merchantOrderId: created.merchantOrderId,
